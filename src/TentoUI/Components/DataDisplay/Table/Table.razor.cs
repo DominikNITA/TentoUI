@@ -326,7 +326,7 @@ public partial class Table<TItem> : TentoComponentBase
         }
     }
 
-    private string ComputedContainerClass => new CssBuilder("tento-table-container relative overflow-x-auto w-full border border-slate-200 dark:border-slate-700 rounded-lg bg-white dark:bg-slate-900 shadow-sm")
+    private string ComputedContainerClass => new CssBuilder("tento-table-container relative overflow-x-auto w-full border border-[var(--tento-table-border,var(--tento-border-base,#e2e8f0))] rounded-[var(--tento-table-radius,var(--tento-radius-lg,0.5rem))] bg-[var(--tento-table-bg,var(--tento-bg-surface,#ffffff))] shadow-sm")
         .AddClass(Class)
         .Build();
 
@@ -358,8 +358,8 @@ public partial class Table<TItem> : TentoComponentBase
             _ => "text-left"
         };
         var cursor = col.Sortable ? "cursor-pointer select-none" : "";
-        var padding = Compact ? "px-3 py-2" : "px-6 py-3";
-        var border = Bordered ? "border-x border-slate-200 dark:border-slate-700 first:border-l-0 last:border-r-0" : "";
+        var padding = Compact ? "px-3 py-2" : "px-[var(--tento-table-cell-padding-x,1.5rem)] py-[var(--tento-table-cell-padding-y,0.75rem)]";
+        var border = Bordered ? "border-x border-[var(--tento-table-border,var(--tento-border-base,#e2e8f0))] first:border-l-0 last:border-r-0" : "";
         var fixedCls = col.Fixed switch
         {
             ColumnFixed.Left => "sticky left-0 z-10 bg-slate-50 dark:bg-slate-800",
@@ -382,16 +382,16 @@ public partial class Table<TItem> : TentoComponentBase
             Align.Right => "text-right",
             _ => "text-left"
         };
-        var padding = Compact ? "px-3 py-2" : "px-6 py-4";
+        var padding = Compact ? "px-3 py-2" : "px-[var(--tento-table-cell-padding-x,1.5rem)] py-[var(--tento-table-cell-padding-y,1rem)]";
         var fixedCls = col.Fixed switch
         {
-            ColumnFixed.Left => "sticky left-0 z-10 bg-white dark:bg-slate-900",
-            ColumnFixed.Right => "sticky right-0 z-10 bg-white dark:bg-slate-900",
+            ColumnFixed.Left => "sticky left-0 z-10 bg-[var(--tento-table-bg,var(--tento-bg-surface,#ffffff))]",
+            ColumnFixed.Right => "sticky right-0 z-10 bg-[var(--tento-table-bg,var(--tento-bg-surface,#ffffff))]",
             _ => ""
         };
 
         return new CssBuilder($"{padding} {align}")
-            .AddClass("border-x border-slate-200 dark:border-slate-700 first:border-l-0 last:border-r-0", Bordered)
+            .AddClass("border-x border-[var(--tento-table-border,var(--tento-border-base,#e2e8f0))] first:border-l-0 last:border-r-0", Bordered)
             .AddClass("truncate max-w-xs", col.Ellipsis)
             .AddClass(fixedCls, col.Fixed != ColumnFixed.None)
             .AddClass(col.CellClass)
@@ -403,7 +403,7 @@ public partial class Table<TItem> : TentoComponentBase
         return new CssBuilder()
             .AddClass("bg-primary-50/50 dark:bg-primary-950/20", isSelected)
             .AddClass("bg-slate-50/50 dark:bg-slate-800/30", !isSelected && Striped && rowNum % 2 == 0)
-            .AddClass("hover:bg-slate-50 dark:hover:bg-slate-800/50 transition-colors", !isSelected)
+            .AddClass("hover:bg-[var(--tento-table-row-hover-bg,var(--tento-bg-subtle,#f8fafc))] transition-colors", !isSelected)
             .AddClass("cursor-pointer", OnRowClick.HasDelegate)
             .Build();
     }

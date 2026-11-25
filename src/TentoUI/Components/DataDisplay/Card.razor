@@ -56,17 +56,17 @@
 
     private string ComputeCardClass()
     {
-        var borderClass = Bordered ? "border border-slate-200 dark:border-slate-800" : "";
-        var hoverClass = Hoverable ? "hover:shadow-lg transition-shadow duration-200 cursor-pointer" : "shadow-sm";
+        var borderClass = Bordered ? "border border-[var(--tento-card-border,var(--tento-border-base,#e2e8f0))]" : "";
+        var hoverClass = Hoverable ? "hover:shadow-lg transition-shadow duration-200 cursor-pointer" : "shadow-[var(--tento-card-shadow,var(--tento-shadow-sm,0_1px_2px_0_rgb(0_0_0/0.05)))]";
 
-        return new CssBuilder("tento-card rounded-lg bg-white dark:bg-slate-900")
+        return new CssBuilder("tento-card rounded-[var(--tento-card-radius,var(--tento-radius-lg,0.5rem))] bg-[var(--tento-card-bg,var(--tento-bg-surface,#ffffff))]")
             .AddClass(borderClass)
             .AddClass(hoverClass)
             .AddClass(Class)
             .Build();
     }
 
-    private string ComputeBodyClass() => new CssBuilder("tento-card-body p-4 text-slate-700 dark:text-slate-300")
+    private string ComputeBodyClass() => new CssBuilder("tento-card-body p-[var(--tento-card-padding,1rem)] text-[var(--tento-text-base,#334155)]")
         .AddClass(BodyClass)
         .Build();
 }

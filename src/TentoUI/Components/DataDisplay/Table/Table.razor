@@ -48,8 +48,8 @@
 
     <div class="overflow-x-auto @( !string.IsNullOrWhiteSpace(ScrollHeight) || Virtualize ? "overflow-y-auto" : "" )"
          style="@ComputeScrollViewportStyle()">
-        <table class="min-w-full divide-y divide-slate-200 dark:divide-slate-700 text-sm text-left">
-            <thead class="bg-slate-50 dark:bg-slate-800 text-xs font-medium text-slate-500 dark:text-slate-400 uppercase tracking-wider @( !string.IsNullOrWhiteSpace(ScrollHeight) || Virtualize ? "sticky top-0 z-20" : "" )">
+        <table class="min-w-full divide-y divide-[var(--tento-table-border,var(--tento-border-base,#e2e8f0))] text-sm text-left">
+            <thead class="bg-[var(--tento-table-header-bg,var(--tento-bg-subtle,#f8fafc))] text-xs font-medium text-[var(--tento-table-header-text,var(--tento-text-muted,#64748b))] uppercase tracking-wider @( !string.IsNullOrWhiteSpace(ScrollHeight) || Virtualize ? "sticky top-0 z-20" : "" )">
                 <tr>
                     @if (ExpandedRowTemplate != null)
                     {

@@ -165,6 +165,9 @@ public class TentoTheme
     /// <summary>Gets or sets the dark mode color overrides.</summary>
     public DarkThemeOptions Dark { get; set; } = new();
 
+    /// <summary>Gets or sets component-level token overrides for Button, Input, Table, Card, and Modal.</summary>
+    public ComponentTokensOptions ComponentTokens { get; set; } = new();
+
     // Direct property shortcuts for dark variants
     /// <summary>Gets or sets the dark mode application background color shortcut.</summary>
     public string? DarkAppBgColor { get => Dark.AppBgColor; set => Dark.AppBgColor = value; }
@@ -276,7 +279,8 @@ public class TentoTheme
                 ErrorColor = Dark.ErrorColor ?? parent.Dark.ErrorColor,
                 InfoColor = Dark.InfoColor ?? parent.Dark.InfoColor,
                 CustomTokens = MergeTokens(parent.Dark.CustomTokens, Dark.CustomTokens)
-            }
+            },
+            ComponentTokens = ComponentTokens.MergeOnto(parent.ComponentTokens)
         };
 
         return merged;
@@ -416,6 +420,8 @@ public class TentoTheme
         AppendIfPresent(sb, "--tento-motion-easing", MotionEasing);
 
         AppendIfPresent(sb, "--tento-font-family", FontFamily);
+
+        ComponentTokens.AppendCssVariables(sb);
 
         var tokens = isDark && Dark.CustomTokens.Count > 0
             ? MergeTokens(CustomTokens, Dark.CustomTokens)

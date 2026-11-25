@@ -132,7 +132,7 @@ Plans:
 
 Plans:
 **Wave 1**
-- [ ] 05-01-PLAN.md — Trim-safe `YamlDotNet` `DesignTokensParser` + `DesignConverter` `TryParse` validation (`THEME-01`)
+- [x] 05-01-PLAN.md — Trim-safe `YamlDotNet` `DesignTokensParser` + `DesignConverter` `TryParse` validation (`THEME-01`)
 - [ ] 05-02-PLAN.md — Expanded `TentoTheme` / `DarkThemeOptions` scale & semantic tokens + `tentoui.theme.css` `@theme inline` fallbacks & nested light isolation (`THEME-02`)
 
 **Wave 2** *(blocked on Wave 1 completion)*
@@ -157,7 +157,7 @@ Plans:
 
 Plans:
 **Wave 1**
-- [ ] 05-01-PLAN.md — Trim-safe `YamlDotNet` `DesignTokensParser` + `DesignConverter` `TryParse` validation (`THEME-01`)
+- [x] 05-01-PLAN.md — Trim-safe `YamlDotNet` `DesignTokensParser` + `DesignConverter` `TryParse` validation (`THEME-01`)
 - [ ] 05-02-PLAN.md — Expanded `TentoTheme` / `DarkThemeOptions` scale & semantic tokens + `tentoui.theme.css` `@theme inline` fallbacks & nested light isolation (`THEME-02`)
 
 **Wave 2** *(blocked on Wave 1 completion)*

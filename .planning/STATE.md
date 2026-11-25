@@ -2,17 +2,17 @@
 gsd_state_version: "1.0"
 current_phase: 4
 current_phase_name: CI & Playwright E2E Testing
-status: planning
-stopped_at: Phase 4 context gathered
-last_updated: "2026-11-25T13:30:15.950Z"
+status: executing
+stopped_at: Completed 04-01-PLAN.md
+last_updated: "2026-11-25T13:47:45.952Z"
 last_activity: 2026-11-25
-last_activity_desc: Phase 03 complete, transitioned to Phase 4
-state_head: 1e7245b8f5f58b1cad9ce17c144e76f5eab56ebd
+last_activity_desc: Phase 4 execution started
+state_head: 539e4dff432dc65372bf6f5dbbac50d8f56acdcc
 progress:
   total_phases: 6
   completed_phases: 3
-  total_plans: 16
-  completed_plans: 16
+  total_plans: 19
+  completed_plans: 17
   percent: 50
 ---
 
@@ -23,14 +23,14 @@ progress:
 See: .planning/PROJECT.md (updated 2026-11-25)
 
 **Core value:** Provide Blazor developers with a rock-solid, Ant Design-caliber UI component library and theming engine whose components, JS interop, and documentation work reliably in real browsers without silent failures or regressions.
-**Current focus:** Phase 03 — Build Pipeline, Security & Quality Gates
+**Current focus:** Phase 4 — CI & Playwright E2E Testing
 
 ## Current Position
 
-Phase: 4 — CI & Playwright E2E Testing
-Plan: Not started
-Status: Ready to plan
-Last activity: 2026-11-25 — Phase 03 complete, transitioned to Phase 4
+Phase: 4 (CI & Playwright E2E Testing) — EXECUTING
+Plan: 2 of 3
+Status: Ready to execute
+Last activity: 2026-11-25 — Phase 4 execution started
 
 Progress: [█████░░░░░] 50%
 
@@ -72,6 +72,7 @@ Progress: [█████░░░░░] 50%
 | Phase 03 P09 | 2min | 2 tasks | 10 files |
 | Phase 03 P10 | 5min | 2 tasks | 11 files |
 | Phase 03 P11 | 1min | 1 tasks | 1 files |
+| Phase 04 P01 | 7min | 2 tasks | 6 files |
 
 ## Accumulated Context
 
@@ -85,6 +86,8 @@ Recent decisions affecting current work:
 - [Phase 03]: Scoped generate-tentoui-classes.ps1 with single-pass comment/string lexer and balanced-bracket token filter
 - [Phase 03]: Upgraded bunit from 1.38.5 to 2.15.2 for AngleSharp 1.11.0 compatibility and migrated 26 test files to BunitContext/Render
 - [Phase 03]: Exposed internal ImageResizer hook via InternalsVisibleTo(TentoUI.Tests) to test FileDropzone thumbnail concurrency and 512 KB cap without altering public API
+- [Phase 04]: Resolved published TentoUI.Docs wwwroot via TENTO_E2E_WWWROOT env var, repo output/wwwroot/wwwroot, or on-demand dotnet publish to temp dir
+- [Phase 04]: Used 1440x900 viewport in DocsE2EFixture so xl:block TableOfContents and desktop header controls are visible
 
 ### Pending Todos
 
@@ -102,6 +105,6 @@ None yet.
 
 ## Session Continuity
 
-Last session: 2026-11-25T13:30:15.519Z
-Stopped at: Phase 4 context gathered
-Resume file: .planning/phases/04-ci-playwright-e2e-testing/04-CONTEXT.md
+Last session: 2026-11-25T13:47:45.497Z
+Stopped at: Completed 04-01-PLAN.md
+Resume file: None

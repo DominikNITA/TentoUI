@@ -17,7 +17,7 @@ Decimal phases appear between their surrounding integers in numeric order.
 - [x] **Phase 3: Build Pipeline, Security & Quality Gates** - Scope `generate-tentoui-classes.ps1` to real Tailwind candidates, bound `FileDropzone` thumbnail memory/concurrency, remove `NU1902`/`NU1903` suppressions, and enforce `CS1591` XML docs on public APIs. (completed 2026-11-25)
 - [x] **Phase 4: CI & Playwright E2E Testing** - Add `TentoUI.E2E.Tests` with an in-process Kestrel host and `data-tento-ready` marker, add bUnit tests for `TentoUI.Docs` interactive components, and gate `.github/workflows/deploy-docs.yml` on `dotnet test`. (completed 2026-11-25)
 - [x] **Phase 5: Theming & Design Token System** - Replace hand-rolled YAML parsing with trim-safe `YamlDotNet`, expand `@theme inline` semantic/scale tokens with fallbacks, and add `ThemeMode` (`Light`/`Dark`/`System`), nested providers, `DensityMode`, and `ComponentTokens`. (completed 2026-11-25)
-- [ ] **Phase 6: Ant Design Parity & Sub-Components** - Implement and document `Space.Compact`, `InputVariant` across 9 form inputs, `Statistic.Countdown`, `Card.Meta`, `Badge.Ribbon`, `Tag.CheckableTag`, `PageHeader`, `TentoLocale`, and `Masonry`.
+- [x] **Phase 6: Ant Design Parity & Sub-Components** - Implement and document `Space.Compact`, `InputVariant` across 9 form inputs, `Statistic.Countdown`, `Card.Meta`, `Badge.Ribbon`, `Tag.CheckableTag`, `PageHeader`, `TentoLocale`, and `Masonry`. (completed 2026-11-25)
 
 ## Phase Details
 
@@ -153,7 +153,7 @@ Plans:
   3. Developers can render `Statistic.Countdown` with live formatted timers and `OnFinish` callbacks, as well as `Card.Meta`, `Badge.Ribbon`, `Tag.CheckableTag`, `PageHeader`, and responsive `Masonry` layouts.
   4. Wrapping sections in `TentoLocale` overrides built-in UI strings across `Table`, `Pagination`, `DatePicker`, `Empty`, `Popconfirm`, and `Modal`.
   5. Every new component ships with passing bUnit tests, `A11yContractTests` coverage, `MarkupComponentRegistry` registration, and interactive `TentoUI.Docs` pages.
-**Plans:** 5/5 plans executed
+**Plans:** 5/5 plans complete
 
 Plans:
 **Wave 1**
@@ -180,4 +180,4 @@ Phases execute in numeric order: 1 → 2 → 3 → 4 → 5 → 6
 | 3. Build Pipeline, Security & Quality Gates | 11/11 | Complete    | 2026-11-25 |
 | 4. CI & Playwright E2E Testing | 3/3 | Complete    | 2026-11-25 |
 | 5. Theming & Design Token System | 4/4 | Complete    | 2026-11-25 |
-| 6. Ant Design Parity & Sub-Components | 5/5 | In Progress | - |
+| 6. Ant Design Parity & Sub-Components | 5/5 | Complete    | 2026-11-25 |

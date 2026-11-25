@@ -1,4 +1,6 @@
 @namespace TentoUI
+@using Microsoft.Extensions.DependencyInjection
+@using Microsoft.Extensions.Logging
 @inherits TentoComponentBase
 @inject IJSRuntime JSRuntime
 @implements IAsyncDisposable
@@ -137,6 +139,8 @@
     [Parameter] public EventCallback OnFinish { get; set; }
     [Parameter] public RenderFragment? ChildContent { get; set; }
 
+    [Inject] private IServiceProvider? ServiceProvider { get; set; }
+
     private readonly System.Collections.Generic.List<TourStep> _steps = new();
     private int EffectiveCurrent => Math.Clamp(Current, 0, Math.Max(0, _steps.Count - 1));
 
@@ -144,6 +148,9 @@
     private string? _lastMeasuredSelector;
     private int _lastMeasuredStep = -1;
     private DotNetObjectReference<Tour>? _dotNetRef;
+    private TentoJsModule? _jsModule;
+    private IJSObjectReference? _trackerHandle;
+    private bool _disposed;
 
     private string RootClass => (_targetRect != null && _targetRect.Width > 0 && _targetRect.Height > 0)
         ? "tento-tour-root fixed inset-0 z-50 pointer-events-none"
@@ -188,8 +195,49 @@
         StateHasChanged();
     }
 
+    private TentoJsModule EnsureJsModule() =>
+        _jsModule ??= new TentoJsModule(
+            JSRuntime,
+            logger: ServiceProvider?.GetService<ILoggerFactory>()?.CreateLogger<Tour>());
+
+    private async Task DisposeTrackerHandleAsync()
+    {
+        if (_trackerHandle is null)
+        {
+            return;
+        }
+
+        var handle = _trackerHandle;
+        _trackerHandle = null;
+
+        try
+        {
+            await handle.InvokeVoidAsync("dispose");
+        }
+        catch (Exception ex) when (TentoJsModule.IsExpectedTeardownException(ex) || ex is JSException)
+        {
+            ServiceProvider?.GetService<ILoggerFactory>()?.CreateLogger<Tour>()
+                .LogDebug(ex, "Ignored Tour tracker handle dispose exception");
+        }
+
+        try
+        {
+            await handle.DisposeAsync();
+        }
+        catch (Exception ex) when (TentoJsModule.IsExpectedTeardownException(ex) || ex is JSException)
+        {
+            ServiceProvider?.GetService<ILoggerFactory>()?.CreateLogger<Tour>()
+                .LogDebug(ex, "Ignored Tour tracker IJSObjectReference disposal exception");
+        }
+    }
+
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
+        if (_disposed)
+        {
+            return;
+        }
+
         if (Open && _steps.Count > 0)
         {
             var currentStep = _steps[EffectiveCurrent];
@@ -203,25 +251,35 @@
                 if (!string.IsNullOrEmpty(selector))
                 {
                     _dotNetRef ??= DotNetObjectReference.Create(this);
-                    try
+                    _targetRect = await EnsureJsModule().InvokeAsync<TourTargetRect?>("tentoTour.getTargetRect", selector);
+
+                    if (_trackerHandle is null)
                     {
-                        _targetRect = await JSRuntime.InvokeAsync<TourTargetRect?>("tentoTour.getTargetRect", selector);
-                        await JSRuntime.InvokeVoidAsync("tentoTour.startTracking", selector, _dotNetRef);
-                        StateHasChanged();
+                        _trackerHandle = await EnsureJsModule().InvokeAsync<IJSObjectReference>(
+                            "tentoTour.startTracking",
+                            selector,
+                            _dotNetRef);
                     }
-                    catch
+                    else
                     {
-                        _targetRect = null;
+                        try
+                        {
+                            await _trackerHandle.InvokeVoidAsync("updateSelector", selector);
+                        }
+                        catch (Exception ex) when (TentoJsModule.IsExpectedTeardownException(ex) || ex is JSException)
+                        {
+                            ServiceProvider?.GetService<ILoggerFactory>()?.CreateLogger<Tour>()
+                                .LogDebug(ex, "Failed to update Tour tracker selector; resetting handle");
+                            _trackerHandle = null;
+                        }
                     }
+
+                    StateHasChanged();
                 }
                 else
                 {
                     _targetRect = null;
-                    try
-                    {
-                        await JSRuntime.InvokeVoidAsync("tentoTour.stopTracking");
-                    }
-                    catch { }
+                    await DisposeTrackerHandleAsync();
                     StateHasChanged();
                 }
             }
@@ -231,11 +289,7 @@
             _lastMeasuredStep = -1;
             _lastMeasuredSelector = null;
             _targetRect = null;
-            try
-            {
-                await JSRuntime.InvokeVoidAsync("tentoTour.stopTracking");
-            }
-            catch { }
+            await DisposeTrackerHandleAsync();
         }
     }
 
@@ -262,11 +316,7 @@
         _lastMeasuredStep = -1;
         _lastMeasuredSelector = null;
         _targetRect = null;
-        try
-        {
-            await JSRuntime.InvokeVoidAsync("tentoTour.stopTracking");
-        }
-        catch { }
+        await DisposeTrackerHandleAsync();
 
         if (OpenChanged.HasDelegate)
         {
@@ -312,11 +362,13 @@
 
     public async ValueTask DisposeAsync()
     {
-        try
-        {
-            await JSRuntime.InvokeVoidAsync("tentoTour.stopTracking");
-        }
-        catch { }
+        _disposed = true;
+        await DisposeTrackerHandleAsync();
         _dotNetRef?.Dispose();
+        _dotNetRef = null;
+        if (_jsModule is not null)
+        {
+            await _jsModule.DisposeAsync();
+        }
     }
 }

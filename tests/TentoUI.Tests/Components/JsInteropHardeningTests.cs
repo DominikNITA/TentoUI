@@ -108,6 +108,88 @@ public class JsInteropHardeningTests : TestContext
         moduleOpen.Invocations.Should().HaveCount(1);
     }
 
+    [Fact]
+    public async Task Tour_ConcurrentInstances_IsolateTrackerHandles_AndNeverCallStopTracking()
+    {
+        var rect = new TourTargetRect { Left = 10, Top = 20, Width = 100, Height = 40, WindowWidth = 1024, WindowHeight = 768 };
+        JSInterop.Setup<TourTargetRect?>("tentoTour.getTargetRect", _ => true).SetResult(rect);
+        var stopTracking = JSInterop.SetupVoid("tentoTour.stopTracking", _ => true);
+        stopTracking.SetVoidResult();
+
+        var handle1 = JSInterop.SetupModule(inv =>
+            inv.Identifier == "tentoTour.startTracking" &&
+            inv.Arguments.Count > 0 &&
+            Equals(inv.Arguments[0], "#tour-target-1"));
+        var dispose1 = handle1.SetupVoid("dispose");
+        dispose1.SetVoidResult();
+
+        var handle2 = JSInterop.SetupModule(inv =>
+            inv.Identifier == "tentoTour.startTracking" &&
+            inv.Arguments.Count > 0 &&
+            Equals(inv.Arguments[0], "#tour-target-2"));
+        var dispose2 = handle2.SetupVoid("dispose");
+        dispose2.SetVoidResult();
+
+        var tour1 = RenderComponent<Tour>(p => p
+            .Add(x => x.Open, true)
+            .AddChildContent<TourStep>(s => s
+                .Add(x => x.Title, "Step 1")
+                .Add(x => x.TargetSelector, "#tour-target-1")));
+
+        var tour2 = RenderComponent<Tour>(p => p
+            .Add(x => x.Open, true)
+            .AddChildContent<TourStep>(s => s
+                .Add(x => x.Title, "Step 2")
+                .Add(x => x.TargetSelector, "#tour-target-2")));
+
+        // Dispose first tour only; second tour's handle must remain untouched.
+        await ((IAsyncDisposable)tour1.Instance).DisposeAsync();
+
+        dispose1.Invocations.Should().HaveCount(1);
+        dispose2.Invocations.Should().BeEmpty();
+        stopTracking.Invocations.Should().BeEmpty();
+
+        await ((IAsyncDisposable)tour2.Instance).DisposeAsync();
+        dispose2.Invocations.Should().HaveCount(1);
+        stopTracking.Invocations.Should().BeEmpty();
+    }
+
+    [Fact]
+    public void Tour_SteppingToEmptyTargetSelector_DisposesTrackerHandleAndClearsTargetRect()
+    {
+        var rect = new TourTargetRect { Left = 10, Top = 20, Width = 100, Height = 40, WindowWidth = 1024, WindowHeight = 768 };
+        JSInterop.Setup<TourTargetRect?>("tentoTour.getTargetRect", _ => true).SetResult(rect);
+
+        var handle = JSInterop.SetupModule(inv => inv.Identifier == "tentoTour.startTracking");
+        var disposeCall = handle.SetupVoid("dispose");
+        disposeCall.SetVoidResult();
+
+        var cut = RenderComponent<Tour>(p => p
+            .Add(x => x.Open, true)
+            .Add(x => x.Current, 0)
+            .AddChildContent(builder =>
+            {
+                builder.OpenComponent<TourStep>(0);
+                builder.AddAttribute(1, nameof(TourStep.Title), "Targeted");
+                builder.AddAttribute(2, nameof(TourStep.TargetSelector), "#target-a");
+                builder.CloseComponent();
+
+                builder.OpenComponent<TourStep>(3);
+                builder.AddAttribute(4, nameof(TourStep.Title), "Untargeted");
+                builder.AddAttribute(5, nameof(TourStep.TargetSelector), string.Empty);
+                builder.CloseComponent();
+            }));
+
+        cut.Markup.Should().Contain("fill-rule=\"evenodd\"");
+        disposeCall.Invocations.Should().BeEmpty();
+
+        // Step to untargeted step
+        cut.SetParametersAndRender(p => p.Add(x => x.Current, 1));
+
+        disposeCall.Invocations.Should().HaveCount(1);
+        cut.Markup.Should().NotContain("fill-rule=\"evenodd\"");
+    }
+
     private sealed class ThrowingImportJsRuntime(Exception disposeException) : IJSRuntime
     {
         public ValueTask<TValue> InvokeAsync<TValue>(string identifier, object?[]? args)

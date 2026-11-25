@@ -1,4 +1,6 @@
 @namespace TentoUI
+@using Microsoft.Extensions.DependencyInjection
+@using Microsoft.Extensions.Logging
 @inherits TentoComponentBase
 @inject IJSRuntime JSRuntime
 @implements IAsyncDisposable
@@ -98,7 +100,11 @@
     private readonly string _bodyId = $"tento-modal-body-{Guid.NewGuid():N}";
     private ElementReference _modalContainerRef;
     private bool _prevVisible;
-    private IJSObjectReference? _module;
+    private bool _focusTrapActive;
+    private bool _disposed;
+    private TentoJsModule? _jsModule;
+
+    [Inject] private IServiceProvider? ServiceProvider { get; set; }
 
     [Parameter] public bool Visible { get; set; }
     [Parameter] public EventCallback<bool> VisibleChanged { get; set; }
@@ -178,31 +184,23 @@
         }
     }
 
+    private TentoJsModule EnsureJsModule() =>
+        _jsModule ??= new TentoJsModule(
+            JSRuntime,
+            logger: ServiceProvider?.GetService<ILoggerFactory>()?.CreateLogger<Modal>());
+
     private async Task InitializeFocusTrapAsync()
     {
-        try
-        {
-            await JSRuntime.InvokeVoidAsync("tentoModal.open", _modalContainerRef);
-        }
-        catch (JSException)
-        {
-            try
-            {
-                _module ??= await JSRuntime.InvokeAsync<IJSObjectReference>("import", "./_content/TentoUI/tentoui.js");
-                await JSRuntime.InvokeVoidAsync("tentoModal.open", _modalContainerRef);
-            }
-            catch (Exception) { /* Graceful SSR / test fallback */ }
-        }
-        catch (Exception) { /* Graceful SSR / test fallback */ }
+        if (_disposed) return;
+        _focusTrapActive = true;
+        await EnsureJsModule().InvokeVoidAsync("tentoModal.open", _modalContainerRef);
     }
 
     private async Task ReleaseFocusTrapAsync()
     {
-        try
-        {
-            await JSRuntime.InvokeVoidAsync("tentoModal.close", _modalContainerRef);
-        }
-        catch (Exception) { }
+        if (!_focusTrapActive) return;
+        _focusTrapActive = false;
+        await EnsureJsModule().InvokeVoidAsync("tentoModal.close", _modalContainerRef);
     }
 
     private async Task HandleMaskClick(MouseEventArgs e)
@@ -246,10 +244,11 @@
 
     public async ValueTask DisposeAsync()
     {
+        _disposed = true;
         await ReleaseFocusTrapAsync();
-        if (_module != null)
+        if (_jsModule is not null)
         {
-            try { await _module.DisposeAsync(); } catch { }
+            await _jsModule.DisposeAsync();
         }
     }
 }

@@ -50,6 +50,27 @@ jobs:
         run: |
           dotnet publish src/TentoUI.Docs/TentoUI.Docs.csproj -c Release -o output/wwwroot
 
+      - name: Run Unit & bUnit Tests
+        run: dotnet test tests/TentoUI.Tests/TentoUI.Tests.csproj -c Release --verbosity minimal
+
+      - name: Build E2E Tests & Install Playwright Chromium
+        shell: pwsh
+        run: |
+          dotnet build tests/TentoUI.E2E.Tests/TentoUI.E2E.Tests.csproj -c Release
+          & tests/TentoUI.E2E.Tests/bin/Release/net10.0/playwright.ps1 install chromium --with-deps
+
+      - name: Run Playwright E2E Tests
+        env:
+          TENTO_E2E_WWWROOT: ${{ github.workspace }}/output/wwwroot/wwwroot
+        run: dotnet test tests/TentoUI.E2E.Tests/TentoUI.E2E.Tests.csproj -c Release --no-build --verbosity minimal --results-directory TestResults/E2E
+
+      - name: Upload Playwright E2E Artifacts on Failure
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-e2e-results
+          path: TestResults/E2E
+
       - name: Assemble Multi-Version Site Structure (latest, next, vX.Y, versions.json)
         run: |
           mkdir -p site-root

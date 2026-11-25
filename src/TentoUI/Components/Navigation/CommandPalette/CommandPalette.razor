@@ -1,6 +1,9 @@
 @namespace TentoUI
+@using Microsoft.Extensions.DependencyInjection
+@using Microsoft.Extensions.Logging
 @inherits TentoComponentBase
 @inject IJSRuntime JSRuntime
+@implements IAsyncDisposable
 @attribute [Since("1.0.0")]
 
 @if (Open)
@@ -177,6 +180,14 @@
         _previousOpen = Open;
     }
 
+    [Inject] private IServiceProvider? ServiceProvider { get; set; }
+    private TentoJsModule? _jsModule;
+
+    private TentoJsModule EnsureJsModule() =>
+        _jsModule ??= new TentoJsModule(
+            JSRuntime,
+            logger: ServiceProvider?.GetService<ILoggerFactory>()?.CreateLogger<CommandPalette>());
+
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
         await base.OnAfterRenderAsync(firstRender);
@@ -187,19 +198,12 @@
             {
                 await _inputRef.FocusAsync();
             }
-            catch
+            catch (Exception ex) when (TentoJsModule.IsExpectedTeardownException(ex) || ex is JSException)
             {
                 // Ignored in non-interactive / headless test contexts
             }
 
-            try
-            {
-                await JSRuntime.InvokeVoidAsync("tentoCommandPalette.focusInput", ".tento-command-palette-input");
-            }
-            catch
-            {
-                // Ignored if JS Interop unavailable
-            }
+            await EnsureJsModule().InvokeVoidAsync("tentoCommandPalette.focusInput", ".tento-command-palette-input");
         }
     }
 
@@ -287,6 +291,14 @@
             {
                 await SelectItemAsync(items[_highlightedIndex]);
             }
+        }
+    }
+
+    public async ValueTask DisposeAsync()
+    {
+        if (_jsModule is not null)
+        {
+            await _jsModule.DisposeAsync();
         }
     }
 

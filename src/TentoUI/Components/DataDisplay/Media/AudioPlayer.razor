@@ -1,4 +1,6 @@
 @namespace TentoUI
+@using Microsoft.Extensions.DependencyInjection
+@using Microsoft.Extensions.Logging
 @inherits TentoComponentBase
 @attribute [Since("1.0.3")]
 @implements IAsyncDisposable
@@ -321,7 +323,15 @@
 
     private ElementReference _audioRef;
     private DotNetObjectReference<AudioPlayer>? _dotNetRef;
+    private TentoJsModule? _jsModule;
     private double _previousVolume = 0.8;
+
+    [Inject] private IServiceProvider? ServiceProvider { get; set; }
+
+    private TentoJsModule EnsureJsModule() =>
+        _jsModule ??= new TentoJsModule(
+            JSRuntime,
+            logger: ServiceProvider?.GetService<ILoggerFactory>()?.CreateLogger<AudioPlayer>());
 
     private string VolumeIcon => Volume <= 0 ? IconNames.VolumeX : Volume < 0.5 ? IconNames.Volume1 : IconNames.Volume2;
 
@@ -329,37 +339,24 @@
     {
         if (firstRender)
         {
-            try
-            {
-                _dotNetRef = DotNetObjectReference.Create(this);
-                await JSRuntime.InvokeVoidAsync("tentoAudio.init", _audioRef, _dotNetRef);
-                await JSRuntime.InvokeVoidAsync("tentoAudio.setVolume", _audioRef, Volume);
-                await JSRuntime.InvokeVoidAsync("tentoAudio.setPlaybackRate", _audioRef, PlaybackRate);
-            }
-            catch
-            {
-                // Test runner or SSR context fallback
-            }
+            _dotNetRef = DotNetObjectReference.Create(this);
+            var js = EnsureJsModule();
+            await js.InvokeVoidAsync("tentoAudio.init", _audioRef, _dotNetRef);
+            await js.InvokeVoidAsync("tentoAudio.setVolume", _audioRef, Volume);
+            await js.InvokeVoidAsync("tentoAudio.setPlaybackRate", _audioRef, PlaybackRate);
         }
     }
 
     public async Task TogglePlayAsync()
     {
         IsPlaying = !IsPlaying;
-        try
+        if (IsPlaying)
         {
-            if (IsPlaying)
-            {
-                await JSRuntime.InvokeVoidAsync("tentoAudio.play", _audioRef);
-            }
-            else
-            {
-                await JSRuntime.InvokeVoidAsync("tentoAudio.pause", _audioRef);
-            }
+            await EnsureJsModule().InvokeVoidAsync("tentoAudio.play", _audioRef);
         }
-        catch
+        else
         {
-            // Browser policy or test fallback
+            await EnsureJsModule().InvokeVoidAsync("tentoAudio.pause", _audioRef);
         }
 
         if (IsPlayingChanged.HasDelegate)
@@ -380,14 +377,7 @@
     public async Task SeekToAsync(double targetSeconds)
     {
         CurrentTime = Math.Clamp(targetSeconds, 0.0, Duration);
-        try
-        {
-            await JSRuntime.InvokeVoidAsync("tentoAudio.setCurrentTime", _audioRef, CurrentTime);
-        }
-        catch
-        {
-            // Test fallback
-        }
+        await EnsureJsModule().InvokeVoidAsync("tentoAudio.setCurrentTime", _audioRef, CurrentTime);
 
         if (CurrentTimeChanged.HasDelegate)
         {
@@ -409,14 +399,7 @@
         double[] speeds = [1.0, 1.25, 1.5, 2.0, 0.5];
         var idx = Array.IndexOf(speeds, PlaybackRate);
         PlaybackRate = speeds[(idx + 1) % speeds.Length];
-        try
-        {
-            await JSRuntime.InvokeVoidAsync("tentoAudio.setPlaybackRate", _audioRef, PlaybackRate);
-        }
-        catch
-        {
-            // Test fallback
-        }
+        await EnsureJsModule().InvokeVoidAsync("tentoAudio.setPlaybackRate", _audioRef, PlaybackRate);
     }
 
     private void ToggleMute()
@@ -431,14 +414,7 @@
             Volume = _previousVolume > 0 ? _previousVolume : 0.8;
         }
 
-        try
-        {
-            _ = JSRuntime.InvokeVoidAsync("tentoAudio.setVolume", _audioRef, Volume);
-        }
-        catch
-        {
-            // Test fallback
-        }
+        _ = EnsureJsModule().InvokeVoidAsync("tentoAudio.setVolume", _audioRef, Volume);
     }
 
     private void HandleVolumeChange(ChangeEventArgs e)
@@ -446,14 +422,7 @@
         if (double.TryParse(e.Value?.ToString(), System.Globalization.NumberStyles.Any, System.Globalization.CultureInfo.InvariantCulture, out var v))
         {
             Volume = Math.Clamp(v, 0.0, 1.0);
-            try
-            {
-                _ = JSRuntime.InvokeVoidAsync("tentoAudio.setVolume", _audioRef, Volume);
-            }
-            catch
-            {
-                // Test fallback
-            }
+            _ = EnsureJsModule().InvokeVoidAsync("tentoAudio.setVolume", _audioRef, Volume);
         }
     }
 
@@ -556,16 +525,13 @@
     {
         if (_dotNetRef != null)
         {
-            try
-            {
-                await JSRuntime.InvokeVoidAsync("tentoAudio.dispose", _audioRef);
-            }
-            catch
-            {
-                // Dispose fallback
-            }
+            await EnsureJsModule().InvokeVoidAsync("tentoAudio.dispose", _audioRef);
             _dotNetRef.Dispose();
             _dotNetRef = null;
+        }
+        if (_jsModule is not null)
+        {
+            await _jsModule.DisposeAsync();
         }
     }
 

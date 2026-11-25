@@ -1,4 +1,6 @@
 @namespace TentoUI
+@using Microsoft.Extensions.DependencyInjection
+@using Microsoft.Extensions.Logging
 @inherits TentoComponentBase
 @attribute [Since("1.0.3")]
 @implements IAsyncDisposable
@@ -209,22 +211,24 @@
         0.8, 0.7, 0.45, 0.6, 0.9, 0.75, 0.5, 0.35, 0.6, 0.4, 0.25, 0.15
     ];
 
+    [Inject] private IServiceProvider? ServiceProvider { get; set; }
+    private TentoJsModule? _jsModule;
+
+    private TentoJsModule EnsureJsModule() =>
+        _jsModule ??= new TentoJsModule(
+            JSRuntime,
+            logger: ServiceProvider?.GetService<ILoggerFactory>()?.CreateLogger<Voiceform>());
+
     private IReadOnlyList<double> EffectiveBars => Bars?.ToList() is { Count: > 0 } custom ? custom : _defaultWaveform;
 
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
         if (firstRender)
         {
-            try
-            {
-                _dotNetRef = DotNetObjectReference.Create(this);
-                await JSRuntime.InvokeVoidAsync("tentoAudio.init", _audioRef, _dotNetRef);
-                await JSRuntime.InvokeVoidAsync("tentoAudio.setPlaybackRate", _audioRef, Speed);
-            }
-            catch
-            {
-                // Test runner or SSR fallback
-            }
+            _dotNetRef = DotNetObjectReference.Create(this);
+            var js = EnsureJsModule();
+            await js.InvokeVoidAsync("tentoAudio.init", _audioRef, _dotNetRef);
+            await js.InvokeVoidAsync("tentoAudio.setPlaybackRate", _audioRef, Speed);
         }
     }
 
@@ -261,20 +265,13 @@
         if (IsRecording) return;
 
         IsPlaying = !IsPlaying;
-        try
+        if (IsPlaying)
         {
-            if (IsPlaying)
-            {
-                await JSRuntime.InvokeVoidAsync("tentoAudio.play", _audioRef);
-            }
-            else
-            {
-                await JSRuntime.InvokeVoidAsync("tentoAudio.pause", _audioRef);
-            }
+            await EnsureJsModule().InvokeVoidAsync("tentoAudio.play", _audioRef);
         }
-        catch
+        else
         {
-            // Browser policy or test fallback
+            await EnsureJsModule().InvokeVoidAsync("tentoAudio.pause", _audioRef);
         }
 
         if (IsPlayingChanged.HasDelegate)
@@ -299,14 +296,7 @@
         var targetRatio = (barIndex + 1) / (double)totalBars;
         CurrentTime = Math.Clamp(targetRatio * Duration, 0.0, Duration);
 
-        try
-        {
-            await JSRuntime.InvokeVoidAsync("tentoAudio.setCurrentTime", _audioRef, CurrentTime);
-        }
-        catch
-        {
-            // Test fallback
-        }
+        await EnsureJsModule().InvokeVoidAsync("tentoAudio.setCurrentTime", _audioRef, CurrentTime);
 
         if (CurrentTimeChanged.HasDelegate)
         {
@@ -323,14 +313,7 @@
         double[] speeds = [1.0, 1.5, 2.0];
         var idx = Array.IndexOf(speeds, Speed);
         Speed = speeds[(idx + 1) % speeds.Length];
-        try
-        {
-            await JSRuntime.InvokeVoidAsync("tentoAudio.setPlaybackRate", _audioRef, Speed);
-        }
-        catch
-        {
-            // Test fallback
-        }
+        await EnsureJsModule().InvokeVoidAsync("tentoAudio.setPlaybackRate", _audioRef, Speed);
     }
 
     [JSInvokable]
@@ -392,16 +375,13 @@
     {
         if (_dotNetRef != null)
         {
-            try
-            {
-                await JSRuntime.InvokeVoidAsync("tentoAudio.dispose", _audioRef);
-            }
-            catch
-            {
-                // Dispose fallback
-            }
+            await EnsureJsModule().InvokeVoidAsync("tentoAudio.dispose", _audioRef);
             _dotNetRef.Dispose();
             _dotNetRef = null;
+        }
+        if (_jsModule is not null)
+        {
+            await _jsModule.DisposeAsync();
         }
     }
 

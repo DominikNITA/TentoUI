@@ -36,7 +36,8 @@ public sealed class TentoJsModule : IAsyncDisposable
             or TaskCanceledException
             or OperationCanceledException
             or ObjectDisposedException
-            or InvalidOperationException;
+            or InvalidOperationException
+        || ex.GetType().FullName == "Bunit.JSRuntimeUnhandledInvocationException";
 
     private async ValueTask<TValue?> InvokeCoreAsync<TValue>(string identifier, bool isVoid, object?[] args)
     {

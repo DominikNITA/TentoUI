@@ -66,7 +66,7 @@ public class ColumnFilterContext<TItem>
     }
 }
 
-public abstract class ColumnBase<TItem> : ComponentBase, IDisposable
+public abstract class ColumnBase<TItem> : ComponentBase, ITableColumnDescriptor<TItem>, IDisposable
 {
     [CascadingParameter] protected Table<TItem>? Table { get; set; }
 

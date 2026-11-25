@@ -224,3 +224,44 @@
 .tento-space-compact-block > * {
   flex: 1;
 }
+
+/* Masonry — CSS multi-column layout with responsive breakpoint variables */
+.tento-masonry {
+  column-count: var(--tento-masonry-cols-xs, var(--tento-masonry-cols, 3));
+  column-gap: var(--tento-masonry-gap-x, 16px);
+}
+
+.tento-masonry > * {
+  break-inside: avoid;
+  margin-bottom: var(--tento-masonry-gap-y, 16px);
+}
+
+@media (min-width: 640px) {
+  .tento-masonry {
+    column-count: var(--tento-masonry-cols-sm, var(--tento-masonry-cols-xs, var(--tento-masonry-cols, 3)));
+  }
+}
+
+@media (min-width: 768px) {
+  .tento-masonry {
+    column-count: var(--tento-masonry-cols-md, var(--tento-masonry-cols-sm, var(--tento-masonry-cols-xs, var(--tento-masonry-cols, 3))));
+  }
+}
+
+@media (min-width: 1024px) {
+  .tento-masonry {
+    column-count: var(--tento-masonry-cols-lg, var(--tento-masonry-cols-md, var(--tento-masonry-cols-sm, var(--tento-masonry-cols-xs, var(--tento-masonry-cols, 3)))));
+  }
+}
+
+@media (min-width: 1280px) {
+  .tento-masonry {
+    column-count: var(--tento-masonry-cols-xl, var(--tento-masonry-cols-lg, var(--tento-masonry-cols-md, var(--tento-masonry-cols-sm, var(--tento-masonry-cols-xs, var(--tento-masonry-cols, 3))))));
+  }
+}
+
+@media (min-width: 1536px) {
+  .tento-masonry {
+    column-count: var(--tento-masonry-cols-xxl, var(--tento-masonry-cols-xl, var(--tento-masonry-cols-lg, var(--tento-masonry-cols-md, var(--tento-masonry-cols-sm, var(--tento-masonry-cols-xs, var(--tento-masonry-cols, 3)))))));
+  }
+}

@@ -1,0 +1,94 @@
+@namespace TentoUI
+@inherits TentoComponentBase
+
+<div class="@ComputedClass" style="@ComputedStyle" @attributes="AdditionalAttributes">
+    @ChildContent
+</div>
+
+@code {
+    /// <summary>
+    /// Default number of masonry columns when no responsive breakpoint override applies. Clamped to at least 1.
+    /// </summary>
+    [Parameter] public int Columns { get; set; } = 3;
+
+    /// <summary>
+    /// Optional column count for extra-small viewports (&lt; 640px).
+    /// </summary>
+    [Parameter] public int? Xs { get; set; }
+
+    /// <summary>
+    /// Optional column count for small viewports (&gt;= 640px).
+    /// </summary>
+    [Parameter] public int? Sm { get; set; }
+
+    /// <summary>
+    /// Optional column count for medium viewports (&gt;= 768px).
+    /// </summary>
+    [Parameter] public int? Md { get; set; }
+
+    /// <summary>
+    /// Optional column count for large viewports (&gt;= 1024px).
+    /// </summary>
+    [Parameter] public int? Lg { get; set; }
+
+    /// <summary>
+    /// Optional column count for extra-large viewports (&gt;= 1280px).
+    /// </summary>
+    [Parameter] public int? Xl { get; set; }
+
+    /// <summary>
+    /// Optional column count for 2x extra-large viewports (&gt;= 1536px).
+    /// </summary>
+    [Parameter] public int? Xxl { get; set; }
+
+    /// <summary>
+    /// Spacing between masonry items in pixels. Accepts an <see cref="int"/> for uniform spacing or a <c>(int, int)</c> tuple for horizontal and vertical gaps. Defaults to 16px.
+    /// </summary>
+    [Parameter] public object? Gutter { get; set; }
+
+    /// <summary>
+    /// Items arranged inside the masonry columns.
+    /// </summary>
+    [Parameter] public RenderFragment? ChildContent { get; set; }
+
+    private string ComputedClass => new CssBuilder("tento-masonry")
+        .AddClass(Class)
+        .Build();
+
+    private string ComputedStyle
+    {
+        get
+        {
+            var (gapX, gapY) = ResolveGutter();
+            var builder = new StyleBuilder(Style)
+                .AddStyle("--tento-masonry-cols", Math.Max(1, Columns).ToString(System.Globalization.CultureInfo.InvariantCulture))
+                .AddStyle("--tento-masonry-gap-x", $"{gapX}px")
+                .AddStyle("--tento-masonry-gap-y", $"{gapY}px");
+
+            if (Xs.HasValue) builder.AddStyle("--tento-masonry-cols-xs", Math.Max(1, Xs.Value).ToString(System.Globalization.CultureInfo.InvariantCulture));
+            if (Sm.HasValue) builder.AddStyle("--tento-masonry-cols-sm", Math.Max(1, Sm.Value).ToString(System.Globalization.CultureInfo.InvariantCulture));
+            if (Md.HasValue) builder.AddStyle("--tento-masonry-cols-md", Math.Max(1, Md.Value).ToString(System.Globalization.CultureInfo.InvariantCulture));
+            if (Lg.HasValue) builder.AddStyle("--tento-masonry-cols-lg", Math.Max(1, Lg.Value).ToString(System.Globalization.CultureInfo.InvariantCulture));
+            if (Xl.HasValue) builder.AddStyle("--tento-masonry-cols-xl", Math.Max(1, Xl.Value).ToString(System.Globalization.CultureInfo.InvariantCulture));
+            if (Xxl.HasValue) builder.AddStyle("--tento-masonry-cols-xxl", Math.Max(1, Xxl.Value).ToString(System.Globalization.CultureInfo.InvariantCulture));
+
+            return builder.Build();
+        }
+    }
+
+    private (int GapX, int GapY) ResolveGutter()
+    {
+        if (Gutter is int single)
+        {
+            var clamped = Math.Max(0, single);
+            return (clamped, clamped);
+        }
+
+        if (Gutter is ValueTuple<int, int> tuple)
+        {
+            return (Math.Max(0, tuple.Item1), Math.Max(0, tuple.Item2));
+        }
+
+        return (16, 16);
+    }
+}

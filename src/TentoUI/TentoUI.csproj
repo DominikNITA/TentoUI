@@ -10,7 +10,6 @@
     <!-- Razor Settings -->
     <AddRazorSupportForMvc>false</AddRazorSupportForMvc>
     <GenerateDocumentationFile>true</GenerateDocumentationFile>
-    <NoWarn>$(NoWarn);CS1591</NoWarn>
     
     <!-- Package Metadata -->
     <PackageId>TentoUI</PackageId>

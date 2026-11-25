@@ -1,0 +1,85 @@
+---
+last_mapped_commit: 3c18e3eca954113d394150878c6817cb987fa765
+last_mapped_at: 2026-11-25
+---
+</System Prompt>
+<Technology Stack>
+**Analysis Date:** 2026-11-25
+
+## Languages
+
+**Primary:**
+- C# (.NET 10, `<Nullable>enable</Nullable>`, `<ImplicitUsings>enable</ImplicitUsings>`) - Component library (`src/TentoUI/TentoUI.csproj`), Blazor WebAssembly docs app (`src/TentoUI.Docs/TentoUI.Docs.csproj`), and bUnit/xUnit test suite (`tests/TentoUI.Tests/TentoUI.Tests.csproj`)
+- Razor / Blazor (`.razor`) - UI components (`src/TentoUI/Components/**/*.razor`), configuration provider (`src/TentoUI/Configuration/TentoConfigProvider.razor`), and documentation pages (`src/TentoUI.Docs/Pages/**/*.razor`)
+
+**Secondary:**
+- CSS (Tailwind CSS v4) - Theme bridge (`src/TentoUI/tailwind/tentoui.theme.css`), docs Tailwind entrypoint (`src/TentoUI.Docs/Styles/app.tailwind.css`), and scoped Razor CSS (`src/TentoUI.Docs/Layout/MainLayout.razor.css`, `src/TentoUI.Docs/Layout/NavMenu.razor.css`)
+- JavaScript (ES6+) - Browser interop layer (`src/TentoUI/wwwroot/tentoui.js`) and GitHub Pages SPA redirect handler (`src/TentoUI.Docs/wwwroot/index.html`)
+- PowerShell (`.ps1`) - Build/asset generation scripts (`scripts/generate-tentoui-classes.ps1`, `scripts/generate-llms-txt.ps1`, `scripts/generate-sample-audio.ps1`)
+- HTML - Static host shell (`src/TentoUI.Docs/wwwroot/index.html`)
+
+## Runtime
+
+**Environment:**
+- .NET 10 (`net10.0` target framework across all `.csproj` files; local SDK `11.0.100`, CI configured for `.NET 10.0.x` in `.github/workflows/deploy-docs.yml` and `.github/workflows/release-nuget.yml`)
+- Browser / Blazor WebAssembly (`<SupportedPlatform Include="browser" />` in `src/TentoUI/TentoUI.csproj`, `Microsoft.NET.Sdk.BlazorWebAssembly` in `src/TentoUI.Docs/TentoUI.Docs.csproj`)
+- Node.js `20` (CI) / `v26.13.0` (local) - Used only at build time for Tailwind CSS v4 CLI compilation in `src/TentoUI.Docs/`
+
+**Package Manager:**
+- NuGet (`dotnet restore` / `dotnet pack`) for .NET dependencies
+- npm (`10.8.2` local) for Tailwind CSS v4 CLI in `src/TentoUI.Docs/package.json`
+- Lockfile: `src/TentoUI.Docs/package-lock.json` present for npm; no `packages.lock.json` for NuGet
+
+## Frameworks
+
+**Core:**
+- Microsoft.AspNetCore.Components.Web `10.0.11` (`src/TentoUI/TentoUI.csproj`) - Blazor Razor Class Library (`Microsoft.NET.Sdk.Razor`)
+- Microsoft.AspNetCore.Components.WebAssembly `10.0.11` (`src/TentoUI.Docs/TentoUI.Docs.csproj`) - Client-side SPA documentation site
+- Tailwind CSS v4 (`tailwindcss` `4.3.3`, `@tailwindcss/cli` `4.3.3` in `src/TentoUI.Docs/package.json`) - Utility-first CSS engine with `@theme inline` CSS custom property bridge (`src/TentoUI/tailwind/tentoui.theme.css`)
+
+**Testing:**
+- xUnit `2.9.2` + `xunit.runner.visualstudio` `2.8.2` (`tests/TentoUI.Tests/TentoUI.Tests.csproj`) - Test runner
+- bUnit `1.38.5` (`tests/TentoUI.Tests/TentoUI.Tests.csproj`) - Blazor component rendering and interaction testing
+- FluentAssertions `6.12.2` (`tests/TentoUI.Tests/TentoUI.Tests.csproj`) - Assertion library
+- Microsoft.NET.Test.Sdk `17.12.0` (`tests/TentoUI.Tests/TentoUI.Tests.csproj`) - Test host
+
+**Build/Dev:**
+- Microsoft.AspNetCore.Components.WebAssembly.DevServer `10.0.11` (`PrivateAssets="all"` in `src/TentoUI.Docs/TentoUI.Docs.csproj`) - Local WASM dev server
+- MSBuild custom targets (`src/TentoUI/build/TentoUI.targets`) - Auto-syncs `tentoui.theme.css` and `tentoui.classes.txt` into consuming projects (`TentoUISyncTailwindAssets`) and installs bundled AI skills (`TentoUIInstallSkills`)
+
+## Key Dependencies
+
+**Critical:**
+- `QRCoder` `1.8.1` (`src/TentoUI/TentoUI.csproj`) - Generates QR code matrices rendered as inline SVG by `src/TentoUI/Components/DataDisplay/QRCode/QRCode.razor`
+- `Microsoft.AspNetCore.Components.Web` `10.0.11` (`src/TentoUI/TentoUI.csproj`) - Core Blazor component model, `IJSRuntime`, `EventCallback`, `RenderFragment`
+
+**Infrastructure:**
+- `@tailwindcss/cli` `4.3.3` (`src/TentoUI.Docs/package.json`) - Compiles `src/TentoUI.Docs/Styles/app.tailwind.css` into `src/TentoUI.Docs/wwwroot/css/tailwind.min.css`
+
+## Configuration
+
+**Environment:**
+- No `.env` files detected; configuration is handled via MSBuild properties, `launchSettings.json`, and runtime DI (`AddTentoUI` in `src/TentoUI/DependencyInjection/ServiceCollectionExtensions.cs`)
+- `src/TentoUI.Docs/Properties/launchSettings.json` sets `ASPNETCORE_ENVIRONMENT=Development` on `http://localhost:5001` and `https://localhost:7219`
+- Consuming apps can configure MSBuild properties defined in `src/TentoUI/build/TentoUI.targets`: `TentoUISyncTailwind`, `TentoUITailwindTarget`, `TentoUISyncSkills`, `TentoUISkillsTarget`
+
+**Build:**
+- Solution file: `TentoUI.slnx` (XML solution format)
+- Library packaging: `src/TentoUI/TentoUI.csproj` (version `1.0.9`, MIT license, packs `README.md`, `tailwind/**/*`, `build/TentoUI.targets`, and `.skills/*/SKILL.md`)
+- Tailwind class manifest: `src/TentoUI/tailwind/tentoui.classes.txt` generated by `scripts/generate-tentoui-classes.ps1`
+- Docs Tailwind build: `src/TentoUI.Docs/package.json` (`npm run css:build` / `npm run css:watch`)
+
+## Platform Requirements
+
+**Development:**
+- .NET 10 SDK (`10.0.x` or newer)
+- Node.js + npm (for rebuilding Tailwind CSS in `src/TentoUI.Docs`)
+- PowerShell (`pwsh`) for running `scripts/generate-tentoui-classes.ps1` and `scripts/generate-llms-txt.ps1`
+
+**Production:**
+- NuGet package (`TentoUI`) targeting `net10.0` browser-compatible Blazor apps (Blazor WebAssembly, Blazor Server, or Blazor Web App)
+- Static hosting (GitHub Pages) for `src/TentoUI.Docs` published as Blazor WebAssembly static assets
+
+---
+
+*Stack analysis: 2026-11-25*

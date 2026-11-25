@@ -2,43 +2,78 @@ using Microsoft.AspNetCore.Components;
 
 namespace TentoUI;
 
+/// <summary>
+/// Data table component supporting sorting, filtering, pagination, row selection, expansion, and virtualization.
+/// </summary>
+/// <typeparam name="TItem">The type of data item displayed in each row.</typeparam>
 public partial class Table<TItem> : TentoComponentBase
 {
+    /// <summary>Gets or sets the collection of data items to display.</summary>
     [Parameter] public IEnumerable<TItem>? DataSource { get; set; }
+    /// <summary>Gets or sets the column definitions template.</summary>
     [Parameter] public RenderFragment? Columns { get; set; }
+    /// <summary>Gets or sets child content, typically column components.</summary>
     [Parameter] public RenderFragment? ChildContent { get; set; }
+    /// <summary>Gets or sets an optional toolbar rendered above the table.</summary>
     [Parameter] public RenderFragment? HeaderToolbar { get; set; }
+    /// <summary>Gets or sets the template rendered when a row is expanded.</summary>
     [Parameter] public RenderFragment<TItem>? ExpandedRowTemplate { get; set; }
+    /// <summary>Gets or sets a custom template displayed when <see cref="DataSource"/> is empty.</summary>
     [Parameter] public RenderFragment? EmptyTemplate { get; set; }
+    /// <summary>Gets or sets the fallback text displayed when <see cref="DataSource"/> is empty and <see cref="EmptyTemplate"/> is null.</summary>
     [Parameter] public string EmptyText { get; set; } = "No data available";
 
+    /// <summary>Gets or sets whether a loading overlay is displayed.</summary>
     [Parameter] public bool Loading { get; set; }
+    /// <summary>Gets or sets whether outer and cell borders are rendered.</summary>
     [Parameter] public bool Bordered { get; set; }
+    /// <summary>Gets or sets whether alternating row background striping is enabled.</summary>
     [Parameter] public bool Striped { get; set; }
+    /// <summary>Gets or sets whether compact cell padding is applied.</summary>
     [Parameter] public bool Compact { get; set; }
+    /// <summary>Gets or sets whether the inline column filter row is shown when filterable columns exist.</summary>
     [Parameter] public bool ShowFilterRow { get; set; } = true;
+    /// <summary>Gets or sets a global search query applied across searchable columns.</summary>
     [Parameter] public string? SearchText { get; set; }
+    /// <summary>Gets or sets whether row virtualization is enabled for large datasets.</summary>
     [Parameter, Since("1.0.0")] public bool Virtualize { get; set; }
+    /// <summary>Gets or sets the estimated row height in pixels when <see cref="Virtualize"/> is enabled.</summary>
     [Parameter, Since("1.0.0")] public float ItemSize { get; set; } = 44f;
+    /// <summary>Gets or sets the CSS max-height of the scrollable table viewport.</summary>
     [Parameter, Since("1.0.0")] public string? ScrollHeight { get; set; }
 
     // Pagination parameters
+    /// <summary>Gets or sets the number of items displayed per page.</summary>
     [Parameter] public int PageSize { get; set; } = 10;
+    /// <summary>Gets or sets the callback invoked when <see cref="PageSize"/> changes.</summary>
     [Parameter] public EventCallback<int> PageSizeChanged { get; set; }
+    /// <summary>Gets or sets the selectable page size options.</summary>
     [Parameter] public int[] PageSizeOptions { get; set; } = new[] { 10, 20, 50, 100 };
+    /// <summary>Gets or sets whether the page size selector is displayed.</summary>
     [Parameter] public bool ShowSizeChanger { get; set; }
+    /// <summary>Gets or sets whether the quick page-number jumper input is displayed.</summary>
     [Parameter] public bool ShowQuickJumper { get; set; }
+    /// <summary>Gets or sets the 1-based current page index.</summary>
     [Parameter] public int PageIndex { get; set; } = 1;
+    /// <summary>Gets or sets the callback invoked when <see cref="PageIndex"/> changes.</summary>
     [Parameter] public EventCallback<int> PageIndexChanged { get; set; }
+    /// <summary>Gets or sets whether pagination controls are forced visible even for a single page.</summary>
     [Parameter] public bool ShowPagination { get; set; }
+    /// <summary>Gets or sets the placement of pagination controls relative to the table.</summary>
     [Parameter] public PaginationPosition PaginationPosition { get; set; } = PaginationPosition.BottomRight;
+    /// <summary>Gets or sets the total item count for server-side pagination.</summary>
     [Parameter] public int? TotalCount { get; set; }
+    /// <summary>Gets or sets the callback invoked when pagination, sorting, or filtering state changes.</summary>
     [Parameter] public EventCallback<TableQueryState> OnQueryChange { get; set; }
 
     // Selection & Row events
+    /// <summary>Gets or sets the row selection mode.</summary>
     [Parameter] public RowSelectionMode RowSelection { get; set; } = RowSelectionMode.None;
+    /// <summary>Gets or sets the set of currently selected row items.</summary>
     [Parameter] public HashSet<TItem> SelectedRows { get; set; } = new();
+    /// <summary>Gets or sets the callback invoked when <see cref="SelectedRows"/> changes.</summary>
     [Parameter] public EventCallback<HashSet<TItem>> SelectedRowsChanged { get; set; }
+    /// <summary>Gets or sets the callback invoked when a table row is clicked.</summary>
     [Parameter] public EventCallback<TItem> OnRowClick { get; set; }
 
     private readonly TableState<TItem> _state = new();
@@ -47,6 +82,7 @@ public partial class Table<TItem> : TentoComponentBase
     private int _lastPageSize = 10;
     private bool _hasInitializedParams;
 
+    /// <summary>Gets the list of columns registered with this table.</summary>
     public IReadOnlyList<ColumnBase<TItem>> RegisteredColumns => _state.Columns.OfType<ColumnBase<TItem>>().ToList();
     private IReadOnlyList<ColumnBase<TItem>> VisibleColumns => _state.VisibleColumns.OfType<ColumnBase<TItem>>().ToList();
     private int TotalRenderedColumns => Math.Max(1, VisibleColumns.Count + (RowSelection != RowSelectionMode.None ? 1 : 0) + (ExpandedRowTemplate != null ? 1 : 0));
@@ -66,8 +102,10 @@ public partial class Table<TItem> : TentoComponentBase
     private IEnumerable<TItem> SortedItems => _state.SortedItems;
     private IEnumerable<TItem> CurrentPageItems => _state.CurrentPageItems;
     private bool IsAllSelected => _state.IsAllSelected;
+    /// <summary>Gets whether any column filter or search query is currently active.</summary>
     public bool HasAnyActiveFilter => _state.HasAnyActiveFilter;
 
+    /// <inheritdoc />
     protected override void OnParametersSet()
     {
         SelectedRows ??= new();
@@ -124,8 +162,19 @@ public partial class Table<TItem> : TentoComponentBase
         }
     }
 
+    /// <summary>
+    /// Gets the active filter value for the specified column.
+    /// </summary>
+    /// <param name="col">The column to inspect.</param>
+    /// <returns>The active filter string, or <c>null</c> if none is set.</returns>
     public string? GetColumnFilterValue(ColumnBase<TItem> col) => _state.GetColumnFilterValue(col);
 
+    /// <summary>
+    /// Sets the filter value for the specified column, resets to page 1, and notifies query listeners.
+    /// </summary>
+    /// <param name="col">The column to filter.</param>
+    /// <param name="filterValue">The filter value to apply.</param>
+    /// <returns>A task representing the asynchronous operation.</returns>
     public async Task SetColumnFilterAsync(ColumnBase<TItem> col, string? filterValue)
     {
         _state.SetColumnFilter(col, filterValue);
@@ -145,11 +194,20 @@ public partial class Table<TItem> : TentoComponentBase
         StateHasChanged();
     }
 
+    /// <summary>
+    /// Clears the active filter for the specified column.
+    /// </summary>
+    /// <param name="col">The column whose filter should be cleared.</param>
+    /// <returns>A task representing the asynchronous operation.</returns>
     public async Task ClearColumnFilterAsync(ColumnBase<TItem> col)
     {
         await SetColumnFilterAsync(col, string.Empty);
     }
 
+    /// <summary>
+    /// Clears all active column filters, resets to page 1, and notifies query listeners.
+    /// </summary>
+    /// <returns>A task representing the asynchronous operation.</returns>
     public async Task ClearAllFiltersAsync()
     {
         _state.ClearAllFilters();

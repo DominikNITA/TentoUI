@@ -1,0 +1,257 @@
+@namespace TentoUI
+@inherits TentoComponentBase
+@implements IAsyncDisposable
+@using System.Globalization
+
+<div class="@ComputedClass" style="@Style" @attributes="AdditionalAttributes">
+    @if (TitleTemplate != null)
+    {
+        <div class="tento-statistic-title text-xs font-medium text-slate-500 dark:text-slate-400 mb-1">
+            @TitleTemplate
+        </div>
+    }
+    else if (!string.IsNullOrEmpty(Title))
+    {
+        <div class="tento-statistic-title text-xs font-medium text-slate-500 dark:text-slate-400 mb-1">
+            @Title
+        </div>
+    }
+
+    <div class="tento-statistic-content flex items-baseline gap-1.5 text-2xl font-semibold text-slate-900 dark:text-white tabular-nums" style="@ValueStyle">
+        @if (Prefix != null)
+        {
+            <span class="tento-statistic-prefix text-base">@Prefix</span>
+        }
+        <span class="tento-statistic-value">@_formattedValue</span>
+        @if (Suffix != null)
+        {
+            <span class="tento-statistic-suffix text-sm font-normal text-slate-500 dark:text-slate-400">@Suffix</span>
+        }
+    </div>
+</div>
+
+@code {
+    /// <summary>Gets or sets the target UTC/offset timestamp to count down toward.</summary>
+    [Parameter] public DateTimeOffset? Value { get; set; }
+
+    /// <summary>Gets or sets an optional relative duration fallback when <see cref="Value"/> is not specified.</summary>
+    [Parameter] public TimeSpan? Duration { get; set; }
+
+    /// <summary>Gets or sets the countdown display format supporting <c>DD</c>, <c>HH</c>, <c>mm</c>, <c>ss</c>, and <c>SSS</c> tokens.</summary>
+    [Parameter] public string Format { get; set; } = "HH:mm:ss";
+
+    /// <summary>Gets or sets the statistic title text.</summary>
+    [Parameter] public string? Title { get; set; }
+
+    /// <summary>Gets or sets a custom template for the statistic title.</summary>
+    [Parameter] public RenderFragment? TitleTemplate { get; set; }
+
+    /// <summary>Gets or sets optional prefix content rendered before the countdown value.</summary>
+    [Parameter] public RenderFragment? Prefix { get; set; }
+
+    /// <summary>Gets or sets optional suffix content rendered after the countdown value.</summary>
+    [Parameter] public RenderFragment? Suffix { get; set; }
+
+    /// <summary>Gets or sets inline CSS styles applied to the countdown value container.</summary>
+    [Parameter] public string? ValueStyle { get; set; }
+
+    /// <summary>Gets or sets the callback invoked once when the countdown reaches zero.</summary>
+    [Parameter] public EventCallback OnFinish { get; set; }
+
+    /// <summary>Gets or sets the callback invoked on each countdown tick with the remaining <see cref="TimeSpan"/>.</summary>
+    [Parameter] public EventCallback<TimeSpan> OnChange { get; set; }
+
+    private DateTimeOffset? _targetTime;
+    private DateTimeOffset? _lastValue;
+    private TimeSpan? _lastDuration;
+    private string _formattedValue = "00:00:00";
+    private bool _finished;
+    private PeriodicTimer? _timer;
+    private CancellationTokenSource? _cts;
+    private Task? _timerLoopTask;
+
+    /// <inheritdoc />
+    protected override void OnParametersSet()
+    {
+        if (_lastValue != Value || _lastDuration != Duration)
+        {
+            _lastValue = Value;
+            _lastDuration = Duration;
+            _finished = false;
+
+            if (Value.HasValue)
+            {
+                _targetTime = Value.Value;
+            }
+            else if (Duration.HasValue)
+            {
+                _targetTime = DateTimeOffset.UtcNow + Duration.Value;
+            }
+            else
+            {
+                _targetTime = null;
+            }
+        }
+
+        var remaining = GetRemainingTime();
+        _formattedValue = FormatRemaining(remaining, Format);
+    }
+
+    /// <inheritdoc />
+    protected override Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender && GetRemainingTime() > TimeSpan.Zero)
+        {
+            StartTimer();
+        }
+
+        return Task.CompletedTask;
+    }
+
+    private void StartTimer()
+    {
+        _cts = new CancellationTokenSource();
+        var interval = Format.Contains("SSS", StringComparison.Ordinal)
+            ? TimeSpan.FromMilliseconds(50)
+            : TimeSpan.FromMilliseconds(1000);
+        _timer = new PeriodicTimer(interval);
+        _timerLoopTask = RunTimerLoopAsync(_timer, _cts.Token);
+    }
+
+    private async Task RunTimerLoopAsync(PeriodicTimer timer, CancellationToken cancellationToken)
+    {
+        try
+        {
+            while (await timer.WaitForNextTickAsync(cancellationToken))
+            {
+                var remaining = GetRemainingTime();
+                await InvokeAsync(async () =>
+                {
+                    if (cancellationToken.IsCancellationRequested)
+                    {
+                        return;
+                    }
+
+                    _formattedValue = FormatRemaining(remaining, Format);
+
+                    if (OnChange.HasDelegate)
+                    {
+                        await OnChange.InvokeAsync(remaining);
+                    }
+
+                    if (remaining <= TimeSpan.Zero && !_finished)
+                    {
+                        _finished = true;
+                        StopTimer();
+
+                        if (OnFinish.HasDelegate)
+                        {
+                            await OnFinish.InvokeAsync();
+                        }
+                    }
+
+                    StateHasChanged();
+                });
+
+                if (_finished)
+                {
+                    break;
+                }
+            }
+        }
+        catch (OperationCanceledException)
+        {
+            // Expected on disposal or completion.
+        }
+        catch (ObjectDisposedException)
+        {
+            // Expected if timer is disposed concurrently.
+        }
+    }
+
+    private TimeSpan GetRemainingTime()
+    {
+        if (!_targetTime.HasValue)
+        {
+            return TimeSpan.Zero;
+        }
+
+        var remaining = _targetTime.Value - DateTimeOffset.UtcNow;
+        return remaining > TimeSpan.Zero ? remaining : TimeSpan.Zero;
+    }
+
+    private void StopTimer()
+    {
+        try
+        {
+            _cts?.Cancel();
+        }
+        catch (ObjectDisposedException)
+        {
+            // Ignore if already disposed.
+        }
+    }
+
+    internal static string FormatRemaining(TimeSpan remaining, string format)
+    {
+        if (remaining < TimeSpan.Zero)
+        {
+            remaining = TimeSpan.Zero;
+        }
+
+        var effectiveFormat = string.IsNullOrEmpty(format) ? "HH:mm:ss" : format;
+        var hasDays = effectiveFormat.Contains("DD", StringComparison.Ordinal);
+
+        var days = (int)remaining.TotalDays;
+        var hours = hasDays ? remaining.Hours : (int)remaining.TotalHours;
+        var minutes = remaining.Minutes;
+        var seconds = remaining.Seconds;
+        var milliseconds = remaining.Milliseconds;
+
+        var result = effectiveFormat;
+        if (hasDays)
+        {
+            result = result.Replace("DD", days.ToString("00", CultureInfo.InvariantCulture), StringComparison.Ordinal);
+        }
+
+        result = result
+            .Replace("HH", hours.ToString("00", CultureInfo.InvariantCulture), StringComparison.Ordinal)
+            .Replace("mm", minutes.ToString("00", CultureInfo.InvariantCulture), StringComparison.Ordinal)
+            .Replace("ss", seconds.ToString("00", CultureInfo.InvariantCulture), StringComparison.Ordinal)
+            .Replace("SSS", milliseconds.ToString("000", CultureInfo.InvariantCulture), StringComparison.Ordinal);
+
+        return result;
+    }
+
+    private string ComputedClass => new CssBuilder("tento-statistic tento-statistic-countdown inline-flex flex-col")
+        .AddClass(Class)
+        .Build();
+
+    /// <inheritdoc />
+    public async ValueTask DisposeAsync()
+    {
+        StopTimer();
+
+        if (_timerLoopTask != null)
+        {
+            try
+            {
+                await _timerLoopTask;
+            }
+            catch (OperationCanceledException)
+            {
+                // Expected on disposal.
+            }
+            catch (ObjectDisposedException)
+            {
+                // Expected on disposal.
+            }
+        }
+
+        _timer?.Dispose();
+        _cts?.Dispose();
+        _timer = null;
+        _cts = null;
+        _timerLoopTask = null;
+    }
+}

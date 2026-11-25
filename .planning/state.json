@@ -1,0 +1,43 @@
+{
+  "contract": "1.0.0",
+  "flavor": "core",
+  "milestone": null,
+  "phases": [
+    {
+      "number": "1",
+      "name": "JS Interop Hardening & Bug Remediation",
+      "status": "complete"
+    },
+    {
+      "number": "2",
+      "name": "Monolithic Component Refactoring",
+      "status": "pending"
+    },
+    {
+      "number": "3",
+      "name": "Build Pipeline, Security & Quality Gates",
+      "status": "pending"
+    },
+    {
+      "number": "4",
+      "name": "CI & Playwright E2E Testing",
+      "status": "pending"
+    },
+    {
+      "number": "5",
+      "name": "Theming & Design Token System",
+      "status": "pending"
+    },
+    {
+      "number": "6",
+      "name": "Ant Design Parity & Sub-Components",
+      "status": "pending"
+    }
+  ],
+  "next": {
+    "command": "/gsd-progress --next",
+    "label": "Advance to the next step (plan phase 2)",
+    "reason": "Phase 2 of 6 — needs a plan"
+  },
+  "updated_at": "2026-11-25T11:54:57.573Z"
+}

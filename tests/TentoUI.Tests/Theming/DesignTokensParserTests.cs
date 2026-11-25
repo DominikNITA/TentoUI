@@ -155,4 +155,77 @@ public class DesignTokensParserTests
         Assert.Contains("\"PrimaryColor\": \"#a5ed6e\"", json);
         Assert.Contains("\"Dark\"", json);
     }
+
+    [Fact]
+    public void Parse_HandlesInlineComments_QuotedValues_FlowMappings_AnchorsAndScalars()
+    {
+        const string edgeCaseYaml = """
+            ---
+            name: "Acme Design" # inline comment
+            description: 'Clean & modern tokens'
+            colors:
+              primary: "#123456"
+              accent: &brand "#654321"
+              dark: { background: "#000000", primary: *brand }
+            typography:
+              display:
+                fontFamily: "Inter, sans-serif" # comment after quoted value
+                fontSize: 15
+                compact: true
+            radius:
+              md: "8px" # medium radius
+            ---
+            """;
+
+        var ok = DesignTokensParser.TryParse(edgeCaseYaml, out var tokens, out var error);
+
+        Assert.True(ok, error);
+        Assert.Null(error);
+        Assert.Equal("Acme Design", tokens.Name);
+        Assert.Equal("Clean & modern tokens", tokens.Description);
+        Assert.Equal("#123456", tokens.PrimaryColor);
+        Assert.Equal("#654321", tokens.AccentColor);
+        Assert.Equal("#000000", tokens.DarkBackgroundColor);
+        Assert.Equal("#654321", tokens.DarkPrimaryColor);
+        Assert.Equal("Inter, sans-serif", tokens.FontFamily);
+        Assert.Equal("8px", tokens.BorderRadius);
+        Assert.NotNull(tokens.AdditionalTokens);
+        Assert.Equal("15", tokens.AdditionalTokens!["typography-fontsize"]);
+        Assert.Equal("true", tokens.AdditionalTokens!["typography-compact"]);
+    }
+
+    [Fact]
+    public void Parse_And_TryParse_HandleMalformedYaml_WithoutThrowing()
+    {
+        const string malformed = """
+            ---
+            colors:
+              primary: [unclosed
+            ---
+            """;
+
+        var parsed = DesignTokensParser.Parse(malformed);
+        Assert.Null(parsed.PrimaryColor);
+        Assert.Null(parsed.Name);
+
+        var ok = DesignTokensParser.TryParse(malformed, out var tokens, out var error);
+        Assert.False(ok);
+        Assert.False(string.IsNullOrWhiteSpace(error));
+        Assert.Null(tokens.PrimaryColor);
+        Assert.Null(tokens.Name);
+    }
+
+    [Theory]
+    [InlineData("")]
+    [InlineData("   \r\n  ")]
+    [InlineData("---\n---")]
+    public void TryParse_EmptyOrWhitespace_ReturnsTrueWithEmptyTokensAndNullError(string input)
+    {
+        var ok = DesignTokensParser.TryParse(input, out var tokens, out var error);
+
+        Assert.True(ok);
+        Assert.Null(error);
+        Assert.Null(tokens.Name);
+        Assert.Null(tokens.PrimaryColor);
+    }
 }

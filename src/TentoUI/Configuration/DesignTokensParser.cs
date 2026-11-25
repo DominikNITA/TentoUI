@@ -1,5 +1,7 @@
 using System.Text;
 using System.Text.RegularExpressions;
+using YamlDotNet.Core;
+using YamlDotNet.RepresentationModel;
 
 namespace TentoUI;
 
@@ -42,11 +44,30 @@ public static class DesignTokensParser
 
     /// <summary>
     /// Parses a Design.md file (or raw YAML string) into a structured <see cref="DesignTokens"/> model.
+    /// Returns an empty <see cref="DesignTokens"/> instance if the YAML frontmatter is malformed.
     /// </summary>
     public static DesignTokens Parse(string markdownOrYaml)
     {
+        TryParse(markdownOrYaml, out var tokens, out _);
+        return tokens;
+    }
+
+    /// <summary>
+    /// Attempts to parse a Design.md file (or raw YAML string) into a structured <see cref="DesignTokens"/> model
+    /// using a trim-safe <see cref="YamlStream"/> AST without reflection.
+    /// </summary>
+    /// <param name="markdownOrYaml">The Design.md markdown or raw YAML content.</param>
+    /// <param name="tokens">When this method returns, contains the parsed <see cref="DesignTokens"/>, or an empty instance on failure.</param>
+    /// <param name="error">When this method returns <c>false</c>, contains the YAML parse error message; otherwise <c>null</c>.</param>
+    /// <returns><c>true</c> if parsing succeeded or the input was empty; <c>false</c> if the YAML syntax was invalid.</returns>
+    public static bool TryParse(string markdownOrYaml, out DesignTokens tokens, out string? error)
+    {
         if (string.IsNullOrWhiteSpace(markdownOrYaml))
-            return new DesignTokens();
+        {
+            tokens = new DesignTokens();
+            error = null;
+            return true;
+        }
 
         var yamlContent = markdownOrYaml;
         var match = FrontmatterRegex.Match(markdownOrYaml);
@@ -55,171 +76,229 @@ public static class DesignTokensParser
             yamlContent = match.Groups[1].Value;
         }
 
-        var lines = yamlContent.Split(new[] { "\r\n", "\r", "\n" }, StringSplitOptions.None);
-        var currentSection = "";
-        var inDarkSubsection = false;
-        var name = "";
-        var description = "";
-        var primary = "";
-        var onPrimary = "";
-        var bg = "";
-        var text = "";
-        var textMuted = "";
-        var accent = "";
-        var success = "";
-        var warning = "";
-        var error = "";
-
-        // Dark variants
-        var darkPrimary = "";
-        var darkBg = "";
-        var darkSurface = "";
-        var darkText = "";
-        var darkTextMuted = "";
-        var darkAccent = "";
-        var darkSuccess = "";
-        var darkWarning = "";
-        var darkError = "";
-
-        var radius = "";
-        var font = "";
-        var additional = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
-
-        foreach (var rawLine in lines)
+        if (string.IsNullOrWhiteSpace(yamlContent))
         {
-            var line = rawLine.TrimEnd();
-            if (string.IsNullOrWhiteSpace(line) || line.StartsWith('#'))
+            tokens = new DesignTokens();
+            error = null;
+            return true;
+        }
+
+        YamlStream stream;
+        try
+        {
+            using var reader = new StringReader(yamlContent);
+            stream = new YamlStream();
+            stream.Load(reader);
+        }
+        catch (YamlException ex)
+        {
+            tokens = new DesignTokens();
+            error = ex.Message;
+            return false;
+        }
+
+        if (stream.Documents.Count == 0)
+        {
+            tokens = new DesignTokens();
+            error = null;
+            return true;
+        }
+
+        var rootNode = stream.Documents[0].RootNode;
+        if (rootNode is YamlScalarNode rootScalar && string.IsNullOrWhiteSpace(rootScalar.Value))
+        {
+            tokens = new DesignTokens();
+            error = null;
+            return true;
+        }
+
+        if (rootNode is not YamlMappingNode root)
+        {
+            tokens = new DesignTokens();
+            error = "YAML frontmatter root must be a key-value mapping.";
+            return false;
+        }
+
+        var state = new ParseState();
+        foreach (var (keyNode, valueNode) in root.Children)
+        {
+            var key = NormalizeKey(keyNode);
+            if (string.IsNullOrEmpty(key))
                 continue;
 
-            var indent = rawLine.Length - rawLine.TrimStart().Length;
-            var trimmed = line.Trim();
-
-            if (indent == 0 && trimmed.EndsWith(':'))
+            if (valueNode is YamlScalarNode scalar)
             {
-                currentSection = trimmed[..^1].Trim().ToLowerInvariant();
-                inDarkSubsection = (currentSection == "dark");
-                continue;
+                var val = scalar.Value?.Trim() ?? string.Empty;
+                if (key == "name") state.Name = val;
+                else if (key == "description") state.Description = val;
             }
-
-            if (trimmed.EndsWith(':'))
+            else if (valueNode is YamlMappingNode sectionMap)
             {
-                var subKey = trimmed[..^1].Trim().ToLowerInvariant();
-                if (subKey == "dark")
-                {
-                    inDarkSubsection = true;
-                    continue;
-                }
-            }
-
-            // If we are at outer indentation level, reset sub-section
-            if (indent <= 2 && inDarkSubsection && !trimmed.StartsWith("dark", StringComparison.OrdinalIgnoreCase))
-            {
-                // check if indent has decreased back to section level
-                if (indent == 2 && currentSection == "colors" && trimmed.Contains(':'))
-                {
-                    // If line is not indented under dark:, leave dark subsection
-                    // Note: child of colors is indent 2, child of dark under colors is indent 4
-                    if (rawLine.TakeWhile(char.IsWhiteSpace).Count() <= 2)
-                    {
-                        inDarkSubsection = false;
-                    }
-                }
-            }
-
-            var colonIdx = trimmed.IndexOf(':');
-            if (colonIdx > 0)
-            {
-                var key = trimmed[..colonIdx].Trim().ToLowerInvariant().Replace('_', '-');
-                var val = trimmed[(colonIdx + 1)..].Trim().Trim('"', '\'');
-
-                if (indent == 0)
-                {
-                    if (key == "name") name = val;
-                    else if (key == "description") description = val;
-                }
-                else if (currentSection == "colors" || currentSection == "dark")
-                {
-                    var isDark = inDarkSubsection || currentSection == "dark" || key.StartsWith("dark-");
-                    var cleanKey = key.StartsWith("dark-") ? key[5..] : key;
-
-                    if (isDark)
-                    {
-                        switch (cleanKey)
-                        {
-                            case "primary": darkPrimary = val; break;
-                            case "background": case "bg": case "app-bg": darkBg = val; break;
-                            case "surface": case "surface-bg": darkSurface = val; break;
-                            case "text": darkText = val; break;
-                            case "text-muted": darkTextMuted = val; break;
-                            case "accent": darkAccent = val; break;
-                            case "success": darkSuccess = val; break;
-                            case "warning": darkWarning = val; break;
-                            case "error": darkError = val; break;
-                            default:
-                                if (!string.IsNullOrEmpty(val))
-                                    additional[$"dark-color-{cleanKey}"] = val;
-                                break;
-                        }
-                    }
-                    else
-                    {
-                        switch (cleanKey)
-                        {
-                            case "primary": primary = val; break;
-                            case "on-primary": onPrimary = val; break;
-                            case "background": case "bg": bg = val; break;
-                            case "text": text = val; break;
-                            case "text-muted": textMuted = val; break;
-                            case "accent": accent = val; break;
-                            case "success": success = val; break;
-                            case "warning": warning = val; break;
-                            case "error": error = val; break;
-                            default:
-                                if (!string.IsNullOrEmpty(val))
-                                    additional[$"color-{cleanKey}"] = val;
-                                break;
-                        }
-                    }
-                }
-                else if (currentSection == "radius" && (key == "sm" || key == "md" || key == "base"))
-                {
-                    if (string.IsNullOrEmpty(radius)) radius = val;
-                }
-                else if (currentSection == "typography" && key == "fontfamily")
-                {
-                    if (string.IsNullOrEmpty(font)) font = val;
-                }
-                else if (!string.IsNullOrEmpty(val))
-                {
-                    additional[$"{currentSection}-{key}"] = val;
-                }
+                if (key == "colors")
+                    ParseColorsMapping(sectionMap, isDarkSection: false, state);
+                else if (key == "dark")
+                    ParseColorsMapping(sectionMap, isDarkSection: true, state);
+                else
+                    ParseSectionMapping(key, sectionMap, state);
             }
         }
 
-        return new DesignTokens(
-            Name: string.IsNullOrWhiteSpace(name) ? null : name,
-            Description: string.IsNullOrWhiteSpace(description) ? null : description,
-            PrimaryColor: string.IsNullOrWhiteSpace(primary) ? null : primary,
-            OnPrimaryColor: string.IsNullOrWhiteSpace(onPrimary) ? null : onPrimary,
-            BackgroundColor: string.IsNullOrWhiteSpace(bg) ? null : bg,
-            TextColor: string.IsNullOrWhiteSpace(text) ? null : text,
-            TextMutedColor: string.IsNullOrWhiteSpace(textMuted) ? null : textMuted,
-            AccentColor: string.IsNullOrWhiteSpace(accent) ? null : accent,
-            SuccessColor: string.IsNullOrWhiteSpace(success) ? null : success,
-            WarningColor: string.IsNullOrWhiteSpace(warning) ? null : warning,
-            ErrorColor: string.IsNullOrWhiteSpace(error) ? null : error,
-            DarkPrimaryColor: string.IsNullOrWhiteSpace(darkPrimary) ? null : darkPrimary,
-            DarkBackgroundColor: string.IsNullOrWhiteSpace(darkBg) ? null : darkBg,
-            DarkSurfaceColor: string.IsNullOrWhiteSpace(darkSurface) ? null : darkSurface,
-            DarkTextColor: string.IsNullOrWhiteSpace(darkText) ? null : darkText,
-            DarkTextMutedColor: string.IsNullOrWhiteSpace(darkTextMuted) ? null : darkTextMuted,
-            DarkAccentColor: string.IsNullOrWhiteSpace(darkAccent) ? null : darkAccent,
-            DarkSuccessColor: string.IsNullOrWhiteSpace(darkSuccess) ? null : darkSuccess,
-            DarkWarningColor: string.IsNullOrWhiteSpace(darkWarning) ? null : darkWarning,
-            DarkErrorColor: string.IsNullOrWhiteSpace(darkError) ? null : darkError,
-            BorderRadius: string.IsNullOrWhiteSpace(radius) ? null : radius,
-            FontFamily: string.IsNullOrWhiteSpace(font) ? null : font,
-            AdditionalTokens: additional);
+        tokens = state.ToDesignTokens();
+        error = null;
+        return true;
+    }
+
+    private static string NormalizeKey(YamlNode node) =>
+        node is YamlScalarNode scalar && scalar.Value is not null
+            ? scalar.Value.Trim().ToLowerInvariant().Replace('_', '-')
+            : string.Empty;
+
+    private static void ParseColorsMapping(YamlMappingNode mapping, bool isDarkSection, ParseState state)
+    {
+        foreach (var (keyNode, valueNode) in mapping.Children)
+        {
+            var key = NormalizeKey(keyNode);
+            if (string.IsNullOrEmpty(key))
+                continue;
+
+            if (valueNode is YamlMappingNode nestedMap)
+            {
+                if (key == "dark")
+                    ParseColorsMapping(nestedMap, isDarkSection: true, state);
+                continue;
+            }
+
+            if (valueNode is not YamlScalarNode scalar)
+                continue;
+
+            var val = scalar.Value?.Trim() ?? string.Empty;
+            var isDark = isDarkSection || key.StartsWith("dark-", StringComparison.Ordinal);
+            var cleanKey = key.StartsWith("dark-", StringComparison.Ordinal) ? key[5..] : key;
+
+            if (isDark)
+            {
+                switch (cleanKey)
+                {
+                    case "primary": state.DarkPrimary = val; break;
+                    case "background": case "bg": case "app-bg": state.DarkBg = val; break;
+                    case "surface": case "surface-bg": state.DarkSurface = val; break;
+                    case "text": state.DarkText = val; break;
+                    case "text-muted": state.DarkTextMuted = val; break;
+                    case "accent": state.DarkAccent = val; break;
+                    case "success": state.DarkSuccess = val; break;
+                    case "warning": state.DarkWarning = val; break;
+                    case "error": state.DarkError = val; break;
+                    default:
+                        if (!string.IsNullOrEmpty(val))
+                            state.Additional[$"dark-color-{cleanKey}"] = val;
+                        break;
+                }
+            }
+            else
+            {
+                switch (cleanKey)
+                {
+                    case "primary": state.Primary = val; break;
+                    case "on-primary": state.OnPrimary = val; break;
+                    case "background": case "bg": state.Bg = val; break;
+                    case "text": state.Text = val; break;
+                    case "text-muted": state.TextMuted = val; break;
+                    case "accent": state.Accent = val; break;
+                    case "success": state.Success = val; break;
+                    case "warning": state.Warning = val; break;
+                    case "error": state.Error = val; break;
+                    default:
+                        if (!string.IsNullOrEmpty(val))
+                            state.Additional[$"color-{cleanKey}"] = val;
+                        break;
+                }
+            }
+        }
+    }
+
+    private static void ParseSectionMapping(string section, YamlMappingNode mapping, ParseState state)
+    {
+        foreach (var (keyNode, valueNode) in mapping.Children)
+        {
+            var key = NormalizeKey(keyNode);
+            if (string.IsNullOrEmpty(key))
+                continue;
+
+            if (valueNode is YamlMappingNode nestedMap)
+            {
+                ParseSectionMapping(section, nestedMap, state);
+                continue;
+            }
+
+            if (valueNode is not YamlScalarNode scalar)
+                continue;
+
+            var val = scalar.Value?.Trim() ?? string.Empty;
+            if (section == "radius" && (key == "sm" || key == "md" || key == "base"))
+            {
+                if (string.IsNullOrEmpty(state.Radius)) state.Radius = val;
+            }
+            else if (section == "typography" && key == "fontfamily")
+            {
+                if (string.IsNullOrEmpty(state.Font)) state.Font = val;
+            }
+            else if (!string.IsNullOrEmpty(val))
+            {
+                state.Additional[$"{section}-{key}"] = val;
+            }
+        }
+    }
+
+    private sealed class ParseState
+    {
+        public string Name = string.Empty;
+        public string Description = string.Empty;
+        public string Primary = string.Empty;
+        public string OnPrimary = string.Empty;
+        public string Bg = string.Empty;
+        public string Text = string.Empty;
+        public string TextMuted = string.Empty;
+        public string Accent = string.Empty;
+        public string Success = string.Empty;
+        public string Warning = string.Empty;
+        public string Error = string.Empty;
+        public string DarkPrimary = string.Empty;
+        public string DarkBg = string.Empty;
+        public string DarkSurface = string.Empty;
+        public string DarkText = string.Empty;
+        public string DarkTextMuted = string.Empty;
+        public string DarkAccent = string.Empty;
+        public string DarkSuccess = string.Empty;
+        public string DarkWarning = string.Empty;
+        public string DarkError = string.Empty;
+        public string Radius = string.Empty;
+        public string Font = string.Empty;
+        public Dictionary<string, string> Additional { get; } = new(StringComparer.OrdinalIgnoreCase);
+
+        public DesignTokens ToDesignTokens() => new(
+            Name: string.IsNullOrWhiteSpace(Name) ? null : Name,
+            Description: string.IsNullOrWhiteSpace(Description) ? null : Description,
+            PrimaryColor: string.IsNullOrWhiteSpace(Primary) ? null : Primary,
+            OnPrimaryColor: string.IsNullOrWhiteSpace(OnPrimary) ? null : OnPrimary,
+            BackgroundColor: string.IsNullOrWhiteSpace(Bg) ? null : Bg,
+            TextColor: string.IsNullOrWhiteSpace(Text) ? null : Text,
+            TextMutedColor: string.IsNullOrWhiteSpace(TextMuted) ? null : TextMuted,
+            AccentColor: string.IsNullOrWhiteSpace(Accent) ? null : Accent,
+            SuccessColor: string.IsNullOrWhiteSpace(Success) ? null : Success,
+            WarningColor: string.IsNullOrWhiteSpace(Warning) ? null : Warning,
+            ErrorColor: string.IsNullOrWhiteSpace(Error) ? null : Error,
+            DarkPrimaryColor: string.IsNullOrWhiteSpace(DarkPrimary) ? null : DarkPrimary,
+            DarkBackgroundColor: string.IsNullOrWhiteSpace(DarkBg) ? null : DarkBg,
+            DarkSurfaceColor: string.IsNullOrWhiteSpace(DarkSurface) ? null : DarkSurface,
+            DarkTextColor: string.IsNullOrWhiteSpace(DarkText) ? null : DarkText,
+            DarkTextMutedColor: string.IsNullOrWhiteSpace(DarkTextMuted) ? null : DarkTextMuted,
+            DarkAccentColor: string.IsNullOrWhiteSpace(DarkAccent) ? null : DarkAccent,
+            DarkSuccessColor: string.IsNullOrWhiteSpace(DarkSuccess) ? null : DarkSuccess,
+            DarkWarningColor: string.IsNullOrWhiteSpace(DarkWarning) ? null : DarkWarning,
+            DarkErrorColor: string.IsNullOrWhiteSpace(DarkError) ? null : DarkError,
+            BorderRadius: string.IsNullOrWhiteSpace(Radius) ? null : Radius,
+            FontFamily: string.IsNullOrWhiteSpace(Font) ? null : Font,
+            AdditionalTokens: Additional);
     }
 
     /// <summary>

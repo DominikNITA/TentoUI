@@ -24,12 +24,57 @@
   --color-warning: var(--tento-warning, #f59e0b);
   --color-error: var(--tento-error, #ef4444);
 
+  --color-tento-app: var(--tento-bg-app, #f8fafc);
+  --color-tento-surface: var(--tento-bg-surface, #ffffff);
+  --color-tento-surface-elevated: var(--tento-bg-surface-elevated, #ffffff);
+  --color-tento-subtle: var(--tento-bg-subtle, #f1f5f9);
+  --color-tento-text: var(--tento-text-base, #0f172a);
+  --color-tento-text-muted: var(--tento-text-muted, #64748b);
+  --color-tento-text-inverse: var(--tento-text-inverse, #ffffff);
+  --color-tento-border: var(--tento-border-base, #e2e8f0);
+  --color-tento-border-subtle: var(--tento-border-subtle, #f1f5f9);
+
   --font-sans: var(--tento-font-family, ui-sans-serif, system-ui, sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji");
+
+  --text-xs: var(--tento-font-size-xs, 0.75rem);
+  --text-sm: var(--tento-font-size-sm, 0.875rem);
+  --text-base: var(--tento-font-size-md, 0.875rem);
+  --text-lg: var(--tento-font-size-lg, 1.25rem);
+  --text-xl: var(--tento-font-size-xl, 1.75rem);
+
+  --radius-xs: var(--tento-radius-xs, 0.125rem);
+  --radius-sm: var(--tento-radius-sm, 0.25rem);
   --radius-md: var(--tento-radius-md, 0.375rem);
+  --radius-lg: var(--tento-radius-lg, 0.5rem);
+  --radius-xl: var(--tento-radius-xl, 0.75rem);
+  --radius-full: var(--tento-radius-full, 9999px);
+
+  --shadow-xs: var(--tento-shadow-xs, 0 1px 2px 0 rgb(0 0 0 / 0.05));
+  --shadow-sm: var(--tento-shadow-sm, 0 1px 3px 0 rgb(0 0 0 / 0.1), 0 1px 2px -1px rgb(0 0 0 / 0.1));
+  --shadow-md: var(--tento-shadow-md, 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1));
+  --shadow-lg: var(--tento-shadow-lg, 0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1));
+
+  --ease-tento: var(--tento-motion-easing, cubic-bezier(0.16, 1, 0.3, 1));
 }
 
-/* TentoUI toggles dark mode with a `.dark` class or [data-theme="dark"] on <TentoConfigProvider>. */
-@custom-variant dark (&:where(.dark, .dark *, [data-theme="dark"], [data-theme="dark"] *));
+/* TentoUI toggles dark mode with a `.dark` class or [data-theme="dark"] on <TentoConfigProvider>,
+   while isolating nested [data-theme="light"] subtrees from dark ancestor bleed-through. */
+@custom-variant dark (&:where(
+  [data-theme="dark"]:not([data-theme="light"] *),
+  [data-theme="dark"] *:not([data-theme="light"], [data-theme="light"] *),
+  [data-theme="light"] [data-theme="dark"],
+  [data-theme="light"] [data-theme="dark"] *:not([data-theme="light"] [data-theme="light"], [data-theme="light"] [data-theme="light"] *),
+  .dark:not([data-theme="light"], [data-theme="light"] *),
+  .dark *:not([data-theme="light"], [data-theme="light"] *)
+));
+
+.tento-config-provider[data-theme="light"] {
+  color-scheme: light;
+}
+
+.tento-config-provider[data-theme="dark"] {
+  color-scheme: dark;
+}
 
 /* Modern Micro-Animations */
 @keyframes tentoFadeIn {

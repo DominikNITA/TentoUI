@@ -214,6 +214,35 @@ public class JsInteropHardeningTests : TestContext
         disposeCall.Invocations.Should().HaveCount(1);
     }
 
+    [Fact]
+    public async Task TableOfContents_RapidNavigationAndDisposal_CancelsPendingScansAndDisposesHandle()
+    {
+        var tocHandle = JSInterop.SetupModule(inv => inv.Identifier == "tentoToc.create");
+        var scanCall = tocHandle.Setup<List<TableOfContents.TocItem>>("scan", _ => true);
+        scanCall.SetResult(new List<TableOfContents.TocItem>
+        {
+            new("intro", "Introduction", "other")
+        });
+        var disposeCall = tocHandle.SetupVoid("dispose");
+        disposeCall.SetVoidResult();
+
+        var cut = RenderComponent<TableOfContents>();
+        scanCall.Invocations.Should().HaveCount(1);
+
+        var nav = Services.GetRequiredService<NavigationManager>();
+        nav.NavigateTo("components/button");
+        nav.NavigateTo("components/modal");
+
+        // Dispose before the 120ms navigation debounce elapses
+        await ((IAsyncDisposable)cut.Instance).DisposeAsync();
+
+        // Allow any canceled delay tasks to settle without unhandled exceptions
+        await Task.Delay(180);
+
+        scanCall.Invocations.Should().HaveCount(1);
+        disposeCall.Invocations.Should().HaveCount(1);
+    }
+
     private sealed class ThrowingImportJsRuntime(Exception disposeException) : IJSRuntime
     {
         public ValueTask<TValue> InvokeAsync<TValue>(string identifier, object?[]? args)

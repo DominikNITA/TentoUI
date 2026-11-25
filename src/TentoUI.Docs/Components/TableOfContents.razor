@@ -1,4 +1,7 @@
 @namespace TentoUI.Docs.Components
+@using Microsoft.Extensions.DependencyInjection
+@using Microsoft.Extensions.Logging
+@using TentoUI.Extensibility
 @inject IJSRuntime JSRuntime
 @inject NavigationManager NavigationManager
 @implements IAsyncDisposable
@@ -139,10 +142,21 @@
 @code {
     public record TocItem(string Id, string Title, string Category);
 
+    [Inject] private IServiceProvider? ServiceProvider { get; set; }
+
     private List<TocItem> _items = new();
     private string? _activeId;
     private DotNetObjectReference<TableOfContents>? _dotNetRef;
+    private TentoJsModule? _jsModule;
+    private IJSObjectReference? _tocHandle;
+    private CancellationTokenSource? _navCts;
     private bool _initialized;
+    private bool _disposed;
+
+    private TentoJsModule EnsureJsModule() =>
+        _jsModule ??= new TentoJsModule(
+            JSRuntime,
+            logger: ServiceProvider?.GetService<ILoggerFactory>()?.CreateLogger<TableOfContents>());
 
     protected override void OnInitialized()
     {
@@ -151,7 +165,7 @@
 
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
-        if (firstRender)
+        if (firstRender && !_disposed)
         {
             _dotNetRef = DotNetObjectReference.Create(this);
             _initialized = true;
@@ -159,36 +173,111 @@
         }
     }
 
-    private async void OnLocationChanged(object? sender, LocationChangedEventArgs e)
+    private void OnLocationChanged(object? sender, LocationChangedEventArgs e)
     {
-        // Give Blazor WASM a short moment to render the new page component tree
-        await Task.Delay(120);
-        await ScanPageAsync();
-        await InvokeAsync(StateHasChanged);
+        if (_disposed)
+        {
+            return;
+        }
+
+        var priorCts = _navCts;
+        if (priorCts is not null)
+        {
+            try
+            {
+                priorCts.Cancel();
+            }
+            catch (ObjectDisposedException)
+            {
+            }
+            priorCts.Dispose();
+        }
+
+        var cts = new CancellationTokenSource();
+        _navCts = cts;
+        _ = HandleLocationChangedAsync(cts.Token);
     }
 
-    private async Task ScanPageAsync()
+    private async Task HandleLocationChangedAsync(CancellationToken ct)
     {
-        if (!_initialized || _dotNetRef == null) return;
         try
         {
-            var items = await JSRuntime.InvokeAsync<List<TocItem>>("tentoToc.scan", _dotNetRef);
-            _items = items ?? new List<TocItem>();
-            if (_items.Count > 0)
+            // Give Blazor WASM a short moment to render the new page component tree
+            await Task.Delay(120, ct);
+            if (_disposed || ct.IsCancellationRequested)
             {
-                _activeId = _items[0].Id;
+                return;
             }
-            StateHasChanged();
+
+            await ScanPageAsync(ct);
+            if (_disposed || ct.IsCancellationRequested)
+            {
+                return;
+            }
+
+            await InvokeAsync(StateHasChanged);
         }
-        catch
+        catch (OperationCanceledException)
         {
-            // Non-blocking in case JS is unavailable during render
+            // Superseded by a newer navigation or component disposal
         }
+        catch (ObjectDisposedException)
+        {
+            // Component or CancellationTokenSource was disposed during navigation delay
+        }
+    }
+
+    private async Task ScanPageAsync(CancellationToken ct = default)
+    {
+        if (_disposed || !_initialized || _dotNetRef is null || ct.IsCancellationRequested)
+        {
+            return;
+        }
+
+        _tocHandle ??= await EnsureJsModule().InvokeAsync<IJSObjectReference>("tentoToc.create", _dotNetRef);
+        if (_disposed || ct.IsCancellationRequested)
+        {
+            return;
+        }
+
+        List<TocItem>? items = null;
+        if (_tocHandle is not null)
+        {
+            try
+            {
+                items = await _tocHandle.InvokeAsync<List<TocItem>>("scan", ct);
+            }
+            catch (Exception ex) when (TentoJsModule.IsExpectedTeardownException(ex) || ex is JSException)
+            {
+                ServiceProvider?.GetService<ILoggerFactory>()?.CreateLogger<TableOfContents>()
+                    .LogDebug(ex, "Ignored TableOfContents scan exception on handle");
+            }
+        }
+        else
+        {
+            items = await EnsureJsModule().InvokeAsync<List<TocItem>>("tentoToc.scan", _dotNetRef);
+        }
+
+        if (_disposed || ct.IsCancellationRequested)
+        {
+            return;
+        }
+
+        _items = items ?? new List<TocItem>();
+        if (_items.Count > 0)
+        {
+            _activeId = _items[0].Id;
+        }
+        StateHasChanged();
     }
 
     [JSInvokable]
     public void OnActiveSectionChanged(string id)
     {
+        if (_disposed)
+        {
+            return;
+        }
         _activeId = id;
         StateHasChanged();
     }
@@ -196,25 +285,80 @@
     private async Task ScrollToSectionAsync(string id)
     {
         _activeId = id;
-        await JSRuntime.InvokeVoidAsync("tentoToc.scrollTo", id);
+        if (_tocHandle is not null)
+        {
+            try
+            {
+                await _tocHandle.InvokeVoidAsync("scrollTo", id);
+                return;
+            }
+            catch (Exception ex) when (TentoJsModule.IsExpectedTeardownException(ex) || ex is JSException)
+            {
+                ServiceProvider?.GetService<ILoggerFactory>()?.CreateLogger<TableOfContents>()
+                    .LogDebug(ex, "Ignored TableOfContents scrollTo exception on handle");
+                return;
+            }
+        }
+
+        await EnsureJsModule().InvokeVoidAsync("tentoToc.scrollTo", id);
     }
 
     private async Task ScrollToTopAsync()
     {
-        await JSRuntime.InvokeVoidAsync("window.scrollTo", new { top = 0, behavior = "smooth" });
+        await EnsureJsModule().InvokeVoidAsync("window.scrollTo", new { top = 0, behavior = "smooth" });
     }
 
     public async ValueTask DisposeAsync()
     {
+        _disposed = true;
         NavigationManager.LocationChanged -= OnLocationChanged;
-        if (_dotNetRef != null)
+
+        var cts = _navCts;
+        _navCts = null;
+        if (cts is not null)
         {
             try
             {
-                await JSRuntime.InvokeVoidAsync("tentoToc.cleanup");
+                cts.Cancel();
             }
-            catch {}
-            _dotNetRef.Dispose();
+            catch (ObjectDisposedException)
+            {
+            }
+            cts.Dispose();
+        }
+
+        if (_tocHandle is not null)
+        {
+            var handle = _tocHandle;
+            _tocHandle = null;
+
+            try
+            {
+                await handle.InvokeVoidAsync("dispose");
+            }
+            catch (Exception ex) when (TentoJsModule.IsExpectedTeardownException(ex) || ex is JSException)
+            {
+                ServiceProvider?.GetService<ILoggerFactory>()?.CreateLogger<TableOfContents>()
+                    .LogDebug(ex, "Ignored TableOfContents handle dispose exception");
+            }
+
+            try
+            {
+                await handle.DisposeAsync();
+            }
+            catch (Exception ex) when (TentoJsModule.IsExpectedTeardownException(ex) || ex is JSException)
+            {
+                ServiceProvider?.GetService<ILoggerFactory>()?.CreateLogger<TableOfContents>()
+                    .LogDebug(ex, "Ignored TableOfContents IJSObjectReference disposal exception");
+            }
+        }
+
+        _dotNetRef?.Dispose();
+        _dotNetRef = null;
+
+        if (_jsModule is not null)
+        {
+            await _jsModule.DisposeAsync();
         }
     }
 }

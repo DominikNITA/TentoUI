@@ -1,0 +1,49 @@
+@namespace TentoUI
+@inherits TentoComponentBase
+
+<div class="@ComputedClass" style="@Style" @attributes="AdditionalAttributes">
+    @if (Size.HasValue)
+    {
+        <CascadingValue Value="@EffectiveConfigContext">
+            @ChildContent
+        </CascadingValue>
+    }
+    else
+    {
+        @ChildContent
+    }
+</div>
+
+@code {
+    /// <summary>
+    /// Direction in which compact child controls are joined. Defaults to <see cref="SpaceDirection.Horizontal"/>.
+    /// </summary>
+    [Parameter] public SpaceDirection Direction { get; set; } = SpaceDirection.Horizontal;
+
+    /// <summary>
+    /// When true, stretches the compact group to fill 100% of its parent container width.
+    /// </summary>
+    [Parameter] public bool Block { get; set; }
+
+    /// <summary>
+    /// Optional size preset cascaded to child controls that do not specify an explicit <c>Size</c>.
+    /// </summary>
+    [Parameter] public ComponentSize? Size { get; set; }
+
+    /// <summary>
+    /// Child controls to attach together in a compact group.
+    /// </summary>
+    [Parameter] public RenderFragment? ChildContent { get; set; }
+
+    private TentoConfigContext EffectiveConfigContext =>
+        (ConfigContext ?? new TentoConfigContext(new TentoTheme(), false, Size ?? ComponentSize.Middle, TentoUI.Configuration.Direction.Ltr))
+        with { ComponentSize = Size ?? ConfigContext?.ComponentSize ?? ComponentSize.Middle };
+
+    private string ComputedClass => new CssBuilder("tento-space-compact")
+        .AddClass("tento-space-compact-horizontal items-stretch", Direction == SpaceDirection.Horizontal)
+        .AddClass("tento-space-compact-vertical flex-col", Direction == SpaceDirection.Vertical)
+        .AddClass("inline-flex", !Block)
+        .AddClass("tento-space-compact-block flex w-full", Block)
+        .AddClass(Class)
+        .Build();
+}

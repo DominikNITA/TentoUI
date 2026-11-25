@@ -142,3 +142,85 @@
   outline-offset: 2px;
   box-shadow: 0 0 0 2px var(--tento-primary-500, #a855f7), 0 0 0 4px rgba(168, 85, 247, 0.25);
 }
+
+/* Space.Compact — CSS-first border overlap, radius collapse, and focus/hover elevation */
+.tento-space-compact-horizontal {
+  display: inline-flex;
+  align-items: stretch;
+}
+
+.tento-space-compact-horizontal > *:not(:first-child) {
+  margin-inline-start: -1px;
+}
+
+.tento-space-compact-horizontal > *:not(:last-child),
+.tento-space-compact-horizontal > *:not(:last-child) .tento-input-wrapper,
+.tento-space-compact-horizontal > *:not(:last-child) .tento-select-selector,
+.tento-space-compact-horizontal > *:not(:last-child) .tento-datepicker,
+.tento-space-compact-horizontal > *:not(:last-child) .tento-timepicker,
+.tento-space-compact-horizontal > *:not(:last-child) .tento-cascader,
+.tento-space-compact-horizontal > *:not(:last-child) .tento-treeselect,
+.tento-space-compact-horizontal > *:not(:last-child) .tento-input-number {
+  border-start-end-radius: 0;
+  border-end-end-radius: 0;
+}
+
+.tento-space-compact-horizontal > *:not(:first-child),
+.tento-space-compact-horizontal > *:not(:first-child) .tento-input-wrapper,
+.tento-space-compact-horizontal > *:not(:first-child) .tento-select-selector,
+.tento-space-compact-horizontal > *:not(:first-child) .tento-datepicker,
+.tento-space-compact-horizontal > *:not(:first-child) .tento-timepicker,
+.tento-space-compact-horizontal > *:not(:first-child) .tento-cascader,
+.tento-space-compact-horizontal > *:not(:first-child) .tento-treeselect,
+.tento-space-compact-horizontal > *:not(:first-child) .tento-input-number {
+  border-start-start-radius: 0;
+  border-end-start-radius: 0;
+}
+
+.tento-space-compact-vertical {
+  display: inline-flex;
+  flex-direction: column;
+}
+
+.tento-space-compact-vertical > *:not(:first-child) {
+  margin-top: -1px;
+}
+
+.tento-space-compact-vertical > *:not(:last-child),
+.tento-space-compact-vertical > *:not(:last-child) .tento-input-wrapper,
+.tento-space-compact-vertical > *:not(:last-child) .tento-select-selector,
+.tento-space-compact-vertical > *:not(:last-child) .tento-datepicker,
+.tento-space-compact-vertical > *:not(:last-child) .tento-timepicker,
+.tento-space-compact-vertical > *:not(:last-child) .tento-cascader,
+.tento-space-compact-vertical > *:not(:last-child) .tento-treeselect,
+.tento-space-compact-vertical > *:not(:last-child) .tento-input-number {
+  border-end-start-radius: 0;
+  border-end-end-radius: 0;
+}
+
+.tento-space-compact-vertical > *:not(:first-child),
+.tento-space-compact-vertical > *:not(:first-child) .tento-input-wrapper,
+.tento-space-compact-vertical > *:not(:first-child) .tento-select-selector,
+.tento-space-compact-vertical > *:not(:first-child) .tento-datepicker,
+.tento-space-compact-vertical > *:not(:first-child) .tento-timepicker,
+.tento-space-compact-vertical > *:not(:first-child) .tento-cascader,
+.tento-space-compact-vertical > *:not(:first-child) .tento-treeselect,
+.tento-space-compact-vertical > *:not(:first-child) .tento-input-number {
+  border-start-start-radius: 0;
+  border-start-end-radius: 0;
+}
+
+.tento-space-compact > *:hover,
+.tento-space-compact > *:focus-within {
+  position: relative;
+  z-index: 2;
+}
+
+.tento-space-compact-block {
+  display: flex;
+  width: 100%;
+}
+
+.tento-space-compact-block > * {
+  flex: 1;
+}

@@ -72,8 +72,8 @@
 
                     @foreach (var col in VisibleColumns)
                     {
-                        var isSortActive = _sortColumn == col;
-                        var sortDir = isSortActive ? _sortDirection : SortDirection.None;
+                        var isSortActive = _state.SortColumn == col;
+                        var sortDir = isSortActive ? _state.SortDirection : SortDirection.None;
                         var ariaSort = sortDir == SortDirection.Asc ? "ascending" : (sortDir == SortDirection.Desc ? "descending" : "none");
                         var hasActiveFilter = !string.IsNullOrWhiteSpace(GetColumnFilterValue(col));
 
@@ -206,7 +206,8 @@
                         @{
                             var isSelected = SelectedRows.Contains(item);
                         }
-                        <tr class="@ComputeRowClass(isSelected, 1)"
+                        <tr @key="item"
+                            class="@ComputeRowClass(isSelected, 1)"
                             @onclick="@(() => HandleRowClickAsync(item))">
                             @if (ExpandedRowTemplate != null)
                             {
@@ -237,10 +238,11 @@
                     @foreach (var item in CurrentPageItems)
                     {
                         var isSelected = SelectedRows.Contains(item);
-                        var isExpanded = _expandedRows.Contains(item);
+                        var isExpanded = IsRowExpanded(item);
                         var currentRowNum = rowIndex++;
 
-                        <tr class="@ComputeRowClass(isSelected, currentRowNum)"
+                        <tr @key="item"
+                            class="@ComputeRowClass(isSelected, currentRowNum)"
                             @onclick="@(() => HandleRowClickAsync(item))">
                             @if (ExpandedRowTemplate != null)
                             {
@@ -277,7 +279,8 @@
 
                         @if (ExpandedRowTemplate != null && isExpanded)
                         {
-                            <tr class="tento-table-expanded-row bg-slate-50/70 dark:bg-slate-800/40">
+                            <tr @key="@((item, "expanded"))"
+                                class="tento-table-expanded-row bg-slate-50/70 dark:bg-slate-800/40">
                                 <td colspan="@TotalRenderedColumns" class="px-6 py-4">
                                     @ExpandedRowTemplate(item)
                                 </td>
@@ -321,150 +324,6 @@
 </div>
 
 @code {
-    [Parameter] public IEnumerable<TItem>? DataSource { get; set; }
-    [Parameter] public RenderFragment? Columns { get; set; }
-    [Parameter] public RenderFragment? ChildContent { get; set; }
-    [Parameter] public RenderFragment? HeaderToolbar { get; set; }
-    [Parameter] public RenderFragment<TItem>? ExpandedRowTemplate { get; set; }
-    [Parameter] public RenderFragment? EmptyTemplate { get; set; }
-    [Parameter] public string EmptyText { get; set; } = "No data available";
-
-    [Parameter] public bool Loading { get; set; }
-    [Parameter] public bool Bordered { get; set; }
-    [Parameter] public bool Striped { get; set; }
-    [Parameter] public bool Compact { get; set; }
-    [Parameter] public bool ShowFilterRow { get; set; } = true;
-    [Parameter] public string? SearchText { get; set; }
-    [Parameter, Since("1.0.0")] public bool Virtualize { get; set; }
-    [Parameter, Since("1.0.0")] public float ItemSize { get; set; } = 44f;
-    [Parameter, Since("1.0.0")] public string? ScrollHeight { get; set; }
-
-    // Pagination parameters
-    [Parameter] public int PageSize { get; set; } = 10;
-    [Parameter] public EventCallback<int> PageSizeChanged { get; set; }
-    [Parameter] public int[] PageSizeOptions { get; set; } = new[] { 10, 20, 50, 100 };
-    [Parameter] public bool ShowSizeChanger { get; set; }
-    [Parameter] public bool ShowQuickJumper { get; set; }
-    [Parameter] public int PageIndex { get; set; } = 1;
-    [Parameter] public EventCallback<int> PageIndexChanged { get; set; }
-    [Parameter] public bool ShowPagination { get; set; }
-    [Parameter] public PaginationPosition PaginationPosition { get; set; } = PaginationPosition.BottomRight;
-    [Parameter] public int? TotalCount { get; set; }
-    [Parameter] public EventCallback<TableQueryState> OnQueryChange { get; set; }
-
-    // Selection & Row events
-    [Parameter] public RowSelectionMode RowSelection { get; set; } = RowSelectionMode.None;
-    [Parameter] public HashSet<TItem> SelectedRows { get; set; } = new();
-    [Parameter] public EventCallback<HashSet<TItem>> SelectedRowsChanged { get; set; }
-    [Parameter] public EventCallback<TItem> OnRowClick { get; set; }
-
-    private readonly System.Collections.Generic.List<ColumnBase<TItem>> _columns = new();
-    private readonly Dictionary<string, string?> _columnFilters = new(StringComparer.OrdinalIgnoreCase);
-    private readonly HashSet<TItem> _expandedRows = new();
-    private ColumnBase<TItem>? _sortColumn;
-    private SortDirection _sortDirection = SortDirection.None;
-    private ColumnBase<TItem>? _openFilterColumn;
-    private bool _defaultSortApplied;
-
-    public IReadOnlyList<ColumnBase<TItem>> RegisteredColumns => _columns;
-    private IReadOnlyList<ColumnBase<TItem>> VisibleColumns => _columns.Where(c => c.Visible).ToList();
-    private int TotalRenderedColumns => Math.Max(1, VisibleColumns.Count + (RowSelection != RowSelectionMode.None ? 1 : 0) + (ExpandedRowTemplate != null ? 1 : 0));
-
-    internal void AddColumn(ColumnBase<TItem> column)
-    {
-        if (!_columns.Contains(column))
-        {
-            _columns.Add(column);
-            if (!string.IsNullOrEmpty(column.FilterValue))
-            {
-                _columnFilters[column.EffectiveKey] = column.FilterValue;
-            }
-            if (!_defaultSortApplied && column.Sortable && column.DefaultSortOrder != SortDirection.None)
-            {
-                _sortColumn = column;
-                _sortDirection = column.DefaultSortOrder;
-                _defaultSortApplied = true;
-            }
-            StateHasChanged();
-        }
-    }
-
-    internal void NotifyColumnUpdated(ColumnBase<TItem> column)
-    {
-        if (column.FilterValue != null)
-        {
-            _columnFilters[column.EffectiveKey] = column.FilterValue;
-        }
-        StateHasChanged();
-    }
-
-    internal void RemoveColumn(ColumnBase<TItem> column)
-    {
-        if (_columns.Remove(column))
-        {
-            StateHasChanged();
-        }
-    }
-
-    public string? GetColumnFilterValue(ColumnBase<TItem> col)
-    {
-        if (col.FilterValue != null) return col.FilterValue;
-        return _columnFilters.TryGetValue(col.EffectiveKey, out var val) ? val : null;
-    }
-
-    public bool HasAnyActiveFilter =>
-        !string.IsNullOrWhiteSpace(SearchText) ||
-        VisibleColumns.Any(c => c.Filterable && !string.IsNullOrWhiteSpace(GetColumnFilterValue(c)));
-
-    public async Task SetColumnFilterAsync(ColumnBase<TItem> col, string? filterValue)
-    {
-        _columnFilters[col.EffectiveKey] = filterValue;
-        if (col.FilterValueChanged.HasDelegate)
-        {
-            await col.FilterValueChanged.InvokeAsync(filterValue);
-        }
-
-        PageIndex = 1;
-        if (PageIndexChanged.HasDelegate)
-        {
-            await PageIndexChanged.InvokeAsync(PageIndex);
-        }
-
-        await NotifyQueryChangedAsync();
-        StateHasChanged();
-    }
-
-    public async Task ClearColumnFilterAsync(ColumnBase<TItem> col)
-    {
-        await SetColumnFilterAsync(col, string.Empty);
-    }
-
-    public async Task ClearAllFiltersAsync()
-    {
-        _columnFilters.Clear();
-        foreach (var col in _columns)
-        {
-            if (col.FilterValueChanged.HasDelegate)
-            {
-                await col.FilterValueChanged.InvokeAsync(string.Empty);
-            }
-        }
-
-        PageIndex = 1;
-        if (PageIndexChanged.HasDelegate)
-        {
-            await PageIndexChanged.InvokeAsync(PageIndex);
-        }
-
-        await NotifyQueryChangedAsync();
-        StateHasChanged();
-    }
-
-    private void ToggleFilterPopover(ColumnBase<TItem> col)
-    {
-        _openFilterColumn = _openFilterColumn == col ? null : col;
-    }
-
     private RenderFragment RenderColumnFilterControl(ColumnBase<TItem> col) => __builder =>
     {
         var currentFilter = GetColumnFilterValue(col) ?? string.Empty;
@@ -527,99 +386,6 @@
             </div>
         }
     };
-
-    private IEnumerable<TItem> FilteredItems
-    {
-        get
-        {
-            if (DataSource == null) return Enumerable.Empty<TItem>();
-            IEnumerable<TItem> query = DataSource;
-
-            // Apply per-column filters
-            foreach (var col in VisibleColumns)
-            {
-                if (!col.Filterable) continue;
-                var filterVal = GetColumnFilterValue(col);
-                if (!string.IsNullOrWhiteSpace(filterVal))
-                {
-                    var capturedCol = col;
-                    var capturedVal = filterVal;
-                    query = query.Where(item => capturedCol.MatchesFilter(item, capturedVal));
-                }
-            }
-
-            // Apply optional global search across visible columns
-            if (!string.IsNullOrWhiteSpace(SearchText))
-            {
-                var globalTerm = SearchText.Trim();
-                var cols = VisibleColumns;
-                if (cols.Count > 0)
-                {
-                    query = query.Where(item => cols.Any(c =>
-                    {
-                        var v = c.GetFilterValue(item)?.ToString();
-                        return !string.IsNullOrEmpty(v) && v.Contains(globalTerm, StringComparison.OrdinalIgnoreCase);
-                    }));
-                }
-            }
-
-            return query;
-        }
-    }
-
-    private IEnumerable<TItem> SortedItems
-    {
-        get
-        {
-            var source = FilteredItems;
-            if (_sortColumn == null || _sortDirection == SortDirection.None)
-                return source;
-
-            if (_sortColumn.CustomSorter != null)
-            {
-                var list = source.ToList();
-                list.Sort(_sortColumn.CustomSorter);
-                if (_sortDirection == SortDirection.Desc)
-                {
-                    list.Reverse();
-                }
-                return list;
-            }
-
-            if (_sortDirection == SortDirection.Asc)
-            {
-                return source.OrderBy(x => _sortColumn.GetSortValue(x));
-            }
-            return source.OrderByDescending(x => _sortColumn.GetSortValue(x));
-        }
-    }
-
-    private int EffectivePageSize => Math.Max(1, PageSize);
-    private int TotalItems => TotalCount ?? FilteredItems.Count();
-    private int TotalPages => Math.Max(1, (int)Math.Ceiling((double)TotalItems / EffectivePageSize));
-    private int PaginationStartItem => TotalItems == 0 ? 0 : (Math.Max(1, PageIndex) - 1) * EffectivePageSize + 1;
-    private int PaginationEndItem => TotalItems == 0 ? 0 : Math.Min(Math.Max(1, PageIndex) * EffectivePageSize, TotalItems);
-
-    private bool HasPaginationVisible => TotalItems > PageSize || ShowPagination || ShowSizeChanger || ShowQuickJumper;
-    private bool ShouldShowTopPagination => HasPaginationVisible &&
-        (PaginationPosition is PaginationPosition.TopRight or PaginationPosition.TopLeft or PaginationPosition.TopCenter or PaginationPosition.Both);
-    private bool ShouldShowBottomPagination => HasPaginationVisible &&
-        (PaginationPosition is PaginationPosition.BottomRight or PaginationPosition.BottomLeft or PaginationPosition.BottomCenter or PaginationPosition.Both);
-
-    private IEnumerable<TItem> CurrentPageItems
-    {
-        get
-        {
-            if (DataSource == null) return Enumerable.Empty<TItem>();
-            if (TotalCount.HasValue && SortedItems.Count() <= EffectivePageSize)
-            {
-                return SortedItems;
-            }
-            return SortedItems.Skip((Math.Max(1, PageIndex) - 1) * EffectivePageSize).Take(EffectivePageSize);
-        }
-    }
-
-    private bool IsAllSelected => CurrentPageItems.Any() && CurrentPageItems.All(i => SelectedRows.Contains(i));
 
     private RenderFragment RenderPaginationBar() => __builder =>
     {
@@ -686,243 +452,4 @@
             }
         </div>
     };
-
-    private async Task ToggleSelectAll(ChangeEventArgs e)
-    {
-        bool selectAll = (bool)(e.Value ?? false);
-        if (selectAll)
-        {
-            foreach (var item in CurrentPageItems)
-            {
-                SelectedRows.Add(item);
-            }
-        }
-        else
-        {
-            foreach (var item in CurrentPageItems)
-            {
-                SelectedRows.Remove(item);
-            }
-        }
-
-        if (SelectedRowsChanged.HasDelegate)
-        {
-            await SelectedRowsChanged.InvokeAsync(SelectedRows);
-        }
-    }
-
-    private async Task ToggleSelectRow(TItem item)
-    {
-        if (RowSelection == RowSelectionMode.Single)
-        {
-            SelectedRows.Clear();
-            SelectedRows.Add(item);
-        }
-        else
-        {
-            if (SelectedRows.Contains(item))
-                SelectedRows.Remove(item);
-            else
-                SelectedRows.Add(item);
-        }
-
-        if (SelectedRowsChanged.HasDelegate)
-        {
-            await SelectedRowsChanged.InvokeAsync(SelectedRows);
-        }
-    }
-
-    private void ToggleExpandRow(TItem item)
-    {
-        if (!_expandedRows.Remove(item))
-        {
-            _expandedRows.Add(item);
-        }
-    }
-
-    private async Task HandleRowClickAsync(TItem item)
-    {
-        if (OnRowClick.HasDelegate)
-        {
-            await OnRowClick.InvokeAsync(item);
-        }
-    }
-
-    private async Task HandleSortAsync(ColumnBase<TItem> col)
-    {
-        if (!col.Sortable) return;
-
-        if (_sortColumn == col)
-        {
-            _sortDirection = _sortDirection switch
-            {
-                SortDirection.None => SortDirection.Asc,
-                SortDirection.Asc => SortDirection.Desc,
-                _ => SortDirection.None
-            };
-            if (_sortDirection == SortDirection.None)
-            {
-                _sortColumn = null;
-            }
-        }
-        else
-        {
-            _sortColumn = col;
-            _sortDirection = SortDirection.Asc;
-        }
-
-        await NotifyQueryChangedAsync();
-    }
-
-    private async Task ChangePage(int newPage)
-    {
-        PageIndex = Math.Clamp(newPage, 1, TotalPages);
-        if (PageIndexChanged.HasDelegate)
-        {
-            await PageIndexChanged.InvokeAsync(PageIndex);
-        }
-        await NotifyQueryChangedAsync();
-    }
-
-    private async Task HandlePageSizeChange(ChangeEventArgs e)
-    {
-        if (int.TryParse(e.Value?.ToString(), out var newSize) && newSize > 0)
-        {
-            PageSize = newSize;
-            PageIndex = 1;
-            if (PageSizeChanged.HasDelegate)
-            {
-                await PageSizeChanged.InvokeAsync(PageSize);
-            }
-            if (PageIndexChanged.HasDelegate)
-            {
-                await PageIndexChanged.InvokeAsync(PageIndex);
-            }
-            await NotifyQueryChangedAsync();
-        }
-    }
-
-    private async Task HandleQuickJump(ChangeEventArgs e)
-    {
-        if (int.TryParse(e.Value?.ToString(), out var targetPage))
-        {
-            await ChangePage(targetPage);
-        }
-    }
-
-    private async Task NotifyQueryChangedAsync()
-    {
-        if (OnQueryChange.HasDelegate)
-        {
-            var activeFilters = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
-            foreach (var col in VisibleColumns.Where(c => c.Filterable))
-            {
-                var val = GetColumnFilterValue(col);
-                if (!string.IsNullOrWhiteSpace(val))
-                {
-                    activeFilters[col.EffectiveKey] = val;
-                }
-            }
-
-            var state = new TableQueryState(
-                PageIndex,
-                EffectivePageSize,
-                _sortColumn?.Title,
-                _sortColumn?.EffectiveKey,
-                _sortDirection,
-                activeFilters);
-
-            await OnQueryChange.InvokeAsync(state);
-        }
-    }
-
-    private string ComputedContainerClass => new CssBuilder("tento-table-container relative overflow-x-auto w-full border border-slate-200 dark:border-slate-700 rounded-lg bg-white dark:bg-slate-900 shadow-sm")
-        .AddClass(Class)
-        .Build();
-
-    private string? ComputeScrollViewportStyle()
-    {
-        if (!string.IsNullOrWhiteSpace(ScrollHeight))
-            return $"max-height: {ScrollHeight};";
-        if (Virtualize)
-            return "max-height: 420px;";
-        return null;
-    }
-
-    private string? ComputeColumnStyle(ColumnBase<TItem> col)
-    {
-        var sb = new StyleBuilder()
-            .AddStyle("width", col.Width, !string.IsNullOrWhiteSpace(col.Width))
-            .AddStyle("min-width", col.MinWidth, !string.IsNullOrWhiteSpace(col.MinWidth))
-            .AddStyle("max-width", col.MaxWidth, !string.IsNullOrWhiteSpace(col.MaxWidth))
-            .Build();
-        return string.IsNullOrWhiteSpace(sb) ? null : sb;
-    }
-
-    private string ComputeHeaderClass(ColumnBase<TItem> col)
-    {
-        var align = col.Align switch
-        {
-            Align.Center => "text-center",
-            Align.Right => "text-right",
-            _ => "text-left"
-        };
-        var cursor = col.Sortable ? "cursor-pointer select-none" : "";
-        var padding = Compact ? "px-3 py-2" : "px-6 py-3";
-        var border = Bordered ? "border-x border-slate-200 dark:border-slate-700 first:border-l-0 last:border-r-0" : "";
-        var fixedCls = col.Fixed switch
-        {
-            ColumnFixed.Left => "sticky left-0 z-10 bg-slate-50 dark:bg-slate-800",
-            ColumnFixed.Right => "sticky right-0 z-10 bg-slate-50 dark:bg-slate-800",
-            _ => ""
-        };
-
-        return new CssBuilder($"relative {padding} {align} {cursor}")
-            .AddClass(border, Bordered)
-            .AddClass(fixedCls, col.Fixed != ColumnFixed.None)
-            .AddClass(col.HeaderClass)
-            .Build();
-    }
-
-    private string ComputeCellClass(ColumnBase<TItem> col)
-    {
-        var align = col.Align switch
-        {
-            Align.Center => "text-center",
-            Align.Right => "text-right",
-            _ => "text-left"
-        };
-        var padding = Compact ? "px-3 py-2" : "px-6 py-4";
-        var fixedCls = col.Fixed switch
-        {
-            ColumnFixed.Left => "sticky left-0 z-10 bg-white dark:bg-slate-900",
-            ColumnFixed.Right => "sticky right-0 z-10 bg-white dark:bg-slate-900",
-            _ => ""
-        };
-
-        return new CssBuilder($"{padding} {align}")
-            .AddClass("border-x border-slate-200 dark:border-slate-700 first:border-l-0 last:border-r-0", Bordered)
-            .AddClass("truncate max-w-xs", col.Ellipsis)
-            .AddClass(fixedCls, col.Fixed != ColumnFixed.None)
-            .AddClass(col.CellClass)
-            .Build();
-    }
-
-    private string ComputeRowClass(bool isSelected, int rowNum)
-    {
-        return new CssBuilder()
-            .AddClass("bg-primary-50/50 dark:bg-primary-950/20", isSelected)
-            .AddClass("bg-slate-50/50 dark:bg-slate-800/30", !isSelected && Striped && rowNum % 2 == 0)
-            .AddClass("hover:bg-slate-50 dark:hover:bg-slate-800/50 transition-colors", !isSelected)
-            .AddClass("cursor-pointer", OnRowClick.HasDelegate)
-            .Build();
-    }
-
-    private string ComputePageBtnClass(bool isCurrent)
-    {
-        return new CssBuilder("px-2.5 py-1 text-xs border rounded transition-colors")
-            .AddClass("border-primary-500 bg-primary-50 text-primary-600 font-bold dark:bg-primary-950/40 dark:text-primary-400", isCurrent)
-            .AddClass("border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:bg-slate-50", !isCurrent)
-            .Build();
-    }
 }

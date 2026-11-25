@@ -1,4 +1,7 @@
 @namespace TentoUI
+@implements IAsyncDisposable
+@using Microsoft.Extensions.DependencyInjection
+@using Microsoft.Extensions.Logging
 @inherits TentoComponentBase
 @inject IJSRuntime JSRuntime
 
@@ -63,6 +66,8 @@
 </p>
 
 @code {
+    [Inject] private IServiceProvider? ServiceProvider { get; set; }
+
     [Parameter] public TypographyType Type { get; set; } = TypographyType.Default;
     [Parameter] public bool Ellipsis { get; set; }
     [Parameter] public int Rows { get; set; } = 1;
@@ -78,6 +83,12 @@
     private bool _copied;
     private bool _isEditing;
     private string _editBuffer = string.Empty;
+    private TentoJsModule? _jsModule;
+
+    private TentoJsModule EnsureJsModule() =>
+        _jsModule ??= new TentoJsModule(
+            JSRuntime,
+            logger: ServiceProvider?.GetService<ILoggerFactory>()?.CreateLogger<Paragraph>());
 
     private void StartEdit()
     {
@@ -112,16 +123,20 @@
     private async Task HandleCopyAsync()
     {
         var text = CopyText ?? EditText ?? string.Empty;
-        try
-        {
-            await JSRuntime.InvokeVoidAsync("navigator.clipboard.writeText", text);
-        }
-        catch { }
+        var copied = await EnsureJsModule().InvokeAsync<bool>("tentoClipboard.copy", text);
 
-        _copied = true;
-        if (OnCopy.HasDelegate)
+        _copied = copied;
+        if (copied && OnCopy.HasDelegate)
         {
             await OnCopy.InvokeAsync(text);
+        }
+    }
+
+    public async ValueTask DisposeAsync()
+    {
+        if (_jsModule is not null)
+        {
+            await _jsModule.DisposeAsync();
         }
     }
 

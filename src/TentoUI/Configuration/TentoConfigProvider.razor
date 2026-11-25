@@ -1,7 +1,9 @@
 @namespace TentoUI
+@implements IAsyncDisposable
 @using TentoUI.Configuration
 @using TentoUI.Extensibility
 @using Microsoft.Extensions.DependencyInjection
+@using Microsoft.Extensions.Logging
 @using Microsoft.JSInterop
 @inject IJSRuntime JSRuntime
 
@@ -32,6 +34,12 @@
     private TentoTheme? _injectedTheme;
     private static readonly TentoTheme _defaultTheme = new();
     private bool? _lastSyncedDark;
+    private TentoJsModule? _jsModule;
+
+    private TentoJsModule EnsureJsModule() =>
+        _jsModule ??= new TentoJsModule(
+            JSRuntime,
+            logger: ServiceProvider?.GetService<ILoggerFactory>()?.CreateLogger<TentoConfigProvider>());
 
     private TentoTheme ActiveTheme => Theme ?? _injectedTheme ?? _defaultTheme;
     private bool EffectiveDarkMode => DarkMode || (ActiveTheme?.DarkMode ?? false);
@@ -48,11 +56,15 @@
         if (SyncBodyTheme && _lastSyncedDark != EffectiveDarkMode)
         {
             _lastSyncedDark = EffectiveDarkMode;
-            try
-            {
-                await JSRuntime.InvokeVoidAsync("tentoTheme.sync", EffectiveDarkMode);
-            }
-            catch { }
+            await EnsureJsModule().InvokeVoidAsync("tentoTheme.sync", EffectiveDarkMode);
+        }
+    }
+
+    public async ValueTask DisposeAsync()
+    {
+        if (_jsModule is not null)
+        {
+            await _jsModule.DisposeAsync();
         }
     }
 

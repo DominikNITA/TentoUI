@@ -35,6 +35,7 @@ public class V11ComponentsAndDocsTests : TestContext
     [Fact]
     public void Typography_Text_SupportsCopyableEditableKeyboardAndItalic()
     {
+        JSInterop.Setup<bool>("tentoClipboard.copy", _ => true).SetResult(true);
         string? edited = "Initial text";
         string? copied = null;
 

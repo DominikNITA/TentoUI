@@ -12,7 +12,7 @@ TentoUI will harden its foundational reliability before expanding theming and co
 
 Decimal phases appear between their surrounding integers in numeric order.
 
-- [ ] **Phase 1: JS Interop Hardening & Bug Remediation** - Convert `tentoui.js` to an ES module with per-instance `{ dispose }` handles, standardize `TentoJsModule` disposal, throttle audio callbacks, and eliminate silent empty `catch` blocks and `async void` leaks.
+- [x] **Phase 1: JS Interop Hardening & Bug Remediation** - Convert `tentoui.js` to an ES module with per-instance `{ dispose }` handles, standardize `TentoJsModule` disposal, throttle audio callbacks, and eliminate silent empty `catch` blocks and `async void` leaks. (completed 2026-11-25)
 - [ ] **Phase 2: Monolithic Component Refactoring** - Split `Table.razor` into `TableState<TItem>` + `Table.razor.cs` + markup, and decompose `TentoMarkupRenderer.cs` into `MarkupParser`, `MarkupComponentRegistry`, `MarkupDemoDefaults`, and a slim renderer with unit tests.
 - [ ] **Phase 3: Build Pipeline, Security & Quality Gates** - Scope `generate-tentoui-classes.ps1` to real Tailwind candidates, bound `FileDropzone` thumbnail memory/concurrency, remove `NU1902`/`NU1903` suppressions, and enforce `CS1591` XML docs on public APIs.
 - [ ] **Phase 4: CI & Playwright E2E Testing** - Add `TentoUI.E2E.Tests` with an in-process Kestrel host and `data-tento-ready` marker, add bUnit tests for `TentoUI.Docs` interactive components, and gate `.github/workflows/deploy-docs.yml` on `dotnet test`.
@@ -32,7 +32,7 @@ Decimal phases appear between their surrounding integers in numeric order.
   3. Navigating between pages in `TentoUI.Docs` disposes `TableOfContents` scroll-spy and `MainLayout` command-palette callbacks cleanly without stale `DotNetObjectReference` invocations or `async void` crashes.
   4. Playing media in `AudioPlayer` updates playback state smoothly with throttled `timeupdate` callbacks rather than flooding Blazor with per-frame re-renders.
   5. Disconnected circuits, canceled tasks, or invalid clipboard/DOM operations in feedback services and typography/upload components surface structured fallback or logging instead of silent empty `catch` blocks.
-**Plans:** 3/3 plans executed
+**Plans:** 3/3 plans complete
 
 Plans:
 **Wave 1**
@@ -117,7 +117,7 @@ Phases execute in numeric order: 1 → 2 → 3 → 4 → 5 → 6
 
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
-| 1. JS Interop Hardening & Bug Remediation | 3/3 | In Progress | - |
+| 1. JS Interop Hardening & Bug Remediation | 3/3 | Complete    | 2026-11-25 |
 | 2. Monolithic Component Refactoring | 0/TBD | Not started | - |
 | 3. Build Pipeline, Security & Quality Gates | 0/TBD | Not started | - |
 | 4. CI & Playwright E2E Testing | 0/TBD | Not started | - |

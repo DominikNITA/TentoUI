@@ -16,7 +16,7 @@ Requirements for this milestone. Each maps to roadmap phases.
 - [x] **JSINT-05**: `MainLayout.razor` stores and disposes the `tentoCommandPalette.registerCallback` handle in `DisposeAsync` to prevent stale `DotNetObjectReference` invocations
 - [x] **JSINT-06**: `TableOfContents.razor` replaces `async void OnLocationChanged` with safe async task/cancellation handling and per-instance `tentoToc` cleanup
 - [x] **JSINT-07**: `tentoAudio.init` throttles `timeupdate` JS-to-.NET callbacks (e.g., max every 250ms or whole-second change) to eliminate excessive Blazor re-renders
-- [ ] **JSINT-08**: Empty `catch` blocks across `Modal`, `Tour`, `FileDropzone`, `IMessageService`, `INotificationService`, `TentoConfigProvider`, `Text`, and `Paragraph` are replaced with specific exception handling or structured fallback/logging
+- [x] **JSINT-08**: Empty `catch` blocks across `Modal`, `Tour`, `FileDropzone`, `IMessageService`, `INotificationService`, `TentoConfigProvider`, `Text`, and `Paragraph` are replaced with specific exception handling or structured fallback/logging
 
 ### Monolithic Component Refactoring
 
@@ -92,7 +92,7 @@ Which phases cover which requirements. Updated during roadmap creation.
 | JSINT-05 | Phase 1 | Complete |
 | JSINT-06 | Phase 1 | Complete |
 | JSINT-07 | Phase 1 | Complete |
-| JSINT-08 | Phase 1 | Pending |
+| JSINT-08 | Phase 1 | Complete |
 | REFAC-01 | Phase 2 | Pending |
 | REFAC-02 | Phase 2 | Pending |
 | REFAC-03 | Phase 2 | Pending |

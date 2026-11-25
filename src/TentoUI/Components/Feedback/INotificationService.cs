@@ -101,7 +101,10 @@ public class NotificationItem
                 _cts?.Cancel();
                 _cts?.Dispose();
             }
-            catch { }
+            catch (ObjectDisposedException)
+            {
+                // Timer already disposed concurrently
+            }
             _cts = null;
             onCloseAction = OnClose;
         }

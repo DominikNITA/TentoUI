@@ -84,7 +84,10 @@ public class MessageItem : IMessageRef
                 _cts?.Cancel();
                 _cts?.Dispose();
             }
-            catch { }
+            catch (ObjectDisposedException)
+            {
+                // Timer already disposed concurrently
+            }
             _cts = null;
             onCloseAction = OnClose;
         }
@@ -104,7 +107,10 @@ public class MessageItem : IMessageRef
                 _cts?.Cancel();
                 _cts?.Dispose();
             }
-            catch { }
+            catch (ObjectDisposedException)
+            {
+                // Timer already disposed concurrently
+            }
             _cts = null;
 
             Content = content;

@@ -1,4 +1,6 @@
 @namespace TentoUI
+@using Microsoft.Extensions.DependencyInjection
+@using Microsoft.Extensions.Logging
 @inherits TentoComponentBase
 @attribute [Since("1.2.0")]
 
@@ -128,6 +130,8 @@
 </div>
 
 @code {
+    [Inject] private IServiceProvider? ServiceProvider { get; set; }
+
     [Parameter] public string Title { get; set; } = "Drag and drop files here or click to browse";
     [Parameter] public string Description { get; set; } = "Supported formats: PNG, JPG, PDF, ZIP up to 15 MB";
     [Parameter] public string? Hint { get; set; }
@@ -166,7 +170,7 @@
             string? thumbUrl = null;
 
             // Generate thumbnail for images
-            if (IsImageFile(file.Name) && file.Size <= 5 * 1024 * 1024)
+            if (IsImageFile(file.Name) && file.Size > 0 && file.Size <= 5 * 1024 * 1024)
             {
                 try
                 {
@@ -176,7 +180,16 @@
                     await stream.CopyToAsync(ms);
                     thumbUrl = $"data:image/png;base64,{Convert.ToBase64String(ms.ToArray())}";
                 }
-                catch { }
+                catch (OperationCanceledException ex)
+                {
+                    ServiceProvider?.GetService<ILoggerFactory>()?.CreateLogger<FileDropzone>()?
+                        .LogDebug(ex, "Thumbnail generation canceled for {FileName}", file.Name);
+                }
+                catch (Exception ex) when (ex is IOException or InvalidOperationException or JSException)
+                {
+                    ServiceProvider?.GetService<ILoggerFactory>()?.CreateLogger<FileDropzone>()?
+                        .LogWarning(ex, "Thumbnail generation failed for {FileName}", file.Name);
+                }
             }
 
             var item = new UploadFileItem

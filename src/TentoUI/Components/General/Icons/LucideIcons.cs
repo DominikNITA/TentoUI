@@ -2,6 +2,9 @@ using System.Reflection;
 
 namespace TentoUI;
 
+/// <summary>
+/// Registry of Lucide SVG icon path definitions and name resolution helpers.
+/// </summary>
 public static class LucideIcons
 {
     private static readonly Dictionary<string, string> SvgPaths = new(StringComparer.OrdinalIgnoreCase)
@@ -222,6 +225,8 @@ public static class LucideIcons
     /// Resolves an icon name from any notation (e.g. "IconNames.ChevronDown", "ChevronDown", "chevrondown", "chevron-down")
     /// to its canonical Lucide icon identifier (e.g. "chevron-down").
     /// </summary>
+    /// <param name="rawName">The raw icon name or constant expression.</param>
+    /// <returns>The canonical kebab-case Lucide icon identifier, or an empty string if <paramref name="rawName"/> is blank.</returns>
     public static string ResolveIconName(string? rawName)
     {
         if (string.IsNullOrWhiteSpace(rawName)) return string.Empty;
@@ -248,6 +253,8 @@ public static class LucideIcons
     /// Returns the SVG inner elements for the given icon name.
     /// Resilient to prefixed, PascalCase, kebab-case, or un-hyphenated names.
     /// </summary>
+    /// <param name="iconName">The icon name or identifier to look up.</param>
+    /// <returns>The inner SVG markup for the icon, or a fallback circle if not found.</returns>
     public static string GetPath(string? iconName)
     {
         if (string.IsNullOrWhiteSpace(iconName))

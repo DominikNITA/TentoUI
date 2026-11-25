@@ -27,7 +27,7 @@ Requirements for this milestone. Each maps to roadmap phases.
 
 ### Build Pipeline, Security & Quality Gates
 
-- [ ] **QUAL-01**: `scripts/generate-tentoui-classes.ps1` is scoped to Razor `class` attributes and C# `CssBuilder`/class-literal strings (removing C# identifiers and XML doc noise) and verified against baseline `npm run css:build` output
+- [x] **QUAL-01**: `scripts/generate-tentoui-classes.ps1` is scoped to Razor `class` attributes and C# `CssBuilder`/class-literal strings (removing C# identifiers and XML doc noise) and verified against baseline `npm run css:build` output
 - [ ] **QUAL-02**: `FileDropzone.razor` caps concurrent thumbnail generation / memory allocation or uses `URL.createObjectURL` for image previews
 - [ ] **QUAL-03**: `NU1902;NU1903` vulnerability warning suppressions are removed from `TentoUI.Tests.csproj` and `dotnet list package --vulnerable --include-transitive` passes cleanly
 - [ ] **QUAL-04**: `CS1591` suppression is removed (or restricted from public library APIs) in `TentoUI.csproj` with XML documentation added to public components, parameters, and services
@@ -97,7 +97,7 @@ Which phases cover which requirements. Updated during roadmap creation.
 | REFAC-02 | Phase 2 | Complete |
 | REFAC-03 | Phase 2 | Complete |
 | REFAC-04 | Phase 2 | Complete |
-| QUAL-01 | Phase 3 | Pending |
+| QUAL-01 | Phase 3 | Complete |
 | QUAL-02 | Phase 3 | Pending |
 | QUAL-03 | Phase 3 | Pending |
 | QUAL-04 | Phase 3 | Pending |

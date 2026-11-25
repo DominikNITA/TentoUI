@@ -53,7 +53,12 @@ Plans:
   2. Pure xUnit unit tests verify `TableState<TItem>` filtering, sorting, pagination resets, row selection, and expansion transitions without instantiating a Blazor renderer.
   3. `TentoUI.Docs` renders interactive component examples identically through the separated `MarkupParser`, `MarkupComponentRegistry`, `MarkupDemoDefaults`, and slim `TentoMarkupRenderer` pipeline.
   4. Unit tests for `MarkupParser` and `MarkupComponentRegistry` verify AST parsing, attribute coercion, and closed-generic component resolution independently of `RenderTreeBuilder`.
-**Plans:** TBD
+**Plans:** 2 plans
+
+Plans:
+**Wave 1**
+- [ ] 02-01-PLAN.md — `Table<TItem>` decomposition (`ITableColumnDescriptor<TItem>`, `TableState<TItem>`, `Table.razor.cs`, declarative `Table.razor` with `@key`, `TableStateTests.cs`)
+- [ ] 02-02-PLAN.md — `TentoMarkupRenderer` decomposition (`MarkupParser`, `MarkupComponentRegistry`, `MarkupDemoDefaults`, slim `TentoMarkupRenderer`, `MarkupParserTests.cs`, `MarkupComponentRegistryTests.cs`)
 **UI hint:** yes
 
 ### Phase 3: Build Pipeline, Security & Quality Gates
@@ -118,7 +123,7 @@ Phases execute in numeric order: 1 → 2 → 3 → 4 → 5 → 6
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
 | 1. JS Interop Hardening & Bug Remediation | 3/3 | Complete    | 2026-11-25 |
-| 2. Monolithic Component Refactoring | 0/TBD | Not started | - |
+| 2. Monolithic Component Refactoring | 0/2 | Planned | - |
 | 3. Build Pipeline, Security & Quality Gates | 0/TBD | Not started | - |
 | 4. CI & Playwright E2E Testing | 0/TBD | Not started | - |
 | 5. Theming & Design Token System | 0/TBD | Not started | - |

@@ -87,19 +87,20 @@ const tentoModal = {
 };
 
 const tentoClipboard = {
-  copy(text) {
-    if (navigator && navigator.clipboard) {
-      return navigator.clipboard.writeText(text);
+  async copy(text) {
+    if (typeof navigator !== 'undefined' && navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+      try {
+        await navigator.clipboard.writeText(text);
+        return true;
+      } catch {
+        return false;
+      }
     }
-    return Promise.resolve();
+    return false;
   }
 };
 
 const tentoTour = {
-  _dotnetHelper: null,
-  _targetSelector: null,
-  _handler: null,
-
   getTargetRect(selector) {
     if (!selector) return null;
     try {
@@ -131,30 +132,41 @@ const tentoTour = {
   },
 
   startTracking(selector, dotnetHelper) {
-    this._targetSelector = selector;
-    this._dotnetHelper = dotnetHelper;
-    if (!this._handler) {
-      this._handler = () => {
-        if (this._dotnetHelper && this._targetSelector) {
-          const r = this.getTargetRect(this._targetSelector);
-          if (r) {
-            this._dotnetHelper.invokeMethodAsync('OnTargetMoved', r);
-          }
-        }
-      };
-      window.addEventListener('resize', this._handler);
-      window.addEventListener('scroll', this._handler, true);
+    let currentSelector = selector;
+    let disposed = false;
+
+    const handler = () => {
+      if (disposed || !dotnetHelper || !currentSelector) return;
+      const r = this.getTargetRect(currentSelector);
+      if (r) {
+        Promise.resolve(dotnetHelper.invokeMethodAsync('OnTargetMoved', r)).catch(() => {});
+      }
+    };
+
+    if (typeof window !== 'undefined') {
+      window.addEventListener('resize', handler);
+      window.addEventListener('scroll', handler, true);
     }
+
+    return {
+      updateSelector(nextSelector) {
+        if (!disposed) {
+          currentSelector = nextSelector;
+        }
+      },
+      dispose() {
+        if (disposed) return;
+        disposed = true;
+        if (typeof window !== 'undefined') {
+          window.removeEventListener('resize', handler);
+          window.removeEventListener('scroll', handler, true);
+        }
+      }
+    };
   },
 
   stopTracking() {
-    this._targetSelector = null;
-    this._dotnetHelper = null;
-    if (this._handler) {
-      window.removeEventListener('resize', this._handler);
-      window.removeEventListener('scroll', this._handler, true);
-      this._handler = null;
-    }
+    // Legacy no-op fallback; callers should dispose the handle returned by startTracking().
   }
 };
 
@@ -162,26 +174,40 @@ const tentoAudio = {
   init(audioEl, dotnetHelper) {
     if (!audioEl || !dotnetHelper) return;
 
+    let lastUpdateMs = -Infinity;
+    let lastSecond = -1;
+
+    const safeInvoke = (method, ...args) => {
+      Promise.resolve(dotnetHelper.invokeMethodAsync(method, ...args)).catch(() => {});
+    };
+
     const onTimeUpdate = () => {
-      dotnetHelper.invokeMethodAsync('OnJsTimeUpdate', audioEl.currentTime);
+      const currentTime = audioEl.currentTime;
+      if (!Number.isFinite(currentTime)) return;
+      const now = typeof performance !== 'undefined' ? performance.now() : Date.now();
+      const currentSecond = Math.floor(currentTime);
+      if (now - lastUpdateMs < 250 && currentSecond === lastSecond) return;
+      lastUpdateMs = now;
+      lastSecond = currentSecond;
+      safeInvoke('OnJsTimeUpdate', currentTime);
     };
 
     const onLoadedMetadata = () => {
       if (Number.isFinite(audioEl.duration) && audioEl.duration > 0) {
-        dotnetHelper.invokeMethodAsync('OnJsLoadedMetadata', audioEl.duration);
+        safeInvoke('OnJsLoadedMetadata', audioEl.duration);
       }
     };
 
     const onEnded = () => {
-      dotnetHelper.invokeMethodAsync('OnJsEnded');
+      safeInvoke('OnJsEnded');
     };
 
     const onPlay = () => {
-      dotnetHelper.invokeMethodAsync('OnJsPlayStateChanged', true);
+      safeInvoke('OnJsPlayStateChanged', true);
     };
 
     const onPause = () => {
-      dotnetHelper.invokeMethodAsync('OnJsPlayStateChanged', false);
+      safeInvoke('OnJsPlayStateChanged', false);
     };
 
     audioEl.addEventListener('timeupdate', onTimeUpdate);
@@ -200,7 +226,7 @@ const tentoAudio = {
 
     // If metadata already loaded
     if (Number.isFinite(audioEl.duration) && audioEl.duration > 0) {
-      dotnetHelper.invokeMethodAsync('OnJsLoadedMetadata', audioEl.duration);
+      safeInvoke('OnJsLoadedMetadata', audioEl.duration);
     }
   },
 
@@ -223,7 +249,9 @@ const tentoAudio = {
     if (!audioEl) return;
     try {
       audioEl.pause();
-    } catch (e) {}
+    } catch (e) {
+      console.warn('TentoUI Audio operation failed:', e);
+    }
   },
 
   setCurrentTime(audioEl, time) {
@@ -232,21 +260,27 @@ const tentoAudio = {
       if (Number.isFinite(time)) {
         audioEl.currentTime = time;
       }
-    } catch (e) {}
+    } catch (e) {
+      console.warn('TentoUI Audio operation failed:', e);
+    }
   },
 
   setVolume(audioEl, volume) {
     if (!audioEl) return;
     try {
       audioEl.volume = Math.max(0, Math.min(1, volume));
-    } catch (e) {}
+    } catch (e) {
+      console.warn('TentoUI Audio operation failed:', e);
+    }
   },
 
   setPlaybackRate(audioEl, rate) {
     if (!audioEl) return;
     try {
       audioEl.playbackRate = rate;
-    } catch (e) {}
+    } catch (e) {
+      console.warn('TentoUI Audio operation failed:', e);
+    }
   },
 
   dispose(audioEl) {
@@ -307,14 +341,14 @@ const tentoToc = {
   _activeId: null,
   _dotNetHelper: null,
 
-  scan(dotNetHelper) {
-    this._dotNetHelper = dotNetHelper;
-    if (this._observer) {
-      this._observer.disconnect();
-      this._observer = null;
+  _scanInternal(dotNetHelper, getObserver, setObserver, setActiveFn) {
+    const existing = getObserver();
+    if (existing) {
+      existing.disconnect();
+      setObserver(null);
     }
 
-    const main = document.querySelector('main');
+    const main = typeof document !== 'undefined' ? document.querySelector('main') : null;
     if (!main) return [];
 
     const items = [];
@@ -384,49 +418,104 @@ const tentoToc = {
     // Setup IntersectionObserver for smooth scroll spy
     const observedElements = items.map(item => document.getElementById(item.id)).filter(Boolean);
     if (observedElements.length > 0 && typeof IntersectionObserver !== 'undefined') {
-      this._observer = new IntersectionObserver((entries) => {
+      const observer = new IntersectionObserver((entries) => {
         const visibleEntries = entries.filter(e => e.isIntersecting);
         if (visibleEntries.length > 0) {
           visibleEntries.sort((a, b) => Math.abs(a.boundingClientRect.top - 100) - Math.abs(b.boundingClientRect.top - 100));
           const topEntry = visibleEntries[0];
-          tentoToc.setActiveItem(topEntry.target.id);
+          setActiveFn(topEntry.target.id);
         }
       }, {
         rootMargin: '-80px 0px -65% 0px',
         threshold: [0, 0.25, 0.5]
       });
 
-      observedElements.forEach(el => this._observer.observe(el));
+      observedElements.forEach(el => observer.observe(el));
+      setObserver(observer);
     }
 
     return items;
   },
 
-  setActiveItem(id) {
-    if (this._activeId === id) return;
-    this._activeId = id;
+  _applyActiveItem(id, dotNetHelper) {
+    if (typeof document !== 'undefined') {
+      const links = document.querySelectorAll('.tento-toc-item');
+      links.forEach(link => {
+        const targetId = link.getAttribute('data-target-id');
+        const isTarget = targetId === id;
+        link.classList.toggle('text-primary-600', isTarget);
+        link.classList.toggle('dark:text-primary-400', isTarget);
+        link.classList.toggle('font-semibold', isTarget);
+        link.classList.toggle('border-primary-500', isTarget);
+        link.classList.toggle('text-slate-500', !isTarget);
+        link.classList.toggle('dark:text-slate-400', !isTarget);
+        link.classList.toggle('border-transparent', !isTarget);
+      });
+    }
 
-    const links = document.querySelectorAll('.tento-toc-item');
-    links.forEach(link => {
-      const targetId = link.getAttribute('data-target-id');
-      const isTarget = targetId === id;
-      link.classList.toggle('text-primary-600', isTarget);
-      link.classList.toggle('dark:text-primary-400', isTarget);
-      link.classList.toggle('font-semibold', isTarget);
-      link.classList.toggle('border-primary-500', isTarget);
-      link.classList.toggle('text-slate-500', !isTarget);
-      link.classList.toggle('dark:text-slate-400', !isTarget);
-      link.classList.toggle('border-transparent', !isTarget);
-    });
-
-    if (this._dotNetHelper) {
-      try {
-        this._dotNetHelper.invokeMethodAsync('OnActiveSectionChanged', id);
-      } catch {}
+    if (dotNetHelper) {
+      Promise.resolve(dotNetHelper.invokeMethodAsync('OnActiveSectionChanged', id)).catch(() => {});
     }
   },
 
+  create(dotNetHelper) {
+    let observer = null;
+    let activeId = null;
+    let disposed = false;
+
+    const setActive = (id) => {
+      if (disposed || activeId === id) return;
+      activeId = id;
+      tentoToc._applyActiveItem(id, dotNetHelper);
+    };
+
+    return {
+      scan() {
+        if (disposed) return [];
+        return tentoToc._scanInternal(
+          dotNetHelper,
+          () => observer,
+          (o) => { observer = o; },
+          setActive
+        );
+      },
+      scrollTo(id) {
+        if (disposed || typeof document === 'undefined') return;
+        const el = document.getElementById(id);
+        if (el) {
+          el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+          setActive(id);
+        }
+      },
+      dispose() {
+        if (disposed) return;
+        disposed = true;
+        if (observer) {
+          observer.disconnect();
+          observer = null;
+        }
+      }
+    };
+  },
+
+  scan(dotNetHelper) {
+    this._dotNetHelper = dotNetHelper;
+    return this._scanInternal(
+      dotNetHelper,
+      () => this._observer,
+      (o) => { this._observer = o; },
+      (id) => this.setActiveItem(id)
+    );
+  },
+
+  setActiveItem(id) {
+    if (this._activeId === id) return;
+    this._activeId = id;
+    this._applyActiveItem(id, this._dotNetHelper);
+  },
+
   scrollTo(id) {
+    if (typeof document === 'undefined') return;
     const el = document.getElementById(id);
     if (el) {
       el.scrollIntoView({ behavior: 'smooth', block: 'start' });
@@ -454,7 +543,17 @@ const tentoTheme = {
   }
 };
 
-// Expose to window for standard script tag usage
+// Expose to globalThis and window for standard script tag usage
+if (typeof globalThis !== 'undefined') {
+  globalThis.tentoTheme = tentoTheme;
+  globalThis.tentoModal = tentoModal;
+  globalThis.tentoClipboard = tentoClipboard;
+  globalThis.tentoTour = tentoTour;
+  globalThis.tentoAudio = tentoAudio;
+  globalThis.tentoCommandPalette = tentoCommandPalette;
+  globalThis.tentoToc = tentoToc;
+}
+
 if (typeof window !== 'undefined') {
   window.tentoTheme = tentoTheme;
   window.tentoModal = tentoModal;
@@ -468,7 +567,4 @@ if (typeof window !== 'undefined') {
   tentoCommandPalette.initShortcut();
 }
 
-// Export for module bundlers / CommonJS if supported
-if (typeof module !== 'undefined' && module.exports) {
-  module.exports = { tentoTheme, tentoModal, tentoClipboard, tentoTour, tentoAudio, tentoCommandPalette, tentoToc };
-}
+export { tentoTheme, tentoModal, tentoClipboard, tentoTour, tentoAudio, tentoCommandPalette, tentoToc };

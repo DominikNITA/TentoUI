@@ -255,8 +255,9 @@
         <!-- Compiled Tailwind CSS -->
         <link rel="stylesheet" href="css/tailwind.min.css" />
 
-        <!-- TentoUI JavaScript Helpers (Modal, Audio, Tour & Focus Trap) -->
-        <script src="_content/TentoUI/tentoui.js"></script>
+        <!-- Optional: TentoUI auto-imports tentoui.js as an ES module on demand.
+             If included manually, use type="module". -->
+        <script type="module" src="_content/TentoUI/tentoui.js"></script>
         """;
 
     private const string _layoutHostsCode = """

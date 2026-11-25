@@ -115,4 +115,46 @@ public class ParityComponentsTests : BunitContext
         changed.Should().BeFalse();
         cut.Find("[role='checkbox']").GetAttribute("aria-checked").Should().Be("false");
     }
+
+    [Fact]
+    public void PageHeader_RendersAllSlotsAndGhostBackground()
+    {
+        var cut = Render<PageHeader>(parameters => parameters
+            .Add(p => p.Title, "Orders")
+            .Add(p => p.SubTitle, "Manage customer orders")
+            .Add(p => p.Ghost, false)
+            .Add(p => p.Breadcrumb, builder => builder.AddMarkupContent(0, "<nav>Home / Orders</nav>"))
+            .Add(p => p.Tags, builder => builder.AddMarkupContent(0, "<span>Active</span>"))
+            .Add(p => p.Extra, builder => builder.AddMarkupContent(0, "<button>Create</button>"))
+            .Add(p => p.Footer, builder => builder.AddMarkupContent(0, "<div>Tabs</div>"))
+            .AddChildContent("<p>Order summary</p>"));
+
+        var root = cut.Find(".tento-page-header");
+        root.ClassList.Should().Contain("bg-white");
+        root.ClassList.Should().NotContain("tento-page-header-ghost");
+        cut.Find(".tento-page-header-breadcrumb").TextContent.Should().Contain("Home / Orders");
+        cut.Find(".tento-page-header-heading-title").TextContent.Trim().Should().Be("Orders");
+        cut.Find(".tento-page-header-heading-sub-title").TextContent.Trim().Should().Be("Manage customer orders");
+        cut.Find(".tento-page-header-heading-tags").TextContent.Should().Contain("Active");
+        cut.Find(".tento-page-header-heading-extra").TextContent.Should().Contain("Create");
+        cut.Find(".tento-page-header-content").TextContent.Should().Contain("Order summary");
+        cut.Find(".tento-page-header-footer").TextContent.Should().Contain("Tabs");
+    }
+
+    [Fact]
+    public void PageHeader_BackButtonInvokesOnBack_WithAccessibleLabel()
+    {
+        var backClicked = false;
+
+        var cut = Render<PageHeader>(parameters => parameters
+            .Add(p => p.Title, "Detail")
+            .Add(p => p.BackAriaLabel, "Go back")
+            .Add(p => p.OnBack, () => backClicked = true));
+
+        var backBtn = cut.Find(".tento-page-header-back");
+        backBtn.GetAttribute("aria-label").Should().Be("Go back");
+        backBtn.Click();
+
+        backClicked.Should().BeTrue();
+    }
 }

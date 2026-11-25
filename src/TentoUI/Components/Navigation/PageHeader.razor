@@ -1,0 +1,147 @@
+@namespace TentoUI
+@inherits TentoComponentBase
+
+<div class="@ComputeClass()" style="@Style" @attributes="AdditionalAttributes">
+    @if (Breadcrumb != null)
+    {
+        <div class="tento-page-header-breadcrumb mb-3">
+            @Breadcrumb
+        </div>
+    }
+
+    <div class="tento-page-header-heading flex flex-wrap items-center justify-between gap-4">
+        <div class="tento-page-header-heading-left flex flex-wrap items-center gap-3 min-w-0">
+            @if (OnBack.HasDelegate || ShowBack)
+            {
+                <button type="button"
+                        class="tento-page-header-back inline-flex items-center justify-center p-1.5 rounded-md text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-500/40"
+                        aria-label="@BackAriaLabel"
+                        @onclick="HandleBackAsync">
+                    @if (BackIcon != null)
+                    {
+                        @BackIcon
+                    }
+                    else
+                    {
+                        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <path d="M19 12H5" />
+                            <path d="m12 19-7-7 7-7" />
+                        </svg>
+                    }
+                </button>
+            }
+
+            @if (TitleTemplate != null)
+            {
+                <h1 class="tento-page-header-heading-title text-xl font-semibold text-slate-900 dark:text-slate-100 truncate">
+                    @TitleTemplate
+                </h1>
+            }
+            else if (!string.IsNullOrEmpty(Title))
+            {
+                <h1 class="tento-page-header-heading-title text-xl font-semibold text-slate-900 dark:text-slate-100 truncate">
+                    @Title
+                </h1>
+            }
+
+            @if (SubTitleTemplate != null)
+            {
+                <span class="tento-page-header-heading-sub-title text-sm text-slate-500 dark:text-slate-400">
+                    @SubTitleTemplate
+                </span>
+            }
+            else if (!string.IsNullOrEmpty(SubTitle))
+            {
+                <span class="tento-page-header-heading-sub-title text-sm text-slate-500 dark:text-slate-400">
+                    @SubTitle
+                </span>
+            }
+
+            @if (Tags != null)
+            {
+                <div class="tento-page-header-heading-tags inline-flex items-center gap-1.5">
+                    @Tags
+                </div>
+            }
+        </div>
+
+        @if (Extra != null)
+        {
+            <div class="tento-page-header-heading-extra flex items-center gap-2 shrink-0">
+                @Extra
+            </div>
+        }
+    </div>
+
+    @if (ChildContent != null)
+    {
+        <div class="tento-page-header-content pt-3 text-sm text-slate-700 dark:text-slate-300">
+            @ChildContent
+        </div>
+    }
+
+    @if (Footer != null)
+    {
+        <div class="tento-page-header-footer pt-3 mt-3 border-t border-slate-200 dark:border-slate-800">
+            @Footer
+        </div>
+    }
+</div>
+
+@code {
+    /// <summary>Gets or sets the page header title text.</summary>
+    [Parameter] public string? Title { get; set; }
+
+    /// <summary>Gets or sets a custom template for the page header title.</summary>
+    [Parameter] public RenderFragment? TitleTemplate { get; set; }
+
+    /// <summary>Gets or sets the page header subtitle text.</summary>
+    [Parameter] public string? SubTitle { get; set; }
+
+    /// <summary>Gets or sets a custom template for the page header subtitle.</summary>
+    [Parameter] public RenderFragment? SubTitleTemplate { get; set; }
+
+    /// <summary>Gets or sets optional breadcrumb navigation content rendered above the heading.</summary>
+    [Parameter] public RenderFragment? Breadcrumb { get; set; }
+
+    /// <summary>Gets or sets a custom icon rendered inside the back button.</summary>
+    [Parameter] public RenderFragment? BackIcon { get; set; }
+
+    /// <summary>Gets or sets whether the back button is shown even when <see cref="OnBack"/> has no delegate.</summary>
+    [Parameter] public bool ShowBack { get; set; }
+
+    /// <summary>Gets or sets the accessible label for the back button.</summary>
+    [Parameter] public string BackAriaLabel { get; set; } = "Back";
+
+    /// <summary>Gets or sets the callback invoked when the back button is clicked.</summary>
+    [Parameter] public EventCallback OnBack { get; set; }
+
+    /// <summary>Gets or sets optional tag elements rendered next to the title and subtitle.</summary>
+    [Parameter] public RenderFragment? Tags { get; set; }
+
+    /// <summary>Gets or sets optional action elements rendered on the trailing side of the heading.</summary>
+    [Parameter] public RenderFragment? Extra { get; set; }
+
+    /// <summary>Gets or sets optional footer content rendered below the body.</summary>
+    [Parameter] public RenderFragment? Footer { get; set; }
+
+    /// <summary>Gets or sets optional main body content rendered inside the page header.</summary>
+    [Parameter] public RenderFragment? ChildContent { get; set; }
+
+    /// <summary>Gets or sets whether the page header uses a transparent background (<c>true</c>) or an opaque surface background (<c>false</c>).</summary>
+    [Parameter] public bool Ghost { get; set; } = true;
+
+    private async Task HandleBackAsync()
+    {
+        if (OnBack.HasDelegate)
+        {
+            await OnBack.InvokeAsync();
+        }
+    }
+
+    private string ComputeClass() => new CssBuilder("tento-page-header px-6 py-4")
+        .AddClass("tento-page-header-ghost bg-transparent", Ghost)
+        .AddClass("bg-white dark:bg-slate-900 border-b border-slate-200 dark:border-slate-800", !Ghost)
+        .AddClass(Class)
+        .Build();
+}

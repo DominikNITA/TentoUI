@@ -53,6 +53,8 @@ public class DarkThemeOptions
 /// </summary>
 public class TentoTheme
 {
+    private static readonly TentoTheme DefaultBaseline = new();
+
     private string _primaryColor = "#a855f7";
     private string? _primaryHoverColor;
 
@@ -197,17 +199,102 @@ public class TentoTheme
     public static TentoTheme FromDesignMarkdown(string markdown) => DesignTokensParser.Parse(markdown).ToTentoTheme();
 
     /// <summary>
+    /// Creates a new <see cref="TentoTheme"/> by merging this theme's non-default overrides onto <paramref name="parent"/>.
+    /// </summary>
+    /// <param name="parent">The parent theme providing baseline values for unspecified properties.</param>
+    /// <returns>A merged <see cref="TentoTheme"/> instance.</returns>
+    public TentoTheme MergeOnto(TentoTheme parent)
+    {
+        ArgumentNullException.ThrowIfNull(parent);
+
+        static string Pick(string childVal, string baselineVal, string parentVal) =>
+            !string.Equals(childVal, baselineVal, StringComparison.Ordinal) ? childVal : parentVal;
+
+        var merged = new TentoTheme
+        {
+            AppBgColor = Pick(AppBgColor, DefaultBaseline.AppBgColor, parent.AppBgColor),
+            SurfaceBgColor = Pick(SurfaceBgColor, DefaultBaseline.SurfaceBgColor, parent.SurfaceBgColor),
+            SubtleBgColor = Pick(SubtleBgColor, DefaultBaseline.SubtleBgColor, parent.SubtleBgColor),
+            BaseTextColor = Pick(BaseTextColor, DefaultBaseline.BaseTextColor, parent.BaseTextColor),
+            MutedTextColor = Pick(MutedTextColor, DefaultBaseline.MutedTextColor, parent.MutedTextColor),
+            BaseBorderColor = Pick(BaseBorderColor, DefaultBaseline.BaseBorderColor, parent.BaseBorderColor),
+            ElevatedSurfaceBgColor = Pick(ElevatedSurfaceBgColor, DefaultBaseline.ElevatedSurfaceBgColor, parent.ElevatedSurfaceBgColor),
+            SubtleBorderColor = Pick(SubtleBorderColor, DefaultBaseline.SubtleBorderColor, parent.SubtleBorderColor),
+            TextInverseColor = Pick(TextInverseColor, DefaultBaseline.TextInverseColor, parent.TextInverseColor),
+            PrimaryColor = Pick(PrimaryColor, DefaultBaseline.PrimaryColor, parent.PrimaryColor),
+            _primaryHoverColor = !string.IsNullOrWhiteSpace(_primaryHoverColor) ? _primaryHoverColor : parent._primaryHoverColor,
+            SuccessColor = Pick(SuccessColor, DefaultBaseline.SuccessColor, parent.SuccessColor),
+            WarningColor = Pick(WarningColor, DefaultBaseline.WarningColor, parent.WarningColor),
+            ErrorColor = Pick(ErrorColor, DefaultBaseline.ErrorColor, parent.ErrorColor),
+            InfoColor = Pick(InfoColor, DefaultBaseline.InfoColor, parent.InfoColor),
+            BorderRadius = Pick(BorderRadius, DefaultBaseline.BorderRadius, parent.BorderRadius),
+            BorderRadiusXs = Pick(BorderRadiusXs, DefaultBaseline.BorderRadiusXs, parent.BorderRadiusXs),
+            BorderRadiusSm = Pick(BorderRadiusSm, DefaultBaseline.BorderRadiusSm, parent.BorderRadiusSm),
+            BorderRadiusLg = Pick(BorderRadiusLg, DefaultBaseline.BorderRadiusLg, parent.BorderRadiusLg),
+            BorderRadiusXl = Pick(BorderRadiusXl, DefaultBaseline.BorderRadiusXl, parent.BorderRadiusXl),
+            BorderRadiusFull = Pick(BorderRadiusFull, DefaultBaseline.BorderRadiusFull, parent.BorderRadiusFull),
+            ShadowXs = Pick(ShadowXs, DefaultBaseline.ShadowXs, parent.ShadowXs),
+            ShadowSm = Pick(ShadowSm, DefaultBaseline.ShadowSm, parent.ShadowSm),
+            ShadowMd = Pick(ShadowMd, DefaultBaseline.ShadowMd, parent.ShadowMd),
+            ShadowLg = Pick(ShadowLg, DefaultBaseline.ShadowLg, parent.ShadowLg),
+            ControlHeightSm = Pick(ControlHeightSm, DefaultBaseline.ControlHeightSm, parent.ControlHeightSm),
+            ControlHeightMd = Pick(ControlHeightMd, DefaultBaseline.ControlHeightMd, parent.ControlHeightMd),
+            ControlHeightLg = Pick(ControlHeightLg, DefaultBaseline.ControlHeightLg, parent.ControlHeightLg),
+            ControlPaddingXSm = Pick(ControlPaddingXSm, DefaultBaseline.ControlPaddingXSm, parent.ControlPaddingXSm),
+            ControlPaddingXMd = Pick(ControlPaddingXMd, DefaultBaseline.ControlPaddingXMd, parent.ControlPaddingXMd),
+            ControlPaddingXLg = Pick(ControlPaddingXLg, DefaultBaseline.ControlPaddingXLg, parent.ControlPaddingXLg),
+            FontSizeXs = Pick(FontSizeXs, DefaultBaseline.FontSizeXs, parent.FontSizeXs),
+            FontSizeSm = Pick(FontSizeSm, DefaultBaseline.FontSizeSm, parent.FontSizeSm),
+            FontSizeMd = Pick(FontSizeMd, DefaultBaseline.FontSizeMd, parent.FontSizeMd),
+            FontSizeLg = Pick(FontSizeLg, DefaultBaseline.FontSizeLg, parent.FontSizeLg),
+            FontSizeXl = Pick(FontSizeXl, DefaultBaseline.FontSizeXl, parent.FontSizeXl),
+            MotionDurationFast = Pick(MotionDurationFast, DefaultBaseline.MotionDurationFast, parent.MotionDurationFast),
+            MotionDurationNormal = Pick(MotionDurationNormal, DefaultBaseline.MotionDurationNormal, parent.MotionDurationNormal),
+            MotionDurationSlow = Pick(MotionDurationSlow, DefaultBaseline.MotionDurationSlow, parent.MotionDurationSlow),
+            MotionEasing = Pick(MotionEasing, DefaultBaseline.MotionEasing, parent.MotionEasing),
+            FontFamily = !string.IsNullOrWhiteSpace(FontFamily) ? FontFamily : parent.FontFamily,
+            DarkMode = DarkMode != DefaultBaseline.DarkMode ? DarkMode : parent.DarkMode,
+            CustomTokens = MergeTokens(parent.CustomTokens, CustomTokens),
+            Dark = new DarkThemeOptions
+            {
+                AppBgColor = Dark.AppBgColor ?? parent.Dark.AppBgColor,
+                SurfaceBgColor = Dark.SurfaceBgColor ?? parent.Dark.SurfaceBgColor,
+                SubtleBgColor = Dark.SubtleBgColor ?? parent.Dark.SubtleBgColor,
+                BaseTextColor = Dark.BaseTextColor ?? parent.Dark.BaseTextColor,
+                MutedTextColor = Dark.MutedTextColor ?? parent.Dark.MutedTextColor,
+                BaseBorderColor = Dark.BaseBorderColor ?? parent.Dark.BaseBorderColor,
+                ElevatedSurfaceBgColor = Dark.ElevatedSurfaceBgColor ?? parent.Dark.ElevatedSurfaceBgColor,
+                SubtleBorderColor = Dark.SubtleBorderColor ?? parent.Dark.SubtleBorderColor,
+                ShadowXs = Dark.ShadowXs ?? parent.Dark.ShadowXs,
+                ShadowSm = Dark.ShadowSm ?? parent.Dark.ShadowSm,
+                ShadowMd = Dark.ShadowMd ?? parent.Dark.ShadowMd,
+                ShadowLg = Dark.ShadowLg ?? parent.Dark.ShadowLg,
+                PrimaryColor = Dark.PrimaryColor ?? parent.Dark.PrimaryColor,
+                PrimaryHoverColor = Dark.PrimaryHoverColor ?? parent.Dark.PrimaryHoverColor,
+                SuccessColor = Dark.SuccessColor ?? parent.Dark.SuccessColor,
+                WarningColor = Dark.WarningColor ?? parent.Dark.WarningColor,
+                ErrorColor = Dark.ErrorColor ?? parent.Dark.ErrorColor,
+                InfoColor = Dark.InfoColor ?? parent.Dark.InfoColor,
+                CustomTokens = MergeTokens(parent.Dark.CustomTokens, Dark.CustomTokens)
+            }
+        };
+
+        return merged;
+    }
+
+    /// <summary>
     /// Converts the theme tokens into an inline CSS custom property declaration string.
     /// </summary>
     /// <returns>A semicolon-delimited CSS custom property string.</returns>
     public string ToStyleString() => ToCssStyle();
 
     /// <summary>
-    /// Converts the theme tokens into an inline CSS custom property declaration string for the specified mode.
+    /// Converts the theme tokens into an inline CSS custom property declaration string for the specified mode and density.
     /// </summary>
     /// <param name="darkMode">Optional override for dark mode; uses <see cref="DarkMode"/> when omitted.</param>
+    /// <param name="density">Optional density preset; scales control heights, paddings, and gaps when <see cref="DensityMode.Compact"/>.</param>
     /// <returns>A semicolon-delimited CSS custom property string.</returns>
-    public string ToCssStyle(bool? darkMode = null)
+    public string ToCssStyle(bool? darkMode = null, DensityMode? density = null)
     {
         var isDark = darkMode ?? DarkMode;
         var sb = new System.Text.StringBuilder();
@@ -307,13 +394,15 @@ public class TentoTheme
         AppendIfPresent(sb, "--tento-shadow-md", isDark ? (Dark.ShadowMd ?? ShadowMd) : ShadowMd);
         AppendIfPresent(sb, "--tento-shadow-lg", isDark ? (Dark.ShadowLg ?? ShadowLg) : ShadowLg);
 
-        AppendIfPresent(sb, "--tento-control-height-sm", ControlHeightSm);
-        AppendIfPresent(sb, "--tento-control-height-md", ControlHeightMd);
-        AppendIfPresent(sb, "--tento-control-height-lg", ControlHeightLg);
+        var isCompact = density == DensityMode.Compact;
+        AppendIfPresent(sb, "--tento-control-height-sm", isCompact ? "1.5rem" : ControlHeightSm);
+        AppendIfPresent(sb, "--tento-control-height-md", isCompact ? "1.75rem" : ControlHeightMd);
+        AppendIfPresent(sb, "--tento-control-height-lg", isCompact ? "2rem" : ControlHeightLg);
 
-        AppendIfPresent(sb, "--tento-control-padding-x-sm", ControlPaddingXSm);
-        AppendIfPresent(sb, "--tento-control-padding-x-md", ControlPaddingXMd);
-        AppendIfPresent(sb, "--tento-control-padding-x-lg", ControlPaddingXLg);
+        AppendIfPresent(sb, "--tento-control-padding-x-sm", isCompact ? "0.5rem" : ControlPaddingXSm);
+        AppendIfPresent(sb, "--tento-control-padding-x-md", isCompact ? "0.625rem" : ControlPaddingXMd);
+        AppendIfPresent(sb, "--tento-control-padding-x-lg", isCompact ? "0.875rem" : ControlPaddingXLg);
+        AppendIfPresent(sb, "--tento-control-gap", isCompact ? "0.375rem" : "0.5rem");
 
         AppendIfPresent(sb, "--tento-font-size-xs", FontSizeXs);
         AppendIfPresent(sb, "--tento-font-size-sm", FontSizeSm);

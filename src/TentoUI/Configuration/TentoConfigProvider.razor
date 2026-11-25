@@ -11,7 +11,8 @@
     <div class="@ComputedClass"
          style="@ComputedStyle"
          data-theme="@(EffectiveDarkMode ? "dark" : "light")"
-         dir="@(Direction == Direction.Rtl ? "rtl" : "ltr")"
+         data-density="@(EffectiveDensityMode == DensityMode.Compact ? "compact" : "default")"
+         dir="@(EffectiveDirection == Direction.Rtl ? "rtl" : "ltr")"
          @attributes="AdditionalAttributes">
         @ChildContent
     </div>
@@ -19,49 +20,222 @@
 
 @code {
     [Inject] private IServiceProvider? ServiceProvider { get; set; }
+    [CascadingParameter] private TentoConfigContext? ParentContext { get; set; }
 
+    /// <summary>Gets or sets the theme token configuration.</summary>
     [Parameter] public TentoTheme? Theme { get; set; }
+    /// <summary>Gets or sets the color scheme resolution mode. Defaults to <see cref="ThemeMode.System"/>.</summary>
+    [Parameter] public ThemeMode ThemeMode { get; set; } = ThemeMode.System;
+    /// <summary>Callback invoked when <see cref="ThemeMode"/> changes.</summary>
+    [Parameter] public EventCallback<ThemeMode> ThemeModeChanged { get; set; }
+    /// <summary>Gets or sets a shorthand flag for dark mode when <see cref="ThemeMode"/> is omitted.</summary>
     [Parameter] public bool DarkMode { get; set; }
+    /// <summary>Callback invoked when the resolved dark mode state changes.</summary>
+    [Parameter] public EventCallback<bool> OnResolvedDarkModeChanged { get; set; }
+    /// <summary>Gets or sets whether resolved dark mode is synchronized to <c>document.body</c>. Defaults to <c>false</c> on nested providers.</summary>
     [Parameter] public bool SyncBodyTheme { get; set; }
+    /// <summary>Gets or sets whether to inherit the host font family instead of applying <c>font-sans</c>.</summary>
     [Parameter] public bool InheritFontFamily { get; set; }
+    /// <summary>Gets or sets the default component size preset.</summary>
     [Parameter] public ComponentSize ComponentSize { get; set; } = ComponentSize.Middle;
+    /// <summary>Gets or sets the text and layout reading direction.</summary>
     [Parameter] public Direction Direction { get; set; } = Direction.Ltr;
+    /// <summary>Gets or sets the spacing density mode. Defaults to <see cref="DensityMode.Default"/>.</summary>
+    [Parameter] public DensityMode DensityMode { get; set; } = DensityMode.Default;
+    /// <summary>Gets or sets the child content rendered inside this provider.</summary>
     [Parameter] public RenderFragment? ChildContent { get; set; }
+    /// <summary>Gets or sets additional CSS classes applied to the provider root element.</summary>
     [Parameter] public string? Class { get; set; }
+    /// <summary>Gets or sets additional inline CSS styles applied to the provider root element.</summary>
     [Parameter] public string? Style { get; set; }
+    /// <summary>Gets or sets additional HTML attributes splatted onto the provider root element.</summary>
     [Parameter(CaptureUnmatchedValues = true)] public Dictionary<string, object>? AdditionalAttributes { get; set; }
 
     private TentoTheme? _injectedTheme;
     private static readonly TentoTheme _defaultTheme = new();
     private bool? _lastSyncedDark;
+    private bool? _lastNotifiedDark;
+    private bool? _systemPrefersDark;
+    private bool _disposed;
     private TentoJsModule? _jsModule;
+    private IJSObjectReference? _systemWatchHandle;
+    private DotNetObjectReference<TentoConfigProvider>? _dotNetRef;
+
+    private bool _hasExplicitTheme;
+    private bool _hasExplicitThemeMode;
+    private bool _hasExplicitDarkMode;
+    private bool _hasExplicitComponentSize;
+    private bool _hasExplicitDirection;
+    private bool _hasExplicitDensityMode;
+    private bool _hasExplicitSyncBodyTheme;
 
     private TentoJsModule EnsureJsModule() =>
         _jsModule ??= new TentoJsModule(
             JSRuntime,
             logger: ServiceProvider?.GetService<ILoggerFactory>()?.CreateLogger<TentoConfigProvider>());
 
-    private TentoTheme ActiveTheme => Theme ?? _injectedTheme ?? _defaultTheme;
-    private bool EffectiveDarkMode => DarkMode || (ActiveTheme?.DarkMode ?? false);
+    private bool IsNested => ParentContext is not null;
 
-    public TentoConfigContext ConfigContext => new(ActiveTheme, EffectiveDarkMode, ComponentSize, Direction);
+    private TentoTheme ActiveTheme => IsNested
+        ? (_hasExplicitTheme && Theme is not null ? Theme.MergeOnto(ParentContext!.Theme) : ParentContext!.Theme)
+        : (Theme ?? _injectedTheme ?? _defaultTheme);
 
+    private ThemeMode EffectiveThemeMode
+    {
+        get
+        {
+            if (_hasExplicitThemeMode)
+                return ThemeMode;
+            if (_hasExplicitDarkMode)
+                return DarkMode ? ThemeMode.Dark : ThemeMode.Light;
+            if (IsNested)
+                return ParentContext!.ThemeMode;
+            if (ActiveTheme.DarkMode)
+                return ThemeMode.Dark;
+            return ThemeMode.System;
+        }
+    }
+
+    private bool EffectiveDarkMode => EffectiveThemeMode switch
+    {
+        ThemeMode.Dark => true,
+        ThemeMode.Light => false,
+        ThemeMode.System => _systemPrefersDark ?? (IsNested ? ParentContext!.DarkMode : false),
+        _ => false
+    };
+
+    private ComponentSize EffectiveSize =>
+        _hasExplicitComponentSize ? ComponentSize : (IsNested ? ParentContext!.ComponentSize : ComponentSize);
+
+    private Direction EffectiveDirection =>
+        _hasExplicitDirection ? Direction : (IsNested ? ParentContext!.Direction : Direction);
+
+    private DensityMode EffectiveDensityMode =>
+        _hasExplicitDensityMode ? DensityMode : (IsNested ? ParentContext!.DensityMode : DensityMode);
+
+    private bool EffectiveSyncBodyTheme =>
+        IsNested ? (_hasExplicitSyncBodyTheme && SyncBodyTheme) : SyncBodyTheme;
+
+    /// <summary>Gets the resolved cascading configuration context.</summary>
+    public TentoConfigContext ConfigContext => new(
+        ActiveTheme,
+        EffectiveDarkMode,
+        EffectiveSize,
+        EffectiveDirection,
+        EffectiveThemeMode,
+        EffectiveDensityMode);
+
+    /// <inheritdoc />
+    public override Task SetParametersAsync(ParameterView parameters)
+    {
+        _hasExplicitTheme = parameters.TryGetValue<TentoTheme?>(nameof(Theme), out var explicitTheme) && explicitTheme is not null;
+        _hasExplicitThemeMode = parameters.TryGetValue<ThemeMode>(nameof(ThemeMode), out _);
+        _hasExplicitDarkMode = parameters.TryGetValue<bool>(nameof(DarkMode), out _);
+        _hasExplicitComponentSize = parameters.TryGetValue<ComponentSize>(nameof(ComponentSize), out _);
+        _hasExplicitDirection = parameters.TryGetValue<Direction>(nameof(Direction), out _);
+        _hasExplicitDensityMode = parameters.TryGetValue<DensityMode>(nameof(DensityMode), out _);
+        _hasExplicitSyncBodyTheme = parameters.TryGetValue<bool>(nameof(SyncBodyTheme), out _);
+
+        return base.SetParametersAsync(parameters);
+    }
+
+    /// <inheritdoc />
     protected override void OnInitialized()
     {
         _injectedTheme = ServiceProvider?.GetService<TentoTheme>();
     }
 
+    /// <inheritdoc />
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
-        if (SyncBodyTheme && _lastSyncedDark != EffectiveDarkMode)
+        if (_disposed)
+            return;
+
+        if (EffectiveThemeMode == ThemeMode.System && _systemWatchHandle is null)
         {
-            _lastSyncedDark = EffectiveDarkMode;
-            await EnsureJsModule().InvokeVoidAsync("tentoTheme.sync", EffectiveDarkMode);
+            _dotNetRef ??= DotNetObjectReference.Create(this);
+            _systemWatchHandle = await EnsureJsModule().InvokeAsync<IJSObjectReference>(
+                "tentoTheme.watchSystemTheme",
+                _dotNetRef,
+                nameof(OnSystemThemeChanged));
+        }
+        else if (EffectiveThemeMode != ThemeMode.System && _systemWatchHandle is not null)
+        {
+            await DisposeSystemWatchHandleAsync();
+        }
+
+        var currentDark = EffectiveDarkMode;
+        if (_lastNotifiedDark is not null && _lastNotifiedDark != currentDark && OnResolvedDarkModeChanged.HasDelegate)
+        {
+            await OnResolvedDarkModeChanged.InvokeAsync(currentDark);
+        }
+        _lastNotifiedDark = currentDark;
+
+        if (EffectiveSyncBodyTheme && _lastSyncedDark != currentDark)
+        {
+            _lastSyncedDark = currentDark;
+            await EnsureJsModule().InvokeVoidAsync("tentoTheme.sync", currentDark);
         }
     }
 
+    /// <summary>
+    /// Invoked from JavaScript when the OS or browser <c>prefers-color-scheme</c> changes.
+    /// </summary>
+    /// <param name="prefersDark"><c>true</c> if the system prefers dark mode; otherwise, <c>false</c>.</param>
+    [JSInvokable]
+    public async Task OnSystemThemeChanged(bool prefersDark)
+    {
+        if (_disposed)
+            return;
+
+        var previousDark = EffectiveDarkMode;
+        _systemPrefersDark = prefersDark;
+        var currentDark = EffectiveDarkMode;
+        _lastNotifiedDark = currentDark;
+
+        if (EffectiveSyncBodyTheme && _lastSyncedDark != currentDark)
+        {
+            _lastSyncedDark = currentDark;
+            await EnsureJsModule().InvokeVoidAsync("tentoTheme.sync", currentDark);
+        }
+
+        if (previousDark != currentDark && OnResolvedDarkModeChanged.HasDelegate)
+        {
+            await OnResolvedDarkModeChanged.InvokeAsync(currentDark);
+        }
+
+        await InvokeAsync(StateHasChanged);
+    }
+
+    private async ValueTask DisposeSystemWatchHandleAsync()
+    {
+        if (_systemWatchHandle is null)
+            return;
+
+        try
+        {
+            await _systemWatchHandle.InvokeVoidAsync("dispose");
+            await _systemWatchHandle.DisposeAsync();
+        }
+        catch
+        {
+            // Graceful SSR / disconnected circuit / test teardown fallback
+        }
+        finally
+        {
+            _systemWatchHandle = null;
+        }
+    }
+
+    /// <inheritdoc />
     public async ValueTask DisposeAsync()
     {
+        _disposed = true;
+        await DisposeSystemWatchHandleAsync();
+
+        _dotNetRef?.Dispose();
+        _dotNetRef = null;
+
         if (_jsModule is not null)
         {
             await _jsModule.DisposeAsync();
@@ -75,7 +249,7 @@
         .Build();
 
     private string ComputedStyle => new StyleBuilder()
-        .AddStyle(ActiveTheme.ToCssStyle(EffectiveDarkMode))
+        .AddStyle(ActiveTheme.ToCssStyle(EffectiveDarkMode, EffectiveDensityMode))
         .AddStyle(Style)
         .Build();
 }

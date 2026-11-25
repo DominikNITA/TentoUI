@@ -128,12 +128,12 @@ Plans:
   3. Switching `TentoConfigProvider` `ThemeMode` between `Light`, `Dark`, and `System` updates the active theme dynamically (including responding to OS `prefers-color-scheme` changes), and nested `<TentoConfigProvider>` instances inherit and override parent tokens.
   4. Toggling `DensityMode` between `Default` and `Compact` scales control heights and spacing consistently via CSS variables.
   5. Setting `ComponentTokens` on `TentoTheme` overrides `--tento-{component}-*` variables for `Button`, `Input`, `Table`, `Card`, and `Modal` without affecting unrelated components.
-**Plans:** 4 plans
+**Plans:** 2/4 plans executed
 
 Plans:
 **Wave 1**
 - [x] 05-01-PLAN.md — Trim-safe `YamlDotNet` `DesignTokensParser` + `DesignConverter` `TryParse` validation (`THEME-01`)
-- [ ] 05-02-PLAN.md — Expanded `TentoTheme` / `DarkThemeOptions` scale & semantic tokens + `tentoui.theme.css` `@theme inline` fallbacks & nested light isolation (`THEME-02`)
+- [x] 05-02-PLAN.md — Expanded `TentoTheme` / `DarkThemeOptions` scale & semantic tokens + `tentoui.theme.css` `@theme inline` fallbacks & nested light isolation (`THEME-02`)
 
 **Wave 2** *(blocked on Wave 1 completion)*
 - [ ] 05-03-PLAN.md — `ThemeMode` (`Light`/`Dark`/`System`), nested `TentoConfigProvider` inheritance/`MergeOnto`, `DensityMode` (`Default`/`Compact`), and Docs customizer controls (`THEME-03`, `THEME-04`)
@@ -178,5 +178,5 @@ Phases execute in numeric order: 1 → 2 → 3 → 4 → 5 → 6
 | 2. Monolithic Component Refactoring | 2/2 | Complete    | 2026-11-25 |
 | 3. Build Pipeline, Security & Quality Gates | 11/11 | Complete    | 2026-11-25 |
 | 4. CI & Playwright E2E Testing | 3/3 | Complete    | 2026-11-25 |
-| 5. Theming & Design Token System | 0/TBD | Not started | - |
+| 5. Theming & Design Token System | 2/4 | In Progress | - |
 | 6. Ant Design Parity & Sub-Components | 0/TBD | Not started | - |

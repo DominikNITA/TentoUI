@@ -42,7 +42,7 @@ Requirements for this milestone. Each maps to roadmap phases.
 ### Theming & Design Token System
 
 - [x] **THEME-01**: `DesignTokensParser.cs` replaces hand-rolled line/indent parsing with trim-safe `YamlDotNet` (`YamlStream`/`YamlMappingNode` or `[YamlStaticContext]`) and passes expanded edge-case `DesignTokensParserTests`
-- [ ] **THEME-02**: `TentoTheme`, `DarkThemeOptions`, and `tentoui.theme.css` (`@theme inline` with explicit `var(--tento-*, <fallback>)` defaults) expand semantic and scale CSS variables (surface/border/text, radius scale, shadows, control heights, font sizes, motion)
+- [x] **THEME-02**: `TentoTheme`, `DarkThemeOptions`, and `tentoui.theme.css` (`@theme inline` with explicit `var(--tento-*, <fallback>)` defaults) expand semantic and scale CSS variables (surface/border/text, radius scale, shadows, control heights, font sizes, motion)
 - [ ] **THEME-03**: `TentoConfigProvider` supports `ThemeMode` (`Light`, `Dark`, `System` via `prefers-color-scheme` JS listener) and nested `<TentoConfigProvider>` token inheritance/overrides
 - [ ] **THEME-04**: `TentoConfigProvider` supports `DensityMode` (`Default`, `Compact`) via CSS variable scaling across controls
 - [ ] **THEME-05**: `TentoTheme` supports component-level token overrides (`ComponentTokens` emitting `--tento-{component}-*`) for core components (`Button`, `Input`, `Table`, `Card`, `Modal`)
@@ -106,7 +106,7 @@ Which phases cover which requirements. Updated during roadmap creation.
 | E2E-03 | Phase 4 | Complete |
 | E2E-04 | Phase 4 | Complete |
 | THEME-01 | Phase 5 | Complete |
-| THEME-02 | Phase 5 | Pending |
+| THEME-02 | Phase 5 | Complete |
 | THEME-03 | Phase 5 | Pending |
 | THEME-04 | Phase 5 | Pending |
 | THEME-05 | Phase 5 | Pending |

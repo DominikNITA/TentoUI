@@ -128,7 +128,7 @@ Plans:
   3. Switching `TentoConfigProvider` `ThemeMode` between `Light`, `Dark`, and `System` updates the active theme dynamically (including responding to OS `prefers-color-scheme` changes), and nested `<TentoConfigProvider>` instances inherit and override parent tokens.
   4. Toggling `DensityMode` between `Default` and `Compact` scales control heights and spacing consistently via CSS variables.
   5. Setting `ComponentTokens` on `TentoTheme` overrides `--tento-{component}-*` variables for `Button`, `Input`, `Table`, `Card`, and `Modal` without affecting unrelated components.
-**Plans:** 3/4 plans executed
+**Plans:** 4/4 plans complete
 
 Plans:
 **Wave 1**
@@ -139,7 +139,7 @@ Plans:
 - [x] 05-03-PLAN.md — `ThemeMode` (`Light`/`Dark`/`System`), nested `TentoConfigProvider` inheritance/`MergeOnto`, `DensityMode` (`Default`/`Compact`), and Docs customizer controls (`THEME-03`, `THEME-04`)
 
 **Wave 3** *(blocked on Wave 1–2 completion)*
-- [ ] 05-04-PLAN.md — Strongly-typed `ComponentTokens` (`Button`, `Input`, `Table`, `Card`, `Modal`), component consumption, Tailwind asset rebuild, and full regression (`THEME-05`)
+- [x] 05-04-PLAN.md — Strongly-typed `ComponentTokens` (`Button`, `Input`, `Table`, `Card`, `Modal`), component consumption, Tailwind asset rebuild, and full regression (`THEME-05`)
 **UI hint:** yes
 
 ### Phase 6: Ant Design Parity & Sub-Components
@@ -178,5 +178,5 @@ Phases execute in numeric order: 1 → 2 → 3 → 4 → 5 → 6
 | 2. Monolithic Component Refactoring | 2/2 | Complete    | 2026-11-25 |
 | 3. Build Pipeline, Security & Quality Gates | 11/11 | Complete    | 2026-11-25 |
 | 4. CI & Playwright E2E Testing | 3/3 | Complete    | 2026-11-25 |
-| 5. Theming & Design Token System | 3/4 | In Progress | - |
+| 5. Theming & Design Token System | 4/4 | Complete    | 2026-11-25 |
 | 6. Ant Design Parity & Sub-Components | 0/TBD | Not started | - |

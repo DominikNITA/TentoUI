@@ -45,7 +45,7 @@ Requirements for this milestone. Each maps to roadmap phases.
 - [x] **THEME-02**: `TentoTheme`, `DarkThemeOptions`, and `tentoui.theme.css` (`@theme inline` with explicit `var(--tento-*, <fallback>)` defaults) expand semantic and scale CSS variables (surface/border/text, radius scale, shadows, control heights, font sizes, motion)
 - [x] **THEME-03**: `TentoConfigProvider` supports `ThemeMode` (`Light`, `Dark`, `System` via `prefers-color-scheme` JS listener) and nested `<TentoConfigProvider>` token inheritance/overrides
 - [x] **THEME-04**: `TentoConfigProvider` supports `DensityMode` (`Default`, `Compact`) via CSS variable scaling across controls
-- [ ] **THEME-05**: `TentoTheme` supports component-level token overrides (`ComponentTokens` emitting `--tento-{component}-*`) for core components (`Button`, `Input`, `Table`, `Card`, `Modal`)
+- [x] **THEME-05**: `TentoTheme` supports component-level token overrides (`ComponentTokens` emitting `--tento-{component}-*`) for core components (`Button`, `Input`, `Table`, `Card`, `Modal`)
 
 ### Ant Design Parity & New Components
 

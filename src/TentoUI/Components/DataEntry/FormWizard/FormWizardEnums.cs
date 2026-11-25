@@ -26,9 +26,13 @@ public enum WizardHeaderType
 /// </summary>
 public enum WizardStepStatus
 {
+    /// <summary>The step has not been started yet.</summary>
     Wait,
+    /// <summary>The step is currently active and in progress.</summary>
     Process,
+    /// <summary>The step has been completed.</summary>
     Finish,
+    /// <summary>The step encountered a validation or processing error.</summary>
     Error
 }
 
@@ -52,6 +56,11 @@ public class WizardStepChangeArgs
     /// </summary>
     public bool Cancel { get; set; }
 
+    /// <summary>
+    /// Initializes a new instance of the <see cref="WizardStepChangeArgs"/> class.
+    /// </summary>
+    /// <param name="fromIndex">Zero-based index of the current active step.</param>
+    /// <param name="toIndex">Zero-based index of the target step being navigated to.</param>
     public WizardStepChangeArgs(int fromIndex, int toIndex)
     {
         FromIndex = fromIndex;

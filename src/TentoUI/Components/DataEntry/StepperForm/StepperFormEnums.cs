@@ -21,6 +21,10 @@ public enum StepperFormLayout
 /// </summary>
 public interface IStepperFormContext
 {
+    /// <summary>Registers a step with the parent StepperForm.</summary>
+    /// <param name="step">The step component to register.</param>
     void RegisterStep(StepperFormStep step);
+    /// <summary>Unregisters a step from the parent StepperForm.</summary>
+    /// <param name="step">The step component to unregister.</param>
     void UnregisterStep(StepperFormStep step);
 }

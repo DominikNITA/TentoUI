@@ -17,6 +17,19 @@ public class DarkThemeOptions
     public string? MutedTextColor { get; set; }
     /// <summary>Gets or sets the dark mode base border color.</summary>
     public string? BaseBorderColor { get; set; }
+    /// <summary>Gets or sets the dark mode elevated surface background color.</summary>
+    public string? ElevatedSurfaceBgColor { get; set; }
+    /// <summary>Gets or sets the dark mode subtle border color.</summary>
+    public string? SubtleBorderColor { get; set; }
+
+    /// <summary>Gets or sets the dark mode extra-small shadow value.</summary>
+    public string? ShadowXs { get; set; }
+    /// <summary>Gets or sets the dark mode small shadow value.</summary>
+    public string? ShadowSm { get; set; }
+    /// <summary>Gets or sets the dark mode medium shadow value.</summary>
+    public string? ShadowMd { get; set; }
+    /// <summary>Gets or sets the dark mode large shadow value.</summary>
+    public string? ShadowLg { get; set; }
 
     /// <summary>Gets or sets the dark mode primary accent color.</summary>
     public string? PrimaryColor { get; set; }
@@ -56,6 +69,12 @@ public class TentoTheme
     public string MutedTextColor { get; set; } = "#64748b";
     /// <summary>Gets or sets the light mode base border color.</summary>
     public string BaseBorderColor { get; set; } = "#e2e8f0";
+    /// <summary>Gets or sets the light mode elevated surface background color.</summary>
+    public string ElevatedSurfaceBgColor { get; set; } = "#ffffff";
+    /// <summary>Gets or sets the light mode subtle border color.</summary>
+    public string SubtleBorderColor { get; set; } = "#f1f5f9";
+    /// <summary>Gets or sets the inverse text color used on high-contrast fills.</summary>
+    public string TextInverseColor { get; set; } = "#ffffff";
 
     /// <summary>Gets or sets the primary brand color.</summary>
     public string PrimaryColor { get => _primaryColor; set => _primaryColor = value; }
@@ -79,6 +98,60 @@ public class TentoTheme
     public string InfoColor { get; set; } = "#0ea5e9";
     /// <summary>Gets or sets the default border radius CSS value.</summary>
     public string BorderRadius { get; set; } = "0.375rem";
+    /// <summary>Gets or sets the extra-small border radius CSS value.</summary>
+    public string BorderRadiusXs { get; set; } = "0.125rem";
+    /// <summary>Gets or sets the small border radius CSS value.</summary>
+    public string BorderRadiusSm { get; set; } = "0.25rem";
+    /// <summary>Gets or sets the large border radius CSS value.</summary>
+    public string BorderRadiusLg { get; set; } = "0.5rem";
+    /// <summary>Gets or sets the extra-large border radius CSS value.</summary>
+    public string BorderRadiusXl { get; set; } = "0.75rem";
+    /// <summary>Gets or sets the pill/full border radius CSS value.</summary>
+    public string BorderRadiusFull { get; set; } = "9999px";
+
+    /// <summary>Gets or sets the extra-small shadow CSS value.</summary>
+    public string ShadowXs { get; set; } = "0 1px 2px 0 rgb(0 0 0 / 0.05)";
+    /// <summary>Gets or sets the small shadow CSS value.</summary>
+    public string ShadowSm { get; set; } = "0 1px 3px 0 rgb(0 0 0 / 0.1), 0 1px 2px -1px rgb(0 0 0 / 0.1)";
+    /// <summary>Gets or sets the medium shadow CSS value.</summary>
+    public string ShadowMd { get; set; } = "0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1)";
+    /// <summary>Gets or sets the large shadow CSS value.</summary>
+    public string ShadowLg { get; set; } = "0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1)";
+
+    /// <summary>Gets or sets the small control height CSS value.</summary>
+    public string ControlHeightSm { get; set; } = "1.75rem";
+    /// <summary>Gets or sets the medium control height CSS value.</summary>
+    public string ControlHeightMd { get; set; } = "2.25rem";
+    /// <summary>Gets or sets the large control height CSS value.</summary>
+    public string ControlHeightLg { get; set; } = "2.75rem";
+
+    /// <summary>Gets or sets the small control horizontal padding CSS value.</summary>
+    public string ControlPaddingXSm { get; set; } = "0.625rem";
+    /// <summary>Gets or sets the medium control horizontal padding CSS value.</summary>
+    public string ControlPaddingXMd { get; set; } = "0.875rem";
+    /// <summary>Gets or sets the large control horizontal padding CSS value.</summary>
+    public string ControlPaddingXLg { get; set; } = "1.125rem";
+
+    /// <summary>Gets or sets the extra-small font size CSS value.</summary>
+    public string FontSizeXs { get; set; } = "0.75rem";
+    /// <summary>Gets or sets the small font size CSS value.</summary>
+    public string FontSizeSm { get; set; } = "0.875rem";
+    /// <summary>Gets or sets the medium (body) font size CSS value.</summary>
+    public string FontSizeMd { get; set; } = "0.875rem";
+    /// <summary>Gets or sets the large (heading) font size CSS value.</summary>
+    public string FontSizeLg { get; set; } = "1.25rem";
+    /// <summary>Gets or sets the extra-large (display) font size CSS value.</summary>
+    public string FontSizeXl { get; set; } = "1.75rem";
+
+    /// <summary>Gets or sets the fast motion duration CSS value.</summary>
+    public string MotionDurationFast { get; set; } = "150ms";
+    /// <summary>Gets or sets the normal motion duration CSS value.</summary>
+    public string MotionDurationNormal { get; set; } = "200ms";
+    /// <summary>Gets or sets the slow motion duration CSS value.</summary>
+    public string MotionDurationSlow { get; set; } = "300ms";
+    /// <summary>Gets or sets the motion easing function CSS value.</summary>
+    public string MotionEasing { get; set; } = "cubic-bezier(0.16, 1, 0.3, 1)";
+
     /// <summary>Gets or sets an optional custom font family CSS value.</summary>
     public string? FontFamily { get; set; }
     /// <summary>Gets or sets a value indicating whether dark mode is enabled by default.</summary>
@@ -143,11 +216,13 @@ public class TentoTheme
         {
             sb.Append($"--tento-bg-app: {Dark.AppBgColor ?? "#090d16"}; ");
             sb.Append($"--tento-bg-surface: {Dark.SurfaceBgColor ?? "#111827"}; ");
+            sb.Append($"--tento-bg-surface-elevated: {Dark.ElevatedSurfaceBgColor ?? ElevatedSurfaceBgColor}; ");
             sb.Append($"--tento-bg-subtle: {Dark.SubtleBgColor ?? "#1f2937"}; ");
             sb.Append($"--tento-text-base: {Dark.BaseTextColor ?? "#f9fafb"}; ");
             sb.Append($"--tento-text-muted: {Dark.MutedTextColor ?? "#9ca3af"}; ");
             sb.Append($"--tento-text-inverse: {Dark.BaseTextColor ?? "#111827"}; ");
             sb.Append($"--tento-border-base: {Dark.BaseBorderColor ?? "#1f2937"}; ");
+            sb.Append($"--tento-border-subtle: {Dark.SubtleBorderColor ?? SubtleBorderColor}; ");
 
             var primary = Dark.PrimaryColor ?? PrimaryColor;
             var primaryHover = Dark.PrimaryHoverColor
@@ -187,10 +262,13 @@ public class TentoTheme
         {
             sb.Append($"--tento-bg-app: {AppBgColor}; ");
             sb.Append($"--tento-bg-surface: {SurfaceBgColor}; ");
+            sb.Append($"--tento-bg-surface-elevated: {ElevatedSurfaceBgColor}; ");
             sb.Append($"--tento-bg-subtle: {SubtleBgColor}; ");
             sb.Append($"--tento-text-base: {BaseTextColor}; ");
             sb.Append($"--tento-text-muted: {MutedTextColor}; ");
+            sb.Append($"--tento-text-inverse: {TextInverseColor}; ");
             sb.Append($"--tento-border-base: {BaseBorderColor}; ");
+            sb.Append($"--tento-border-subtle: {SubtleBorderColor}; ");
 
             if (!string.IsNullOrWhiteSpace(PrimaryColor))
             {
@@ -217,10 +295,38 @@ public class TentoTheme
                 sb.Append($"--tento-info: {InfoColor}; ");
         }
 
-        if (!string.IsNullOrWhiteSpace(BorderRadius))
-            sb.Append($"--tento-radius-md: {BorderRadius}; ");
-        if (!string.IsNullOrWhiteSpace(FontFamily))
-            sb.Append($"--tento-font-family: {FontFamily}; ");
+        AppendIfPresent(sb, "--tento-radius-xs", BorderRadiusXs);
+        AppendIfPresent(sb, "--tento-radius-sm", BorderRadiusSm);
+        AppendIfPresent(sb, "--tento-radius-md", BorderRadius);
+        AppendIfPresent(sb, "--tento-radius-lg", BorderRadiusLg);
+        AppendIfPresent(sb, "--tento-radius-xl", BorderRadiusXl);
+        AppendIfPresent(sb, "--tento-radius-full", BorderRadiusFull);
+
+        AppendIfPresent(sb, "--tento-shadow-xs", isDark ? (Dark.ShadowXs ?? ShadowXs) : ShadowXs);
+        AppendIfPresent(sb, "--tento-shadow-sm", isDark ? (Dark.ShadowSm ?? ShadowSm) : ShadowSm);
+        AppendIfPresent(sb, "--tento-shadow-md", isDark ? (Dark.ShadowMd ?? ShadowMd) : ShadowMd);
+        AppendIfPresent(sb, "--tento-shadow-lg", isDark ? (Dark.ShadowLg ?? ShadowLg) : ShadowLg);
+
+        AppendIfPresent(sb, "--tento-control-height-sm", ControlHeightSm);
+        AppendIfPresent(sb, "--tento-control-height-md", ControlHeightMd);
+        AppendIfPresent(sb, "--tento-control-height-lg", ControlHeightLg);
+
+        AppendIfPresent(sb, "--tento-control-padding-x-sm", ControlPaddingXSm);
+        AppendIfPresent(sb, "--tento-control-padding-x-md", ControlPaddingXMd);
+        AppendIfPresent(sb, "--tento-control-padding-x-lg", ControlPaddingXLg);
+
+        AppendIfPresent(sb, "--tento-font-size-xs", FontSizeXs);
+        AppendIfPresent(sb, "--tento-font-size-sm", FontSizeSm);
+        AppendIfPresent(sb, "--tento-font-size-md", FontSizeMd);
+        AppendIfPresent(sb, "--tento-font-size-lg", FontSizeLg);
+        AppendIfPresent(sb, "--tento-font-size-xl", FontSizeXl);
+
+        AppendIfPresent(sb, "--tento-motion-duration-fast", MotionDurationFast);
+        AppendIfPresent(sb, "--tento-motion-duration-normal", MotionDurationNormal);
+        AppendIfPresent(sb, "--tento-motion-duration-slow", MotionDurationSlow);
+        AppendIfPresent(sb, "--tento-motion-easing", MotionEasing);
+
+        AppendIfPresent(sb, "--tento-font-family", FontFamily);
 
         var tokens = isDark && Dark.CustomTokens.Count > 0
             ? MergeTokens(CustomTokens, Dark.CustomTokens)
@@ -233,6 +339,12 @@ public class TentoTheme
         }
 
         return sb.ToString().TrimEnd();
+    }
+
+    private static void AppendIfPresent(System.Text.StringBuilder sb, string cssVariable, string? value)
+    {
+        if (!string.IsNullOrWhiteSpace(value))
+            sb.Append($"{cssVariable}: {value}; ");
     }
 
     private static Dictionary<string, string> MergeTokens(Dictionary<string, string> baseTokens, Dictionary<string, string> darkTokens)

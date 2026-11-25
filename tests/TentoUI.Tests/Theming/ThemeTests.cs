@@ -168,4 +168,92 @@ public class ThemeTests : BunitContext
         style.Should().NotContain("display: none;");
         style.Should().Contain("font-size: 14px;");
     }
+
+    [Fact]
+    public void TentoTheme_GeneratesExpandedScaleAndSemanticTokens()
+    {
+        var theme = new TentoTheme();
+        var style = theme.ToCssStyle();
+
+        var expectedTokens = new[]
+        {
+            "--tento-bg-surface-elevated: #ffffff;",
+            "--tento-border-subtle: #f1f5f9;",
+            "--tento-text-inverse: #ffffff;",
+            "--tento-radius-xs: 0.125rem;",
+            "--tento-radius-sm: 0.25rem;",
+            "--tento-radius-md: 0.375rem;",
+            "--tento-radius-lg: 0.5rem;",
+            "--tento-radius-xl: 0.75rem;",
+            "--tento-radius-full: 9999px;",
+            "--tento-shadow-xs:",
+            "--tento-shadow-sm:",
+            "--tento-shadow-md:",
+            "--tento-shadow-lg:",
+            "--tento-control-height-sm: 1.75rem;",
+            "--tento-control-height-md: 2.25rem;",
+            "--tento-control-height-lg: 2.75rem;",
+            "--tento-control-padding-x-sm: 0.625rem;",
+            "--tento-control-padding-x-md: 0.875rem;",
+            "--tento-control-padding-x-lg: 1.125rem;",
+            "--tento-font-size-xs: 0.75rem;",
+            "--tento-font-size-sm: 0.875rem;",
+            "--tento-font-size-md: 0.875rem;",
+            "--tento-font-size-lg: 1.25rem;",
+            "--tento-font-size-xl: 1.75rem;",
+            "--tento-motion-duration-fast: 150ms;",
+            "--tento-motion-duration-normal: 200ms;",
+            "--tento-motion-duration-slow: 300ms;",
+            "--tento-motion-easing: cubic-bezier(0.16, 1, 0.3, 1);"
+        };
+
+        foreach (var token in expectedTokens)
+        {
+            style.Should().Contain(token, $"Expanded token '{token}' must be present in theme style string");
+        }
+    }
+
+    [Fact]
+    public void TentoTheme_DarkMode_AppliesDarkShadowAndSurfaceOverrides_WithLightFallbackWhenNull()
+    {
+        var themeWithOverrides = new TentoTheme
+        {
+            ElevatedSurfaceBgColor = "#fafafa",
+            SubtleBorderColor = "#e5e7eb",
+            ShadowXs = "0 1px 1px rgb(0 0 0 / 0.05)",
+            ShadowSm = "0 1px 2px rgb(0 0 0 / 0.1)",
+            ShadowMd = "0 4px 6px rgb(0 0 0 / 0.1)",
+            ShadowLg = "0 10px 15px rgb(0 0 0 / 0.1)",
+            Dark = new DarkThemeOptions
+            {
+                ElevatedSurfaceBgColor = "#1f2937",
+                SubtleBorderColor = "#374151",
+                ShadowXs = "0 1px 1px rgb(0 0 0 / 0.3)",
+                ShadowSm = "0 1px 2px rgb(0 0 0 / 0.4)",
+                ShadowMd = "0 4px 6px rgb(0 0 0 / 0.5)",
+                ShadowLg = "0 10px 15px rgb(0 0 0 / 0.6)"
+            }
+        };
+
+        var darkStyle = themeWithOverrides.ToCssStyle(darkMode: true);
+        darkStyle.Should().Contain("--tento-bg-surface-elevated: #1f2937;");
+        darkStyle.Should().Contain("--tento-border-subtle: #374151;");
+        darkStyle.Should().Contain("--tento-shadow-xs: 0 1px 1px rgb(0 0 0 / 0.3);");
+        darkStyle.Should().Contain("--tento-shadow-sm: 0 1px 2px rgb(0 0 0 / 0.4);");
+        darkStyle.Should().Contain("--tento-shadow-md: 0 4px 6px rgb(0 0 0 / 0.5);");
+        darkStyle.Should().Contain("--tento-shadow-lg: 0 10px 15px rgb(0 0 0 / 0.6);");
+
+        var themeWithoutDarkOverrides = new TentoTheme
+        {
+            ElevatedSurfaceBgColor = "#fafafa",
+            SubtleBorderColor = "#e5e7eb",
+            ShadowXs = "0 1px 1px rgb(0 0 0 / 0.05)"
+        };
+
+        var fallbackDarkStyle = themeWithoutDarkOverrides.ToCssStyle(darkMode: true);
+        fallbackDarkStyle.Should().Contain("--tento-bg-surface-elevated: #fafafa;");
+        fallbackDarkStyle.Should().Contain("--tento-border-subtle: #e5e7eb;");
+        fallbackDarkStyle.Should().Contain("--tento-shadow-xs: 0 1px 1px rgb(0 0 0 / 0.05);");
+        fallbackDarkStyle.Should().Contain("--tento-text-inverse: #111827;");
+    }
 }

@@ -3,7 +3,7 @@
 @using System.Globalization
 @inherits TentoInputBase<TValue>
 
-<div class="@ComputedWrapperClass" style="@Style">
+<div class="@ComputedWrapperClass" style="@Style" data-variant="@ResolvedVariant.ToString().ToLowerInvariant()">
     @if (Prefix != null)
     {
         <span class="tento-input-number-prefix pl-3 flex items-center text-slate-400 text-sm select-none">
@@ -127,8 +127,8 @@
         return val;
     }
 
-    private string ComputedWrapperClass => new CssBuilder("tento-input-number inline-flex items-stretch rounded-md border bg-white dark:bg-slate-900 overflow-hidden transition-colors focus-within:ring-2")
-        .AddClass(GetStatusBorderClass())
+    private string ComputedWrapperClass => new CssBuilder("tento-input-number inline-flex items-stretch overflow-hidden transition-colors")
+        .AddClass(GetVariantClass(useFocusWithin: true))
         .AddClass("opacity-50 cursor-not-allowed bg-slate-50 dark:bg-slate-800", IsDisabled)
         .AddClass(Class)
         .Build();

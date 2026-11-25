@@ -10,6 +10,7 @@
                placeholder="@Placeholder"
                value="@SelectedTitle"
                class="@ComputedInputClass"
+               data-variant="@ResolvedVariant.ToString().ToLowerInvariant()"
                @onclick="TogglePopupAsync"
                @attributes="AdditionalAttributes" />
 
@@ -109,8 +110,8 @@
                 _ => "px-3 py-1.5 text-sm"
             };
 
-            return new CssBuilder($"w-full rounded-md border bg-white dark:bg-slate-900 text-slate-800 dark:text-slate-100 placeholder-slate-400 cursor-pointer focus:outline-none transition-colors pr-8 {sizePadding}")
-                .AddClass(GetStatusBorderClass())
+            return new CssBuilder($"w-full text-slate-800 dark:text-slate-100 placeholder-slate-400 cursor-pointer focus:outline-none transition-colors pr-8 {sizePadding}")
+                .AddClass(GetVariantClass())
                 .AddClass("opacity-50 cursor-not-allowed bg-slate-50 dark:bg-slate-800", IsDisabled)
                 .Build();
         }

@@ -12,6 +12,7 @@
               disabled="@IsDisabled"
               readonly="@ReadOnly"
               class="@ComputeTextAreaClass()"
+              data-variant="@ResolvedVariant.ToString().ToLowerInvariant()"
               aria-invalid="@(EffectiveStatus == ComponentStatus.Error ? "true" : "false")"
               aria-describedby="@(EffectiveStatus == ComponentStatus.Error ? $"{ElementId}-error" : null)"
               @attributes="AdditionalAttributes">@CurrentValue</textarea>
@@ -65,13 +66,9 @@
 
     private string ComputeTextAreaClass()
     {
-        var statusBorder = EffectiveStatus == ComponentStatus.Error
-            ? "border-red-500 focus:ring-red-500 focus:border-red-500"
-            : "border-slate-300 dark:border-slate-600 focus:border-primary-500 focus:ring-primary-500";
-
-        return new CssBuilder("w-full rounded-md border bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 placeholder:text-slate-400 p-3 text-sm focus:outline-none focus:ring-1 transition-all")
+        return new CssBuilder("tento-textarea w-full text-slate-900 dark:text-slate-100 placeholder:text-slate-400 p-3 text-sm focus:outline-none transition-all")
             .AddClass("pr-8", AllowClear)
-            .AddClass(statusBorder)
+            .AddClass(GetVariantClass())
             .AddClass("opacity-60 bg-slate-100 dark:bg-slate-800 cursor-not-allowed", IsDisabled)
             .AddClass(Class)
             .Build();

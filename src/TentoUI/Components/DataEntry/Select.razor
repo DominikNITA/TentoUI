@@ -20,6 +20,7 @@
          aria-invalid="@(EffectiveStatus == ComponentStatus.Error ? "true" : "false")"
          aria-describedby="@(EffectiveStatus == ComponentStatus.Error ? $"{ElementId}-error" : null)"
          class="@ComputeTriggerClass()"
+         data-variant="@ResolvedVariant.ToString().ToLowerInvariant()"
          @onclick="@ToggleOpen">
         
         <div class="flex-1 flex flex-wrap items-center gap-1 overflow-hidden">
@@ -292,10 +293,10 @@
         return true;
     }
 
-    private string ComputeTriggerClass() => new CssBuilder("flex items-center justify-between w-full rounded-md border bg-white dark:bg-slate-900 cursor-pointer shadow-sm min-h-[38px] px-3 py-1.5 text-sm transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-500/30 focus-visible:border-primary-500")
-        .AddClass(GetStatusBorderClass())
+    private string ComputeTriggerClass() => new CssBuilder("tento-select-selector flex items-center justify-between w-full cursor-pointer min-h-[38px] px-3 py-1.5 text-sm transition-all focus-visible:outline-none")
+        .AddClass(GetVariantClass(useFocusWithin: true))
         .AddClass("opacity-60 bg-slate-100 dark:bg-slate-800 cursor-not-allowed", IsDisabled)
-        .AddClass("ring-2 ring-primary-500/30 border-primary-500", _isOpen)
+        .AddClass("ring-2 ring-primary-500/30 border-primary-500", _isOpen && ResolvedVariant != InputVariant.Borderless && ResolvedVariant != InputVariant.Underlined)
         .AddClass(Class)
         .Build();
 

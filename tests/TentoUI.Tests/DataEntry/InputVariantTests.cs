@@ -102,4 +102,96 @@ public class InputVariantTests : BunitContext
         warnWrapper.ClassList.Should().Contain("text-amber-600");
         warnWrapper.ClassList.Should().Contain("bg-amber-50/60");
     }
+
+    [Theory]
+    [InlineData(InputVariant.Outlined, "tento-variant-outlined", "outlined")]
+    [InlineData(InputVariant.Filled, "tento-variant-filled", "filled")]
+    [InlineData(InputVariant.Borderless, "tento-variant-borderless", "borderless")]
+    [InlineData(InputVariant.Underlined, "tento-variant-underlined", "underlined")]
+    public void AllRemainingEightFormControls_RenderAllFourVariants(InputVariant variant, string expectedClass, string expectedDataVariant)
+    {
+        var textAreaCut = Render<TextArea>(p => p.Add(x => x.Variant, variant));
+        var textAreaEl = textAreaCut.Find("textarea");
+        textAreaEl.ClassList.Should().Contain(expectedClass);
+        textAreaEl.GetAttribute("data-variant").Should().Be(expectedDataVariant);
+
+        var inputNumberCut = Render<InputNumber<int>>(p => p.Add(x => x.Variant, variant));
+        var inputNumberEl = inputNumberCut.Find(".tento-input-number");
+        inputNumberEl.ClassList.Should().Contain(expectedClass);
+        inputNumberEl.GetAttribute("data-variant").Should().Be(expectedDataVariant);
+
+        var selectCut = Render<Select<string, string>>(p => p.Add(x => x.Variant, variant));
+        var selectEl = selectCut.Find(".tento-select-selector");
+        selectEl.ClassList.Should().Contain(expectedClass);
+        selectEl.GetAttribute("data-variant").Should().Be(expectedDataVariant);
+
+        var autoCompleteCut = Render<AutoComplete>(p => p.Add(x => x.Variant, variant));
+        var autoCompleteEl = autoCompleteCut.Find(".tento-autocomplete input");
+        autoCompleteEl.ClassList.Should().Contain(expectedClass);
+        autoCompleteEl.GetAttribute("data-variant").Should().Be(expectedDataVariant);
+
+        var datePickerCut = Render<DatePicker>(p => p.Add(x => x.Variant, variant));
+        var datePickerEl = datePickerCut.Find(".tento-datepicker [data-variant]");
+        datePickerEl.ClassList.Should().Contain(expectedClass);
+        datePickerEl.GetAttribute("data-variant").Should().Be(expectedDataVariant);
+
+        var timePickerCut = Render<TimePicker>(p => p.Add(x => x.Variant, variant));
+        var timePickerEl = timePickerCut.Find(".tento-timepicker input");
+        timePickerEl.ClassList.Should().Contain(expectedClass);
+        timePickerEl.GetAttribute("data-variant").Should().Be(expectedDataVariant);
+
+        var cascaderCut = Render<Cascader>(p => p.Add(x => x.Variant, variant));
+        var cascaderEl = cascaderCut.Find(".tento-cascader input");
+        cascaderEl.ClassList.Should().Contain(expectedClass);
+        cascaderEl.GetAttribute("data-variant").Should().Be(expectedDataVariant);
+
+        var treeSelectCut = Render<TreeSelect>(p => p.Add(x => x.Variant, variant));
+        var treeSelectEl = treeSelectCut.Find(".tento-treeselect input");
+        treeSelectEl.ClassList.Should().Contain(expectedClass);
+        treeSelectEl.GetAttribute("data-variant").Should().Be(expectedDataVariant);
+    }
+
+    [Fact]
+    public void AllNineFormControls_InheritFromTentoConfigProvider_AndSupportStatusVariants()
+    {
+        var cut = Render<TentoConfigProvider>(p => p
+            .Add(x => x.InputVariant, InputVariant.Underlined)
+            .AddChildContent(builder =>
+            {
+                builder.OpenComponent<Input>(0);
+                builder.AddAttribute(1, "Status", ComponentStatus.Error);
+                builder.CloseComponent();
+
+                builder.OpenComponent<TextArea>(2);
+                builder.AddAttribute(3, "Status", ComponentStatus.Warning);
+                builder.CloseComponent();
+
+                builder.OpenComponent<InputNumber<int>>(4);
+                builder.CloseComponent();
+
+                builder.OpenComponent<Select<string, string>>(5);
+                builder.CloseComponent();
+
+                builder.OpenComponent<AutoComplete>(6);
+                builder.CloseComponent();
+
+                builder.OpenComponent<DatePicker>(7);
+                builder.CloseComponent();
+
+                builder.OpenComponent<TimePicker>(8);
+                builder.CloseComponent();
+
+                builder.OpenComponent<Cascader>(9);
+                builder.CloseComponent();
+
+                builder.OpenComponent<TreeSelect>(10);
+                builder.CloseComponent();
+            }));
+
+        var variantNodes = cut.FindAll("[data-variant='underlined']");
+        variantNodes.Count.Should().Be(9);
+
+        cut.Find(".tento-input-wrapper").ClassList.Should().Contain("border-b-red-500");
+        cut.Find("textarea").ClassList.Should().Contain("border-b-amber-500");
+    }
 }

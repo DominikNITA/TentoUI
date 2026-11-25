@@ -32,11 +32,11 @@ Decimal phases appear between their surrounding integers in numeric order.
   3. Navigating between pages in `TentoUI.Docs` disposes `TableOfContents` scroll-spy and `MainLayout` command-palette callbacks cleanly without stale `DotNetObjectReference` invocations or `async void` crashes.
   4. Playing media in `AudioPlayer` updates playback state smoothly with throttled `timeupdate` callbacks rather than flooding Blazor with per-frame re-renders.
   5. Disconnected circuits, canceled tasks, or invalid clipboard/DOM operations in feedback services and typography/upload components surface structured fallback or logging instead of silent empty `catch` blocks.
-**Plans:** 3 plans
+**Plans:** 1/3 plans executed
 
 Plans:
 **Wave 1**
-- [ ] 01-01-PLAN.md — Core JS interop foundation (`TentoJsModule`, `Modal` focus-trap guard, `tentoui.js` ES module + throttled audio + per-instance handles, `AudioPlayer`/`Voiceform`/`CommandPalette`)
+- [x] 01-01-PLAN.md — Core JS interop foundation (`TentoJsModule`, `Modal` focus-trap guard, `tentoui.js` ES module + throttled audio + per-instance handles, `AudioPlayer`/`Voiceform`/`CommandPalette`)
 
 **Wave 2** *(blocked on Wave 1 completion)*
 - [ ] 01-02-PLAN.md — Per-instance JS handle lifecycle (`Tour`, `MainLayout`, `TableOfContents` navigation cancellation)
@@ -117,7 +117,7 @@ Phases execute in numeric order: 1 → 2 → 3 → 4 → 5 → 6
 
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
-| 1. JS Interop Hardening & Bug Remediation | 0/TBD | Not started | - |
+| 1. JS Interop Hardening & Bug Remediation | 1/3 | In Progress | - |
 | 2. Monolithic Component Refactoring | 0/TBD | Not started | - |
 | 3. Build Pipeline, Security & Quality Gates | 0/TBD | Not started | - |
 | 4. CI & Playwright E2E Testing | 0/TBD | Not started | - |

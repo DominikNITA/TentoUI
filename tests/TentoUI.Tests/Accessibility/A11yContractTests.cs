@@ -148,4 +148,91 @@ public class A11yContractTests : BunitContext
         markup.Should().Contain("role=\"switch\"");
         markup.Should().Contain("aria-checked");
     }
+
+    [Fact]
+    public void CheckableTag_SatisfiesAriaContract()
+    {
+        var cut = Render<CheckableTag>(parameters => parameters
+            .Add(p => p.Checked, true)
+            .AddChildContent("Tag Filter"));
+
+        var tag = cut.Find("[role='checkbox']");
+        tag.GetAttribute("aria-checked").Should().Be("true");
+        tag.GetAttribute("tabindex").Should().Be("0");
+    }
+
+    [Fact]
+    public void PageHeader_SatisfiesAriaContract()
+    {
+        var cut = Render<PageHeader>(parameters => parameters
+            .Add(p => p.Title, "Settings")
+            .Add(p => p.ShowBack, true));
+
+        var backButton = cut.Find("button.tento-page-header-back");
+        backButton.GetAttribute("aria-label").Should().Be("Back");
+        backButton.ClassName.Should().Contain("focus-visible:ring-2");
+    }
+
+    [Fact]
+    public void SpaceCompact_SatisfiesAriaContract()
+    {
+        var cut = Render<SpaceCompact>(parameters => parameters
+            .AddChildContent(builder =>
+            {
+                builder.OpenComponent<Button>(0);
+                builder.AddAttribute(1, "ChildContent", (RenderFragment)(b => b.AddContent(2, "Submit")));
+                builder.CloseComponent();
+            }));
+
+        var compact = cut.Find(".tento-space-compact");
+        compact.Should().NotBeNull();
+        cut.Find("button").TextContent.Should().Contain("Submit");
+    }
+
+    [Fact]
+    public void Masonry_SatisfiesAriaContract()
+    {
+        var cut = Render<Masonry>(parameters => parameters
+            .Add(p => p.Columns, 3)
+            .AddChildContent("<div>Masonry Item</div>"));
+
+        var masonry = cut.Find(".tento-masonry");
+        masonry.GetAttribute("style").Should().Contain("--tento-masonry-cols: 3");
+        masonry.TextContent.Should().Contain("Masonry Item");
+    }
+
+    [Fact]
+    public void StatisticCountdown_SatisfiesAriaContract()
+    {
+        var cut = Render<StatisticCountdown>(parameters => parameters
+            .Add(p => p.Title, "Sale Ends")
+            .Add(p => p.Value, DateTimeOffset.UtcNow.AddMinutes(5)));
+
+        var root = cut.Find(".tento-statistic-countdown");
+        root.TextContent.Should().Contain("Sale Ends");
+        cut.Find(".tento-statistic-content").ClassName.Should().Contain("tabular-nums");
+    }
+
+    [Fact]
+    public void CardMeta_SatisfiesAriaContract()
+    {
+        var cut = Render<CardMeta>(parameters => parameters
+            .Add(p => p.Title, "Card Title")
+            .Add(p => p.Description, "Card Description"));
+
+        var meta = cut.Find(".tento-card-meta");
+        meta.TextContent.Should().Contain("Card Title");
+        meta.TextContent.Should().Contain("Card Description");
+    }
+
+    [Fact]
+    public void BadgeRibbon_SatisfiesAriaContract()
+    {
+        var cut = Render<BadgeRibbon>(parameters => parameters
+            .Add(p => p.Text, "New")
+            .AddChildContent("<div>Card Content</div>"));
+
+        cut.Find(".tento-badge-ribbon-wrapper").Should().NotBeNull();
+        cut.Find(".tento-badge-ribbon").TextContent.Should().Contain("New");
+    }
 }

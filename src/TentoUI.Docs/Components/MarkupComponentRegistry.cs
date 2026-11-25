@@ -45,6 +45,13 @@ public static class MarkupComponentRegistry
         s_componentMap["KanbanBoard"] = typeof(KanbanBoard<KanbanCardItem>);
         s_componentMap["StepperForm"] = typeof(StepperForm<object>);
 
+        // 2b. Register dotted Ant Design-style sub-component aliases
+        s_componentMap["Space.Compact"] = typeof(SpaceCompact);
+        s_componentMap["Statistic.Countdown"] = typeof(StatisticCountdown);
+        s_componentMap["Card.Meta"] = typeof(CardMeta);
+        s_componentMap["Badge.Ribbon"] = typeof(BadgeRibbon);
+        s_componentMap["Tag.CheckableTag"] = typeof(CheckableTag);
+
         // 3. Precache parameter properties for fast runtime resolution
         foreach (var (_, type) in s_componentMap)
         {

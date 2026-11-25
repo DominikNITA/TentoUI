@@ -25,6 +25,19 @@ public class MarkupComponentRegistryTests
     [InlineData("DataGridVirtual", typeof(DataGridVirtual<object>))]
     [InlineData("KanbanBoard", typeof(KanbanBoard<KanbanCardItem>))]
     [InlineData("StepperForm", typeof(StepperForm<object>))]
+    [InlineData("SpaceCompact", typeof(SpaceCompact))]
+    [InlineData("Space.Compact", typeof(SpaceCompact))]
+    [InlineData("StatisticCountdown", typeof(StatisticCountdown))]
+    [InlineData("Statistic.Countdown", typeof(StatisticCountdown))]
+    [InlineData("CardMeta", typeof(CardMeta))]
+    [InlineData("Card.Meta", typeof(CardMeta))]
+    [InlineData("BadgeRibbon", typeof(BadgeRibbon))]
+    [InlineData("Badge.Ribbon", typeof(BadgeRibbon))]
+    [InlineData("CheckableTag", typeof(CheckableTag))]
+    [InlineData("Tag.CheckableTag", typeof(CheckableTag))]
+    [InlineData("PageHeader", typeof(PageHeader))]
+    [InlineData("Masonry", typeof(Masonry))]
+    [InlineData("TentoLocale", typeof(TentoLocale))]
     public void TryResolveComponent_ResolvesNonGenericAndClosedGenericDefaults(string tagName, Type expectedType)
     {
         var resolved = MarkupComponentRegistry.TryResolveComponent(tagName, out var componentType);

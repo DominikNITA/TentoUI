@@ -10,6 +10,7 @@ namespace TentoUI.Extensibility;
 /// </summary>
 public sealed class TentoJsModule : IAsyncDisposable
 {
+    /// <summary>Default JavaScript module path served from the TentoUI static web assets.</summary>
     public const string DefaultModulePath = "./_content/TentoUI/tentoui.js";
 
     private readonly IJSRuntime _jsRuntime;
@@ -17,6 +18,12 @@ public sealed class TentoJsModule : IAsyncDisposable
     private readonly ILogger? _logger;
     private IJSObjectReference? _module;
 
+    /// <summary>
+    /// Initializes a new <see cref="TentoJsModule"/> wrapper around <see cref="IJSRuntime"/>.
+    /// </summary>
+    /// <param name="jsRuntime">The Blazor JS runtime.</param>
+    /// <param name="modulePath">The ES module path to import lazily on fallback.</param>
+    /// <param name="logger">Optional logger for suppressed teardown or JS errors.</param>
     public TentoJsModule(IJSRuntime jsRuntime, string modulePath = DefaultModulePath, ILogger? logger = null)
     {
         ArgumentNullException.ThrowIfNull(jsRuntime);
@@ -25,12 +32,30 @@ public sealed class TentoJsModule : IAsyncDisposable
         _logger = logger;
     }
 
+    /// <summary>
+    /// Invokes a void JavaScript function safely, ignoring expected teardown exceptions.
+    /// </summary>
+    /// <param name="identifier">The JavaScript function identifier.</param>
+    /// <param name="args">Arguments passed to the JavaScript function.</param>
+    /// <returns>A <see cref="ValueTask"/> representing the asynchronous invocation.</returns>
     public ValueTask InvokeVoidAsync(string identifier, params object?[] args)
         => InvokeCoreAsync<object?>(identifier, isVoid: true, args).AsValueTaskVoid();
 
+    /// <summary>
+    /// Invokes a JavaScript function returning <typeparamref name="TValue"/> safely, ignoring expected teardown exceptions.
+    /// </summary>
+    /// <typeparam name="TValue">The expected return type.</typeparam>
+    /// <param name="identifier">The JavaScript function identifier.</param>
+    /// <param name="args">Arguments passed to the JavaScript function.</param>
+    /// <returns>A <see cref="ValueTask{TResult}"/> containing the result or default on teardown.</returns>
     public ValueTask<TValue?> InvokeAsync<TValue>(string identifier, params object?[] args)
         => InvokeCoreAsync<TValue>(identifier, isVoid: false, args);
 
+    /// <summary>
+    /// Determines whether an exception represents an expected circuit, cancellation, or test teardown failure.
+    /// </summary>
+    /// <param name="ex">The exception to inspect.</param>
+    /// <returns><c>true</c> if the exception is an expected teardown exception; otherwise, <c>false</c>.</returns>
     public static bool IsExpectedTeardownException(Exception ex) =>
         ex is JSDisconnectedException
             or TaskCanceledException
@@ -81,6 +106,7 @@ public sealed class TentoJsModule : IAsyncDisposable
         }
     }
 
+    /// <inheritdoc />
     public async ValueTask DisposeAsync()
     {
         if (_module is null)

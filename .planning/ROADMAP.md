@@ -104,14 +104,14 @@ Plans:
   2. Playwright E2E tests verify `Modal` focus trap and Escape dismissal, `Tour` spotlight positioning, `CommandPalette` `Ctrl+K` shortcut, `AudioPlayer` playback events, and `TableOfContents` scroll spy in Chromium with zero `console.error` or `pageerror` events.
   3. `TentoUI.Docs` interactive components (`DesignConverter.razor`, `TableOfContents.razor`, `MainLayout.razor`) have passing bUnit test coverage.
   4. `.github/workflows/deploy-docs.yml` runs `dotnet test` (bUnit + Playwright E2E) as a mandatory gate before deploying to GitHub Pages.
-**Plans:** 1/3 plans executed
+**Plans:** 2/3 plans executed
 
 Plans:
 **Wave 1**
 - [x] 04-01-PLAN.md — Playwright E2E project (`TentoUI.E2E.Tests`), Kestrel `127.0.0.1:0` SPA host, `data-tento-ready` hydration marker, and `Modal`/`Tour`/`CommandPalette`/`AudioPlayer`/`TableOfContents` E2E tests
 
 **Wave 2** *(blocked on Wave 1 completion)*
-- [ ] 04-02-PLAN.md — Direct bUnit test coverage for `TentoUI.Docs` interactive components (`DesignConverter`, `TableOfContents`, `MainLayout`)
+- [x] 04-02-PLAN.md — Direct bUnit test coverage for `TentoUI.Docs` interactive components (`DesignConverter`, `TableOfContents`, `MainLayout`)
 
 **Wave 3** *(blocked on Wave 1–2 completion)*
 - [ ] 04-03-PLAN.md — Gate `.github/workflows/deploy-docs.yml` on `dotnet test` (bUnit + Playwright E2E) before GitHub Pages deployment
@@ -175,6 +175,6 @@ Phases execute in numeric order: 1 → 2 → 3 → 4 → 5 → 6
 | 1. JS Interop Hardening & Bug Remediation | 3/3 | Complete    | 2026-11-25 |
 | 2. Monolithic Component Refactoring | 2/2 | Complete    | 2026-11-25 |
 | 3. Build Pipeline, Security & Quality Gates | 11/11 | Complete    | 2026-11-25 |
-| 4. CI & Playwright E2E Testing | 1/3 | In Progress | - |
+| 4. CI & Playwright E2E Testing | 2/3 | In Progress | - |
 | 5. Theming & Design Token System | 0/TBD | Not started | - |
 | 6. Ant Design Parity & Sub-Components | 0/TBD | Not started | - |

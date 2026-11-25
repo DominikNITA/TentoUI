@@ -44,6 +44,8 @@
     [Parameter] public DensityMode DensityMode { get; set; } = DensityMode.Default;
     /// <summary>Gets or sets the default visual variant for form entry components. Defaults to <see cref="InputVariant.Outlined"/>.</summary>
     [Parameter] public InputVariant InputVariant { get; set; } = InputVariant.Outlined;
+    /// <summary>Gets or sets the localization dictionary cascaded to child components.</summary>
+    [Parameter] public TentoLocaleOptions? Locale { get; set; }
     /// <summary>Gets or sets the child content rendered inside this provider.</summary>
     [Parameter] public RenderFragment? ChildContent { get; set; }
     /// <summary>Gets or sets additional CSS classes applied to the provider root element.</summary>
@@ -70,6 +72,7 @@
     private bool _hasExplicitDirection;
     private bool _hasExplicitDensityMode;
     private bool _hasExplicitInputVariant;
+    private bool _hasExplicitLocale;
     private bool _hasExplicitSyncBodyTheme;
 
     private TentoJsModule EnsureJsModule() =>
@@ -119,6 +122,21 @@
     private InputVariant EffectiveInputVariant =>
         _hasExplicitInputVariant ? InputVariant : (IsNested ? ParentContext!.InputVariant : InputVariant);
 
+    private TentoLocaleOptions? EffectiveLocale
+    {
+        get
+        {
+            if (_hasExplicitLocale && Locale is not null)
+            {
+                return IsNested && ParentContext!.Locale is not null
+                    ? Locale.MergeOnto(ParentContext.Locale)
+                    : Locale;
+            }
+
+            return IsNested ? ParentContext!.Locale : null;
+        }
+    }
+
     private bool EffectiveSyncBodyTheme =>
         IsNested ? (_hasExplicitSyncBodyTheme && SyncBodyTheme) : SyncBodyTheme;
 
@@ -130,7 +148,8 @@
         EffectiveDirection,
         EffectiveThemeMode,
         EffectiveDensityMode,
-        EffectiveInputVariant);
+        EffectiveInputVariant,
+        EffectiveLocale);
 
     /// <inheritdoc />
     public override Task SetParametersAsync(ParameterView parameters)
@@ -142,6 +161,7 @@
         _hasExplicitDirection = parameters.TryGetValue<Direction>(nameof(Direction), out _);
         _hasExplicitDensityMode = parameters.TryGetValue<DensityMode>(nameof(DensityMode), out _);
         _hasExplicitInputVariant = parameters.TryGetValue<InputVariant>(nameof(InputVariant), out _);
+        _hasExplicitLocale = parameters.TryGetValue<TentoLocaleOptions?>(nameof(Locale), out var explicitLocale) && explicitLocale is not null;
         _hasExplicitSyncBodyTheme = parameters.TryGetValue<bool>(nameof(SyncBodyTheme), out _);
 
         return base.SetParametersAsync(parameters);

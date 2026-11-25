@@ -1,0 +1,191 @@
+@namespace TentoUI
+@using TentoUI.Configuration
+
+<CascadingValue Value="@MergedContext" IsFixed="false">
+    @ChildContent
+</CascadingValue>
+
+@code {
+    [CascadingParameter] private TentoConfigContext? ParentContext { get; set; }
+
+    /// <summary>Gets or sets the localization dictionary to cascade to child components.</summary>
+    [Parameter] public TentoLocaleOptions? Value { get; set; }
+
+    /// <summary>Gets or sets the child content rendered within this locale scope.</summary>
+    [Parameter] public RenderFragment? ChildContent { get; set; }
+
+    private TentoLocaleOptions EffectiveLocale
+    {
+        get
+        {
+            if (Value is not null)
+            {
+                return ParentContext?.Locale is not null
+                    ? Value.MergeOnto(ParentContext.Locale)
+                    : Value;
+            }
+
+            return ParentContext?.Locale ?? EnUS;
+        }
+    }
+
+    private TentoConfigContext MergedContext => ParentContext is not null
+        ? ParentContext with { Locale = EffectiveLocale }
+        : new TentoConfigContext(new TentoTheme(), false, ComponentSize.Middle, Direction.Ltr, Locale: EffectiveLocale);
+
+    /// <summary>Gets the built-in English (United States) localization preset.</summary>
+    public static TentoLocaleOptions EnUS => new()
+    {
+        Table = new()
+        {
+            EmptyText = "No Data",
+            FilterResetText = "Reset",
+            FilterConfirmText = "OK",
+            SelectAllText = "Select all"
+        },
+        Pagination = new()
+        {
+            ItemsPerPageText = "/ page",
+            TotalText = "Total {0} items",
+            JumpToText = "Go to"
+        },
+        DatePicker = new()
+        {
+            Placeholder = "Select date",
+            TodayText = "Today",
+            ClearText = "Clear"
+        },
+        Empty = new()
+        {
+            Description = "No Data"
+        },
+        Popconfirm = new()
+        {
+            Title = "Are you sure?",
+            OkText = "Yes",
+            CancelText = "No"
+        },
+        Modal = new()
+        {
+            OkText = "OK",
+            CancelText = "Cancel"
+        }
+    };
+
+    /// <summary>Gets the built-in German (Germany) localization preset.</summary>
+    public static TentoLocaleOptions DeDE => new()
+    {
+        Table = new()
+        {
+            EmptyText = "Keine Daten",
+            FilterResetText = "Zurücksetzen",
+            FilterConfirmText = "OK",
+            SelectAllText = "Alle auswählen"
+        },
+        Pagination = new()
+        {
+            ItemsPerPageText = "/ Seite",
+            TotalText = "Gesamt {0} Einträge",
+            JumpToText = "Gehe zu"
+        },
+        DatePicker = new()
+        {
+            Placeholder = "Datum auswählen",
+            TodayText = "Heute",
+            ClearText = "Löschen"
+        },
+        Empty = new()
+        {
+            Description = "Keine Daten"
+        },
+        Popconfirm = new()
+        {
+            Title = "Sind Sie sicher?",
+            OkText = "Ja",
+            CancelText = "Nein"
+        },
+        Modal = new()
+        {
+            OkText = "OK",
+            CancelText = "Abbrechen"
+        }
+    };
+
+    /// <summary>Gets the built-in French (France) localization preset.</summary>
+    public static TentoLocaleOptions FrFR => new()
+    {
+        Table = new()
+        {
+            EmptyText = "Aucune donnée",
+            FilterResetText = "Réinitialiser",
+            FilterConfirmText = "OK",
+            SelectAllText = "Tout sélectionner"
+        },
+        Pagination = new()
+        {
+            ItemsPerPageText = "/ page",
+            TotalText = "Total {0} éléments",
+            JumpToText = "Aller à"
+        },
+        DatePicker = new()
+        {
+            Placeholder = "Sélectionner une date",
+            TodayText = "Aujourd'hui",
+            ClearText = "Effacer"
+        },
+        Empty = new()
+        {
+            Description = "Aucune donnée"
+        },
+        Popconfirm = new()
+        {
+            Title = "Êtes-vous sûr ?",
+            OkText = "Oui",
+            CancelText = "Non"
+        },
+        Modal = new()
+        {
+            OkText = "OK",
+            CancelText = "Annuler"
+        }
+    };
+
+    /// <summary>Gets the built-in Spanish (Spain) localization preset.</summary>
+    public static TentoLocaleOptions EsES => new()
+    {
+        Table = new()
+        {
+            EmptyText = "Sin datos",
+            FilterResetText = "Restablecer",
+            FilterConfirmText = "Aceptar",
+            SelectAllText = "Seleccionar todo"
+        },
+        Pagination = new()
+        {
+            ItemsPerPageText = "/ página",
+            TotalText = "Total {0} elementos",
+            JumpToText = "Ir a"
+        },
+        DatePicker = new()
+        {
+            Placeholder = "Seleccionar fecha",
+            TodayText = "Hoy",
+            ClearText = "Limpiar"
+        },
+        Empty = new()
+        {
+            Description = "Sin datos"
+        },
+        Popconfirm = new()
+        {
+            Title = "¿Está seguro?",
+            OkText = "Sí",
+            CancelText = "No"
+        },
+        Modal = new()
+        {
+            OkText = "Aceptar",
+            CancelText = "Cancelar"
+        }
+    };
+}

@@ -10,6 +10,7 @@ namespace TentoUI.Configuration;
 /// <param name="ThemeMode">Configured theme mode (<see cref="TentoUI.ThemeMode.Light"/>, <see cref="TentoUI.ThemeMode.Dark"/>, or <see cref="TentoUI.ThemeMode.System"/>).</param>
 /// <param name="DensityMode">Configured spacing density mode (<see cref="TentoUI.DensityMode.Default"/> or <see cref="TentoUI.DensityMode.Compact"/>).</param>
 /// <param name="InputVariant">Default visual variant for form entry components.</param>
+/// <param name="Locale">Active localization dictionary for child components.</param>
 public record TentoConfigContext(
     TentoTheme Theme,
     bool DarkMode,
@@ -17,5 +18,6 @@ public record TentoConfigContext(
     Direction Direction,
     ThemeMode ThemeMode = ThemeMode.System,
     DensityMode DensityMode = DensityMode.Default,
-    InputVariant InputVariant = InputVariant.Outlined
+    InputVariant InputVariant = InputVariant.Outlined,
+    TentoLocaleOptions? Locale = null
 );

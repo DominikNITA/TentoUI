@@ -1,4 +1,8 @@
+using Microsoft.Extensions.DependencyInjection;
 using Microsoft.JSInterop;
+using TentoUI.Docs.Components;
+using TentoUI.Docs.Layout;
+using TentoUI.Docs.Services;
 
 namespace TentoUI.Tests.Components;
 
@@ -188,6 +192,26 @@ public class JsInteropHardeningTests : TestContext
 
         disposeCall.Invocations.Should().HaveCount(1);
         cut.Markup.Should().NotContain("fill-rule=\"evenodd\"");
+    }
+
+    [Fact]
+    public async Task MainLayout_DisposeAsync_DisposesCommandPaletteHandle_EvenOnJSDisconnectedException()
+    {
+        JSInterop.Mode = JSRuntimeMode.Loose;
+        Services.AddSingleton<VersionService>();
+        Services.AddTentoUI();
+
+        var paletteHandle = JSInterop.SetupModule(inv => inv.Identifier == "tentoCommandPalette.registerCallback");
+        var disposeCall = paletteHandle.SetupVoid("dispose");
+        disposeCall.SetException(new JSDisconnectedException("Circuit disconnected"));
+
+        var cut = RenderComponent<MainLayout>(p => p
+            .Add(x => x.Body, (RenderFragment)(builder => builder.AddContent(0, "Body"))));
+
+        var act = async () => await ((IAsyncDisposable)cut.Instance).DisposeAsync();
+        await act.Should().NotThrowAsync();
+
+        disposeCall.Invocations.Should().HaveCount(1);
     }
 
     private sealed class ThrowingImportJsRuntime(Exception disposeException) : IJSRuntime

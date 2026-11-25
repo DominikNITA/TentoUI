@@ -1,9 +1,12 @@
 @namespace TentoUI.Docs.Layout
+@using Microsoft.Extensions.DependencyInjection
+@using Microsoft.Extensions.Logging
+@using TentoUI.Extensibility
 @inherits LayoutComponentBase
 @inject IJSRuntime JSRuntime
 @inject VersionService VersionService
 @inject NavigationManager NavigationManager
-@implements IDisposable
+@implements IAsyncDisposable
 
 <TentoConfigProvider Theme="@_theme" ComponentSize="@_componentSize">
     <div class="min-h-screen flex flex-col bg-slate-50 dark:bg-slate-950 text-slate-800 dark:text-slate-100 font-sans"
@@ -175,12 +178,17 @@
 </TentoConfigProvider>
 
 @code {
+    [Inject] private IServiceProvider? ServiceProvider { get; set; }
+
     private readonly TentoTheme _theme = new();
     private ComponentSize _componentSize = ComponentSize.Middle;
     private bool _mobileNavOpen;
     private bool _commandPaletteOpen;
     private bool _themeDrawerOpen;
     private DotNetObjectReference<MainLayout>? _dotNetRef;
+    private TentoJsModule? _jsModule;
+    private IJSObjectReference? _commandPaletteHandle;
+    private bool _disposed;
 
     private IReadOnlyList<CommandItem> CommandItems =>
         NavMenu.AllSections
@@ -199,19 +207,20 @@
         VersionService.OnVersionChanged += StateHasChanged;
     }
 
+    private TentoJsModule EnsureJsModule() =>
+        _jsModule ??= new TentoJsModule(
+            JSRuntime,
+            logger: ServiceProvider?.GetService<ILoggerFactory>()?.CreateLogger<MainLayout>());
+
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
-        if (firstRender)
+        if (firstRender && !_disposed)
         {
             _dotNetRef = DotNetObjectReference.Create(this);
-            try
-            {
-                await JSRuntime.InvokeVoidAsync("tentoCommandPalette.registerCallback", _dotNetRef, nameof(ToggleCommandPalette));
-            }
-            catch
-            {
-                // Ignored if JS Interop unavailable
-            }
+            _commandPaletteHandle = await EnsureJsModule().InvokeAsync<IJSObjectReference>(
+                "tentoCommandPalette.registerCallback",
+                _dotNetRef,
+                nameof(ToggleCommandPalette));
         }
     }
 
@@ -246,23 +255,46 @@
     private async Task ToggleDarkModeAsync()
     {
         _theme.DarkMode = !_theme.DarkMode;
-        try
-        {
-            if (_theme.DarkMode)
-            {
-                await JSRuntime.InvokeVoidAsync("document.documentElement.classList.add", "dark");
-            }
-            else
-            {
-                await JSRuntime.InvokeVoidAsync("document.documentElement.classList.remove", "dark");
-            }
-        }
-        catch { }
+        await EnsureJsModule().InvokeVoidAsync("tentoTheme.sync", _theme.DarkMode);
     }
 
-    public void Dispose()
+    public async ValueTask DisposeAsync()
     {
+        _disposed = true;
         VersionService.OnVersionChanged -= StateHasChanged;
+
+        if (_commandPaletteHandle is not null)
+        {
+            var handle = _commandPaletteHandle;
+            _commandPaletteHandle = null;
+
+            try
+            {
+                await handle.InvokeVoidAsync("dispose");
+            }
+            catch (Exception ex) when (TentoJsModule.IsExpectedTeardownException(ex) || ex is JSException)
+            {
+                ServiceProvider?.GetService<ILoggerFactory>()?.CreateLogger<MainLayout>()
+                    .LogDebug(ex, "Ignored MainLayout command palette handle dispose exception");
+            }
+
+            try
+            {
+                await handle.DisposeAsync();
+            }
+            catch (Exception ex) when (TentoJsModule.IsExpectedTeardownException(ex) || ex is JSException)
+            {
+                ServiceProvider?.GetService<ILoggerFactory>()?.CreateLogger<MainLayout>()
+                    .LogDebug(ex, "Ignored MainLayout command palette IJSObjectReference disposal exception");
+            }
+        }
+
         _dotNetRef?.Dispose();
+        _dotNetRef = null;
+
+        if (_jsModule is not null)
+        {
+            await _jsModule.DisposeAsync();
+        }
     }
 }

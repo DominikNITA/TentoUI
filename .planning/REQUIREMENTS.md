@@ -37,7 +37,7 @@ Requirements for this milestone. Each maps to roadmap phases.
 - [x] **E2E-01**: Dedicated `tests/TentoUI.E2E.Tests` project (`Microsoft.Playwright.Xunit`) hosts `TentoUI.Docs` via an in-process Kestrel static-file server (`127.0.0.1:0` with SPA fallback) and waits on a deterministic `data-tento-ready` hydration marker
 - [x] **E2E-02**: Playwright E2E tests verify real-browser `tentoui.js` behaviors (`Modal` focus trap + Escape, `Tour` spotlight positioning, `CommandPalette` `Ctrl+K` shortcut, `AudioPlayer` playback events, `TableOfContents` scroll spy) with zero `console.error` or `pageerror`
 - [x] **E2E-03**: `TentoUI.Docs` interactive components (`DesignConverter.razor`, `TableOfContents.razor`, `MainLayout.razor`) have direct bUnit test coverage
-- [ ] **E2E-04**: `.github/workflows/deploy-docs.yml` runs `dotnet test` (bUnit + Playwright E2E) as a mandatory gate before deploying to GitHub Pages
+- [x] **E2E-04**: `.github/workflows/deploy-docs.yml` runs `dotnet test` (bUnit + Playwright E2E) as a mandatory gate before deploying to GitHub Pages
 
 ### Theming & Design Token System
 
@@ -104,7 +104,7 @@ Which phases cover which requirements. Updated during roadmap creation.
 | E2E-01 | Phase 4 | Complete |
 | E2E-02 | Phase 4 | Complete |
 | E2E-03 | Phase 4 | Complete |
-| E2E-04 | Phase 4 | Pending |
+| E2E-04 | Phase 4 | Complete |
 | THEME-01 | Phase 5 | Pending |
 | THEME-02 | Phase 5 | Pending |
 | THEME-03 | Phase 5 | Pending |

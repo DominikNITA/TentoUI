@@ -3,16 +3,16 @@ gsd_state_version: "1.0"
 current_phase: 03
 current_phase_name: Build Pipeline, Security & Quality Gates
 status: executing
-stopped_at: Completed 03-01-PLAN.md
-last_updated: "2026-11-25T12:47:41.581Z"
+stopped_at: Completed 03-03-PLAN.md
+last_updated: "2026-11-25T12:54:53.895Z"
 last_activity: 2026-11-25
 last_activity_desc: Phase 03 execution started
-state_head: 60e5e380b82735d98ab9d8c12f97e801cf888ecd
+state_head: e4c622177fea31b41771d853a3717f2a7c6bd5a0
 progress:
   total_phases: 6
   completed_phases: 2
   total_plans: 16
-  completed_plans: 6
+  completed_plans: 7
   percent: 33
 ---
 
@@ -28,7 +28,7 @@ See: .planning/PROJECT.md (updated 2026-11-25)
 ## Current Position
 
 Phase: 03 (Build Pipeline, Security & Quality Gates) — EXECUTING
-Plan: 2 of 11
+Plan: 3 of 11
 Status: Ready to execute
 Last activity: 2026-11-25 — Phase 03 execution started
 
@@ -61,6 +61,7 @@ Progress: [███░░░░░░░] 33%
 | Phase 1 P02 | 5min | 3 tasks | 4 files |
 | Phase 01 P03 | 3min | 3 tasks | 8 files |
 | Phase 03 P01 | 2min | 2 tasks | 3 files |
+| Phase 03 P03 | 2min | 1 tasks | 27 files |
 
 ## Accumulated Context
 
@@ -72,6 +73,7 @@ Recent decisions affecting current work:
 - [Init]: Fix all codebase audit concerns (JS interop, `Table`/`TentoMarkupRenderer` refactors, class extraction, E2E CI gate) before expanding theming and adding new components.
 - [Init]: Pin `FluentAssertions` at `6.12.2` (MIT/Apache) or use xUnit `Assert.*` to avoid commercial licensing issues.
 - [Phase 03]: Scoped generate-tentoui-classes.ps1 with single-pass comment/string lexer and balanced-bracket token filter
+- [Phase 03]: Upgraded bunit from 1.38.5 to 2.15.2 for AngleSharp 1.11.0 compatibility and migrated 26 test files to BunitContext/Render
 
 ### Pending Todos
 
@@ -89,6 +91,6 @@ None yet.
 
 ## Session Continuity
 
-Last session: 2026-11-25T12:47:41.505Z
-Stopped at: Completed 03-01-PLAN.md
+Last session: 2026-11-25T12:54:53.663Z
+Stopped at: Completed 03-03-PLAN.md
 Resume file: None

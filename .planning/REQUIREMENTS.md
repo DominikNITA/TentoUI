@@ -85,12 +85,38 @@ Which phases cover which requirements. Updated during roadmap creation.
 
 | Requirement | Phase | Status |
 |-------------|-------|--------|
-| JSINT-01 .. JSINT-08 | Phase 1 | Pending |
-| REFAC-01 .. REFAC-04 | Phase 2 | Pending |
-| QUAL-01 .. QUAL-04 | Phase 3 | Pending |
-| E2E-01 .. E2E-04 | Phase 4 | Pending |
-| THEME-01 .. THEME-05 | Phase 5 | Pending |
-| COMP-01 .. COMP-07 | Phase 6 | Pending |
+| JSINT-01 | Phase 1 | Pending |
+| JSINT-02 | Phase 1 | Pending |
+| JSINT-03 | Phase 1 | Pending |
+| JSINT-04 | Phase 1 | Pending |
+| JSINT-05 | Phase 1 | Pending |
+| JSINT-06 | Phase 1 | Pending |
+| JSINT-07 | Phase 1 | Pending |
+| JSINT-08 | Phase 1 | Pending |
+| REFAC-01 | Phase 2 | Pending |
+| REFAC-02 | Phase 2 | Pending |
+| REFAC-03 | Phase 2 | Pending |
+| REFAC-04 | Phase 2 | Pending |
+| QUAL-01 | Phase 3 | Pending |
+| QUAL-02 | Phase 3 | Pending |
+| QUAL-03 | Phase 3 | Pending |
+| QUAL-04 | Phase 3 | Pending |
+| E2E-01 | Phase 4 | Pending |
+| E2E-02 | Phase 4 | Pending |
+| E2E-03 | Phase 4 | Pending |
+| E2E-04 | Phase 4 | Pending |
+| THEME-01 | Phase 5 | Pending |
+| THEME-02 | Phase 5 | Pending |
+| THEME-03 | Phase 5 | Pending |
+| THEME-04 | Phase 5 | Pending |
+| THEME-05 | Phase 5 | Pending |
+| COMP-01 | Phase 6 | Pending |
+| COMP-02 | Phase 6 | Pending |
+| COMP-03 | Phase 6 | Pending |
+| COMP-04 | Phase 6 | Pending |
+| COMP-05 | Phase 6 | Pending |
+| COMP-06 | Phase 6 | Pending |
+| COMP-07 | Phase 6 | Pending |
 
 **Coverage:**
 - v1 requirements: 32 total
@@ -99,4 +125,4 @@ Which phases cover which requirements. Updated during roadmap creation.
 
 ---
 *Requirements defined: 2026-11-25*
-*Last updated: 2026-11-25 after initialization*
+*Last updated: 2026-11-25 after roadmap creation*

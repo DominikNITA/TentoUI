@@ -1,19 +1,19 @@
 ---
 gsd_state_version: "1.0"
-current_phase: 6
+current_phase: 06
 current_phase_name: Ant Design Parity & Sub-Components
 status: executing
-stopped_at: Phase 6 context gathered
-last_updated: "2026-11-25T17:54:14.703Z"
+stopped_at: Completed 06-01-PLAN.md
+last_updated: "2026-11-25T17:59:19.026Z"
 last_activity: 2026-11-25
-last_activity_desc: Phase 05 complete, transitioned to Phase 6
-state_head: 674a72d5f27e64d1e8836bc7a76f2487985989d8
+last_activity_desc: Phase 06 execution started
+state_head: e3ddd44dc16305ba0cd1bee89edf3488e3673bb1
 progress:
   total_phases: 6
   completed_phases: 5
   total_plans: 28
-  completed_plans: 23
-  percent: 82
+  completed_plans: 24
+  percent: 83
 ---
 
 # Project State
@@ -23,16 +23,16 @@ progress:
 See: .planning/PROJECT.md (updated 2026-11-25)
 
 **Core value:** Provide Blazor developers with a rock-solid, Ant Design-caliber UI component library and theming engine whose components, JS interop, and documentation work reliably in real browsers without silent failures or regressions.
-**Current focus:** Phase 05 — Theming & Design Token System
+**Current focus:** Phase 06 — Ant Design Parity & Sub-Components
 
 ## Current Position
 
-Phase: 6 (Ant Design Parity & Sub-Components) — READY TO EXECUTE
-Plan: Not started
+Phase: 06 (Ant Design Parity & Sub-Components) — EXECUTING
+Plan: 2 of 5
 Status: Ready to execute
-Last activity: 2026-11-25 — Phase 05 complete, transitioned to Phase 6
+Last activity: 2026-11-25 — Phase 06 execution started
 
-Progress: [████████░░] 82%
+Progress: [████████░░] 83%
 
 ## Performance Metrics
 
@@ -81,6 +81,7 @@ Progress: [████████░░] 82%
 | Phase 05 P02 | 3min | 2 tasks | 4 files |
 | Phase 05 P03 | 4min | 3 tasks | 10 files |
 | Phase 05 P04 | 5min | 3 tasks | 11 files |
+| Phase 06 P01 | 3min | 2 tasks | 14 files |
 
 ## Accumulated Context
 
@@ -98,6 +99,7 @@ Recent decisions affecting current work:
 - [Phase 04]: Used 1440x900 viewport in DocsE2EFixture so xl:block TableOfContents and desktop header controls are visible
 - [Phase 04]: Asserted DesignConverter C# and JSON output snippets against actual DesignTokens generator output (AddTentoUI and TentoTheme)
 - [Phase 04]: Gated deploy-docs.yml sequentially after Publish Blazor WASM Docs using TENTO_E2E_WWWROOT and failure artifact upload to TestResults/E2E
+- [Phase 06]: Emit tento-variant-{variant} class via GetVariantClass() and data-variant attribute on form entry controls
 
 ### Pending Todos
 
@@ -115,6 +117,6 @@ None yet.
 
 ## Session Continuity
 
-Last session: 2026-11-25T17:09:08.161Z
-Stopped at: Phase 6 context gathered
-Resume file: .planning/phases/06-ant-design-parity-sub-components/06-CONTEXT.md
+Last session: 2026-11-25T17:59:16.894Z
+Stopped at: Completed 06-01-PLAN.md
+Resume file: None

@@ -53,7 +53,7 @@ Requirements for this milestone. Each maps to roadmap phases.
 - [x] **COMP-02**: `InputVariant` (`Outlined`, `Filled`, `Borderless`, `Underlined`) is supported and cascaded via `TentoConfigProvider` across `Input`, `TextArea`, `InputNumber`, `Select`, `AutoComplete`, `DatePicker`, `TimePicker`, `Cascader`, and `TreeSelect`
 - [x] **COMP-03**: `Statistic.Countdown` (live timer with `Format` and `OnFinish` callback) is implemented, tested, and documented
 - [x] **COMP-04**: `Card.Meta`, `Badge.Ribbon`, `Tag.CheckableTag`, and `PageHeader` are implemented, tested, and documented
-- [ ] **COMP-05**: `TentoLocale` cascading localization dictionary provides overridable UI strings for `Table`, `Pagination`, `DatePicker`, `Empty`, `Popconfirm`, and `Modal`
+- [x] **COMP-05**: `TentoLocale` cascading localization dictionary provides overridable UI strings for `Table`, `Pagination`, `DatePicker`, `Empty`, `Popconfirm`, and `Modal`
 - [x] **COMP-06**: `Masonry` responsive variable-height layout component is implemented, tested, and documented
 - [ ] **COMP-07**: All new components include bUnit tests, `A11yContractTests` coverage, `MarkupComponentRegistry` registration, and interactive `TentoUI.Docs` pages
 
@@ -114,7 +114,7 @@ Which phases cover which requirements. Updated during roadmap creation.
 | COMP-02 | Phase 6 | Complete |
 | COMP-03 | Phase 6 | Complete |
 | COMP-04 | Phase 6 | Complete |
-| COMP-05 | Phase 6 | Pending |
+| COMP-05 | Phase 6 | Complete |
 | COMP-06 | Phase 6 | Complete |
 | COMP-07 | Phase 6 | Pending |
 

@@ -56,6 +56,21 @@
                       @bind:event="oninput"
                       @bind:after="OnInputChanged"
                       placeholder="Paste your Design.md content here..."></textarea>
+
+            @if (string.IsNullOrWhiteSpace(_markdownInput))
+            {
+                <div class="rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900/60 p-3 text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
+                    <p class="font-semibold text-slate-800 dark:text-slate-100">No Design.md input provided</p>
+                    <p class="mt-0.5">Paste your Design.md YAML frontmatter or select a preset above to preview live theme tokens.</p>
+                </div>
+            }
+            else if (!string.IsNullOrWhiteSpace(_parseError))
+            {
+                <div role="alert"
+                     class="rounded-lg border border-red-300 dark:border-red-800 bg-red-50 dark:bg-red-950/40 p-3 text-xs text-red-700 dark:text-red-300 leading-relaxed break-words">
+                    Invalid YAML frontmatter: @_parseError. Fix the syntax error above to update the live preview.
+                </div>
+            }
         </div>
 
         @* Column 2: Live UI Preview with extracted theme *@
@@ -72,16 +87,16 @@
 
             <div class="p-6 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-sm space-y-5"
                  style="@_theme.ToCssStyle()">
-                <div class="border-b border-slate-100 dark:border-slate-800 pb-3 flex items-center justify-between">
-                    <div>
-                        <h3 class="font-bold text-base text-slate-900 dark:text-white">
+                <div class="border-b border-slate-100 dark:border-slate-800 pb-3 flex items-start justify-between gap-3">
+                    <div class="min-w-0">
+                        <h3 class="font-bold text-base text-slate-900 dark:text-white leading-relaxed break-words">
                             @(_tokens.Name ?? "Custom Design System")
                         </h3>
-                        <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">
+                        <p class="text-xs text-slate-500 dark:text-slate-400 mt-1 leading-relaxed break-words">
                             @(_tokens.Description ?? "Rendered dynamically using TentoConfigProvider token binding.")
                         </p>
                     </div>
-                    <span class="text-[11px] font-mono px-2 py-0.5 rounded font-semibold bg-primary-50 dark:bg-primary-950 text-primary-600 dark:text-primary-400">
+                    <span class="shrink-0 text-[11px] font-mono px-2 py-0.5 rounded font-semibold bg-primary-50 dark:bg-primary-950 text-primary-600 dark:text-primary-400">
                         @(_previewDarkMode ? "Dark Variant" : "Light Variant")
                     </span>
                 </div>
@@ -166,6 +181,7 @@
     private string _activeTab = "csharp";
     private string _markdownInput = string.Empty;
     private bool _previewDarkMode = false;
+    private string? _parseError;
     private DesignTokens _tokens = new();
     private TentoTheme _theme = new();
 
@@ -182,7 +198,23 @@
 
     private void OnInputChanged()
     {
-        _tokens = DesignTokensParser.Parse(_markdownInput);
+        if (string.IsNullOrWhiteSpace(_markdownInput))
+        {
+            _parseError = null;
+            _tokens = new DesignTokens();
+            _theme = _tokens.ToTentoTheme();
+            _theme.DarkMode = _previewDarkMode;
+            return;
+        }
+
+        if (!DesignTokensParser.TryParse(_markdownInput, out var parsed, out var error))
+        {
+            _parseError = error;
+            return;
+        }
+
+        _parseError = null;
+        _tokens = parsed;
         _theme = _tokens.ToTentoTheme();
         _theme.DarkMode = _previewDarkMode;
     }

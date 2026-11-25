@@ -81,4 +81,38 @@ public class DesignConverterTests : BunitContext
         copyCall.Invocations.Should().HaveCount(1);
         copyCall.Invocations.Single().Arguments[0]?.ToString().Should().NotBeNullOrWhiteSpace();
     }
+
+    [Theory]
+    [InlineData("")]
+    [InlineData("   \r\n  ")]
+    public void DesignConverter_EmptyInput_RendersEmptyStateNoticeWithoutThrowing(string emptyInput)
+    {
+        var cut = Render<DesignConverter>();
+
+        cut.Find("textarea").Input(emptyInput);
+
+        cut.Markup.Should().Contain("No Design.md input provided");
+        cut.Markup.Should().Contain("Paste your Design.md YAML frontmatter or select a preset above to preview live theme tokens.");
+        cut.FindAll("[role='alert']").Should().BeEmpty();
+    }
+
+    [Fact]
+    public void DesignConverter_MalformedYaml_RendersAccessibleAlertAndRecoversOnValidYaml()
+    {
+        var cut = Render<DesignConverter>();
+
+        cut.Find("textarea").Input("colors:\n  primary: [unclosed");
+
+        var alert = cut.Find("[role='alert']");
+        alert.TextContent.Should().Contain("Invalid YAML frontmatter:");
+        alert.ClassList.Should().Contain("leading-relaxed");
+        cut.Markup.Should().Contain("Light Variant");
+
+        // Recover with valid YAML
+        cut.Find("textarea").Input("---\nname: Recovered\ncolors:\n  primary: \"#10b981\"\n---");
+
+        cut.FindAll("[role='alert']").Should().BeEmpty();
+        cut.Find("pre code").TextContent.Should().Contain("#10b981");
+        cut.Markup.Should().Contain("Recovered");
+    }
 }

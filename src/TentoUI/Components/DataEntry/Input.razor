@@ -1,7 +1,7 @@
 @namespace TentoUI
 @inherits TentoInputBase<string>
 
-<div class="@ComputeWrapperClass()" style="@Style">
+<div class="@ComputeWrapperClass()" style="@Style" data-variant="@ResolvedVariant.ToString().ToLowerInvariant()">
     @if (Prefix != null)
     {
         <span class="tento-input-prefix pl-3 pr-1 inline-flex items-center text-slate-400 select-none shrink-0">
@@ -137,14 +137,8 @@
             _ => "min-h-[var(--tento-input-height-md,var(--tento-control-height-md,2.25rem))]"
         };
 
-        var statusClass = EffectiveStatus == ComponentStatus.Error
-            ? "border-red-500 focus-within:border-red-500 focus-within:ring-2 focus-within:ring-red-500/20 text-red-900"
-            : (EffectiveStatus == ComponentStatus.Warning
-                ? "border-amber-500 focus-within:border-amber-500 focus-within:ring-2 focus-within:ring-amber-500/20"
-                : "border-[var(--tento-input-border,var(--tento-border-base,#cbd5e1))] focus-within:border-primary-500 focus-within:ring-2 focus-within:ring-primary-500/25 dark:focus-within:ring-primary-400/25");
-
-        return new CssBuilder($"tento-input-wrapper flex items-center w-full {heightClass} rounded-[var(--tento-input-radius,var(--tento-radius-md,0.375rem))] border bg-[var(--tento-input-bg,var(--tento-bg-surface,#ffffff))] shadow-sm transition-all")
-            .AddClass(statusClass)
+        return new CssBuilder($"tento-input-wrapper flex items-center w-full {heightClass} transition-all")
+            .AddClass(GetVariantClass(useFocusWithin: true))
             .AddClass("opacity-60 bg-slate-100 dark:bg-slate-800 cursor-not-allowed", IsDisabled)
             .AddClass(Class)
             .Build();

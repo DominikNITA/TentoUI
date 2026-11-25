@@ -4,7 +4,7 @@ using TentoUI.Docs.Services;
 
 namespace TentoUI.Tests.Components;
 
-public class V11ComponentsAndDocsTests : TestContext
+public class V11ComponentsAndDocsTests : BunitContext
 {
     public V11ComponentsAndDocsTests()
     {
@@ -17,7 +17,7 @@ public class V11ComponentsAndDocsTests : TestContext
     public void CopyButton_ClicksAndShowsCopiedFeedback()
     {
         string? copiedValue = null;
-        var cut = RenderComponent<CopyButton>(p => p
+        var cut = Render<CopyButton>(p => p
             .Add(x => x.Text, "dotnet add package TentoUI")
             .Add(x => x.CopyLabel, "Copy Command")
             .Add(x => x.CopiedLabel, "Copied!")
@@ -39,7 +39,7 @@ public class V11ComponentsAndDocsTests : TestContext
         string? edited = "Initial text";
         string? copied = null;
 
-        var cut = RenderComponent<Text>(p => p
+        var cut = Render<Text>(p => p
             .Add(x => x.Copyable, true)
             .Add(x => x.CopyText, "secret-token")
             .Add(x => x.Editable, true)
@@ -69,7 +69,7 @@ public class V11ComponentsAndDocsTests : TestContext
     [Fact]
     public void Flex_RendersDirectionJustifyAlignAndGap()
     {
-        var cut = RenderComponent<Flex>(p => p
+        var cut = Render<Flex>(p => p
             .Add(x => x.Vertical, false)
             .Add(x => x.Justify, FlexJustify.SpaceBetween)
             .Add(x => x.Align, FlexAlign.Center)
@@ -89,7 +89,7 @@ public class V11ComponentsAndDocsTests : TestContext
     public void Splitter_SupportsKeyboardResizeAndCollapseToggle()
     {
         double split = 50;
-        var cut = RenderComponent<Splitter>(p => p
+        var cut = Render<Splitter>(p => p
             .Add(x => x.Split, split)
             .Add(x => x.Step, 10)
             .Add(x => x.Collapsible, true)
@@ -128,7 +128,7 @@ public class V11ComponentsAndDocsTests : TestContext
             new CommandItem("cmd-2", "Toggle Theme", "Appearance")
         };
 
-        var cut = RenderComponent<CommandPalette>(p => p
+        var cut = Render<CommandPalette>(p => p
             .Add(x => x.Open, open)
             .Add(x => x.OpenChanged, EventCallback.Factory.Create<bool>(this, v => open = v))
             .Add(x => x.Items, items)
@@ -157,7 +157,7 @@ public class V11ComponentsAndDocsTests : TestContext
             new DropdownMenuItem("delete", "Delete", Danger: true)
         };
 
-        var cut = RenderComponent<ContextMenu>(p => p
+        var cut = Render<ContextMenu>(p => p
             .Add(x => x.Items, items)
             .Add(x => x.OnItemClick, EventCallback.Factory.Create<string>(this, k => clickedKey = k))
             .AddChildContent("<div class='target'>Right click here</div>"));
@@ -179,7 +179,7 @@ public class V11ComponentsAndDocsTests : TestContext
         string? value = string.Empty;
         MentionOption? selectedOption = null;
 
-        var cut = RenderComponent<Mentions>(p => p
+        var cut = Render<Mentions>(p => p
             .Add(x => x.Value, value)
             .Add(x => x.OptionsString, "dominik, sarah, alex")
             .Add(x => x.ValueChanged, EventCallback.Factory.Create<string?>(this, v => value = v))
@@ -204,7 +204,7 @@ public class V11ComponentsAndDocsTests : TestContext
         string? completedCode = null;
         string? boundValue = null;
 
-        var cut = RenderComponent<OTPInput>(p => p
+        var cut = Render<OTPInput>(p => p
             .Add(x => x.Length, 6)
             .Add(x => x.ShowSeparator, true)
             .Add(x => x.ValueChanged, EventCallback.Factory.Create<string?>(this, v => boundValue = v))
@@ -225,7 +225,7 @@ public class V11ComponentsAndDocsTests : TestContext
     {
         DateRange? selectedRange = null;
 
-        var cut = RenderComponent<DateRangePicker>(p => p
+        var cut = Render<DateRangePicker>(p => p
             .Add(x => x.ShowPresets, true)
             .Add(x => x.OnRangeChange, EventCallback.Factory.Create<DateRange>(this, r => selectedRange = r)));
 
@@ -245,7 +245,7 @@ public class V11ComponentsAndDocsTests : TestContext
     {
         TimeRange? range = null;
 
-        var cut = RenderComponent<TimeRangePicker>(p => p
+        var cut = Render<TimeRangePicker>(p => p
             .Add(x => x.OnRangeChange, EventCallback.Factory.Create<TimeRange>(this, r => range = r)));
 
         cut.Find("[role='group']").Click();
@@ -262,7 +262,7 @@ public class V11ComponentsAndDocsTests : TestContext
     {
         IReadOnlyDictionary<string, string>? applied = null;
 
-        var cut = RenderComponent<FilterBuilder>(p => p
+        var cut = Render<FilterBuilder>(p => p
             .Add(x => x.OnApply, EventCallback.Factory.Create<IReadOnlyDictionary<string, string>>(this, f => applied = f)));
 
         cut.FindAll(".tento-filter-rule-row").Should().HaveCount(1);
@@ -280,7 +280,7 @@ public class V11ComponentsAndDocsTests : TestContext
     [Fact]
     public void ImagePreviewGroup_OpensGalleryAndNavigatesBetweenImages()
     {
-        var cut = RenderComponent<ImagePreviewGroup>(p => p
+        var cut = Render<ImagePreviewGroup>(p => p
             .AddChildContent(b =>
             {
                 b.OpenComponent<Image>(0);
@@ -305,7 +305,7 @@ public class V11ComponentsAndDocsTests : TestContext
     [Fact]
     public void Sparkline_RendersSvgLineAreaAndBarModes()
     {
-        var lineCut = RenderComponent<Sparkline>(p => p
+        var lineCut = Render<Sparkline>(p => p
             .Add(x => x.Type, SparklineType.Area)
             .Add(x => x.Values, "10, 20, 15, 35")
             .Add(x => x.ShowDots, true));
@@ -315,7 +315,7 @@ public class V11ComponentsAndDocsTests : TestContext
         lineCut.Find("polygon").Should().NotBeNull();
         lineCut.FindAll("circle").Should().HaveCount(4);
 
-        var barCut = RenderComponent<Sparkline>(p => p
+        var barCut = Render<Sparkline>(p => p
             .Add(x => x.Type, SparklineType.Bar)
             .Add(x => x.Values, "5, 10, 15"));
         barCut.FindAll("rect").Should().HaveCount(3);
@@ -330,7 +330,7 @@ public class V11ComponentsAndDocsTests : TestContext
             new() { Id = "1", Title = "Ship v1.1", ColumnKey = "todo", Tag = "Release" }
         };
 
-        var cut = RenderComponent<KanbanBoard<KanbanCardItem>>(p => p
+        var cut = Render<KanbanBoard<KanbanCardItem>>(p => p
             .Add(x => x.Items, cards)
             .Add(x => x.OnCardMove, EventCallback.Factory.Create<KanbanCardMoveArgs<KanbanCardItem>>(this, a => moveArgs = a)));
 
@@ -386,12 +386,12 @@ public class V11ComponentsAndDocsTests : TestContext
         iconProps.Should().Contain(p => p.Property == "SpinSpeed" && p.Since == "1.0.1");
         iconProps.Should().Contain(p => p.Property == "SpinDuration" && p.Since == "1.0.1");
 
-        var iconCut = RenderComponent<ApiTable>(p => p
+        var iconCut = Render<ApiTable>(p => p
             .Add(x => x.Title, "Icon Properties")
             .Add(x => x.ComponentType, typeof(Icon)));
         iconCut.Markup.Should().Contain("v1.0.1");
 
-        var cut = RenderComponent<ApiTable>(p => p
+        var cut = Render<ApiTable>(p => p
             .Add(x => x.Title, "Sparkline API")
             .Add(x => x.ComponentType, typeof(Sparkline)));
 
@@ -416,7 +416,7 @@ public class V11ComponentsAndDocsTests : TestContext
             </div>
             """;
 
-        var cut = RenderComponent<TentoMarkupRenderer>(p => p.Add(x => x.Markup, markup));
+        var cut = Render<TentoMarkupRenderer>(p => p.Add(x => x.Markup, markup));
         cut.Find(".tento-copy-button").Should().NotBeNull();
         cut.Find(".tento-flex").Should().NotBeNull();
         cut.Find(".tento-sparkline").Should().NotBeNull();
@@ -432,7 +432,7 @@ public class V11ComponentsAndDocsTests : TestContext
     public void CodeBlock_RendersSyntaxTokensLineNumbersAndCollapsibleState()
     {
         const string code = "public class Demo\n{\n    // comment\n    return 42;\n}";
-        var cut = RenderComponent<CodeBlock>(p => p
+        var cut = Render<CodeBlock>(p => p
             .Add(x => x.Title, "Demo.cs")
             .Add(x => x.Language, "csharp")
             .Add(x => x.Code, code)
@@ -454,7 +454,7 @@ public class V11ComponentsAndDocsTests : TestContext
     [Fact]
     public void DiffViewer_ComputesDiffStatsAndSwitchesBetweenSplitAndUnified()
     {
-        var cut = RenderComponent<DiffViewer>(p => p
+        var cut = Render<DiffViewer>(p => p
             .Add(x => x.OldText, "line1\nline2")
             .Add(x => x.NewText, "line1\nline2_mod\nline3")
             .Add(x => x.SplitView, true));
@@ -471,7 +471,7 @@ public class V11ComponentsAndDocsTests : TestContext
     public void MarkdownEditor_InsertsToolbarFormattingAndRendersPreview()
     {
         string? val = "# Title";
-        var cut = RenderComponent<MarkdownEditor>(p => p
+        var cut = Render<MarkdownEditor>(p => p
             .Add(x => x.Value, val)
             .Add(x => x.ValueChanged, EventCallback.Factory.Create<string?>(this, v => val = v)));
 
@@ -485,7 +485,7 @@ public class V11ComponentsAndDocsTests : TestContext
     [Fact]
     public void Gauge_And_MeterGroup_RenderAccessibleMeters()
     {
-        var gaugeCut = RenderComponent<Gauge>(p => p
+        var gaugeCut = Render<Gauge>(p => p
             .Add(x => x.Value, 88)
             .Add(x => x.Label, "CPU Usage"));
 
@@ -493,7 +493,7 @@ public class V11ComponentsAndDocsTests : TestContext
         meterEl.GetAttribute("aria-valuenow").Should().Be("88");
         gaugeCut.Markup.Should().Contain("CPU Usage");
 
-        var groupCut = RenderComponent<MeterGroup>(p => p
+        var groupCut = Render<MeterGroup>(p => p
             .Add(x => x.Label, "Storage")
             .Add(x => x.TotalCapacity, 100)
             .Add(x => x.SegmentsString, "DB:40,Logs:20"));
@@ -507,7 +507,7 @@ public class V11ComponentsAndDocsTests : TestContext
     public void ChatBubble_And_PromptInput_SupportReasoningFeedbackAndSuggestions()
     {
         ChatFeedback receivedFeedback = ChatFeedback.None;
-        var bubbleCut = RenderComponent<ChatBubble>(p => p
+        var bubbleCut = Render<ChatBubble>(p => p
             .Add(x => x.Author, "Copilot")
             .Add(x => x.Message, "Ready to assist.")
             .Add(x => x.ShowActions, true)
@@ -523,7 +523,7 @@ public class V11ComponentsAndDocsTests : TestContext
         receivedFeedback.Should().Be(ChatFeedback.Like);
 
         string? submittedPrompt = null;
-        var promptCut = RenderComponent<PromptInput>(p => p
+        var promptCut = Render<PromptInput>(p => p
             .Add(x => x.SuggestionsString, "Explain CQRS,Generate test")
             .Add(x => x.OnSubmit, EventCallback.Factory.Create<string>(this, s => submittedPrompt = s)));
 
@@ -536,7 +536,7 @@ public class V11ComponentsAndDocsTests : TestContext
     {
         var data = Enumerable.Range(1, 50).Select(i => new KanbanCardItem { Id = i.ToString(), Title = $"Row {i}" }).ToList();
 
-        var cut = RenderComponent<DataGridVirtual<KanbanCardItem>>(p => p
+        var cut = Render<DataGridVirtual<KanbanCardItem>>(p => p
             .Add(x => x.DataSource, data)
             .Add(x => x.ChildContent, b =>
             {
@@ -561,7 +561,7 @@ public class V11ComponentsAndDocsTests : TestContext
     public void CronBuilder_GeneratesValidFiveFieldCronExpressions()
     {
         string? cron = null;
-        var cut = RenderComponent<CronBuilder>(p => p
+        var cut = Render<CronBuilder>(p => p
             .Add(x => x.ValueChanged, EventCallback.Factory.Create<string?>(this, v => cron = v)));
 
         // Default is Daily 09:00 -> "0 9 * * *"
@@ -576,7 +576,7 @@ public class V11ComponentsAndDocsTests : TestContext
     public void SignaturePad_RecordsPointerStrokesAndExportsSvgDataUri()
     {
         string? dataUri = null;
-        var cut = RenderComponent<SignaturePad>(p => p
+        var cut = Render<SignaturePad>(p => p
             .Add(x => x.ValueChanged, EventCallback.Factory.Create<string?>(this, v => dataUri = v)));
 
         var svg = cut.Find("svg[role='img']");
@@ -596,7 +596,7 @@ public class V11ComponentsAndDocsTests : TestContext
     public void AvatarUpload_SupportsZoomRotateAndRemove()
     {
         string? src = "https://example.com/avatar.png";
-        var cut = RenderComponent<AvatarUpload>(p => p
+        var cut = Render<AvatarUpload>(p => p
             .Add(x => x.Src, src)
             .Add(x => x.ShowCropControls, true)
             .Add(x => x.SrcChanged, EventCallback.Factory.Create<string?>(this, v => src = v)));
@@ -613,11 +613,11 @@ public class V11ComponentsAndDocsTests : TestContext
     [Fact]
     public void Kbd_And_HotkeyListener_RenderKeycapsAndTriggerShortcut()
     {
-        var kbdCut = RenderComponent<Kbd>(p => p.Add(x => x.Keys, "Ctrl+Shift+P"));
+        var kbdCut = Render<Kbd>(p => p.Add(x => x.Keys, "Ctrl+Shift+P"));
         kbdCut.FindAll("kbd").Should().HaveCount(3);
 
         string? triggered = null;
-        var hotkeyCut = RenderComponent<HotkeyListener>(p => p
+        var hotkeyCut = Render<HotkeyListener>(p => p
             .Add(x => x.Shortcut, "Ctrl+S")
             .Add(x => x.OnTrigger, EventCallback.Factory.Create<string>(this, s => triggered = s)));
 
@@ -628,7 +628,7 @@ public class V11ComponentsAndDocsTests : TestContext
     [Fact]
     public void TabsDoc_RendersSmoothlyWithoutInfiniteLoop()
     {
-        var cut = RenderComponent<TentoUI.Docs.Pages.Components.TabsDoc>();
+        var cut = Render<TentoUI.Docs.Pages.Components.TabsDoc>();
         cut.Markup.Should().Contain("Tabs");
         cut.Markup.Should().Contain("General Profile");
         cut.Markup.Should().Contain("Content of Tab Pane 1");

@@ -3,7 +3,7 @@ using Microsoft.JSInterop;
 
 namespace TentoUI.Tests.Components;
 
-public class ExceptionHardeningTests : TestContext
+public class ExceptionHardeningTests : BunitContext
 {
     [Fact]
     public void MessageService_CloseTwiceAndUpdateAfterClose_DoesNotThrowObjectDisposedException()
@@ -44,7 +44,7 @@ public class ExceptionHardeningTests : TestContext
         var plannedSync = JSInterop.SetupVoid("tentoTheme.sync", _ => true);
         plannedSync.SetVoidResult();
 
-        var cut = RenderComponent<TentoConfigProvider>(p => p
+        var cut = Render<TentoConfigProvider>(p => p
             .Add(x => x.SyncBodyTheme, true)
             .Add(x => x.DarkMode, true)
             .AddChildContent("<div>Content</div>"));
@@ -57,7 +57,7 @@ public class ExceptionHardeningTests : TestContext
 
         var act = async () =>
         {
-            cut.SetParametersAndRender(p => p.Add(x => x.DarkMode, false));
+            cut.Render(p => p.Add(x => x.DarkMode, false));
             await ((IAsyncDisposable)cut.Instance).DisposeAsync();
         };
 
@@ -71,7 +71,7 @@ public class ExceptionHardeningTests : TestContext
         var plannedCopy = JSInterop.Setup<bool>("tentoClipboard.copy", _ => true);
         plannedCopy.SetResult(true);
 
-        var successCut = RenderComponent<Text>(p => p
+        var successCut = Render<Text>(p => p
             .Add(x => x.Copyable, true)
             .Add(x => x.CopyText, "hello-text")
             .Add(x => x.OnCopy, EventCallback.Factory.Create<string>(this, v => copiedValues.Add(v)))
@@ -91,7 +91,7 @@ public class ExceptionHardeningTests : TestContext
             .Setup<bool>("tentoClipboard.copy", _ => true)
             .SetException(new JSException("Clipboard permission denied"));
 
-        var failCut = RenderComponent<Text>(p => p
+        var failCut = Render<Text>(p => p
             .Add(x => x.Copyable, true)
             .Add(x => x.CopyText, "blocked-text")
             .Add(x => x.OnCopy, EventCallback.Factory.Create<string>(this, v => failedValues.Add(v)))
@@ -111,7 +111,7 @@ public class ExceptionHardeningTests : TestContext
         var plannedCopy = JSInterop.Setup<bool>("tentoClipboard.copy", _ => true);
         plannedCopy.SetResult(true);
 
-        var successCut = RenderComponent<Paragraph>(p => p
+        var successCut = Render<Paragraph>(p => p
             .Add(x => x.Copyable, true)
             .Add(x => x.CopyText, "hello-paragraph")
             .Add(x => x.OnCopy, EventCallback.Factory.Create<string>(this, v => copiedValues.Add(v)))
@@ -131,7 +131,7 @@ public class ExceptionHardeningTests : TestContext
             .Setup<bool>("tentoClipboard.copy", _ => true)
             .SetException(new JSException("Clipboard permission denied"));
 
-        var failCut = RenderComponent<Paragraph>(p => p
+        var failCut = Render<Paragraph>(p => p
             .Add(x => x.Copyable, true)
             .Add(x => x.CopyText, "blocked-paragraph")
             .Add(x => x.OnCopy, EventCallback.Factory.Create<string>(this, v => failedValues.Add(v)))
@@ -148,7 +148,7 @@ public class ExceptionHardeningTests : TestContext
     public void FileDropzone_ZeroByteImage_SkipsThumbnailAndAddsToQueueCleanly()
     {
         var uploaded = new List<UploadFileItem>();
-        var cut = RenderComponent<FileDropzone>(p => p
+        var cut = Render<FileDropzone>(p => p
             .Add(x => x.Files, uploaded));
 
         var inputFile = cut.FindComponent<InputFile>();

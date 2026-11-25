@@ -1,11 +1,11 @@
 namespace TentoUI.Tests.Navigation;
 
-public class NavigationTests : TestContext
+public class NavigationTests : BunitContext
 {
     [Fact]
     public void Menu_RendersMenuRoleAndItems()
     {
-        var cut = RenderComponent<Menu>(parameters => parameters
+        var cut = Render<Menu>(parameters => parameters
             .Add(p => p.Mode, MenuMode.Inline)
             .AddChildContent(builder =>
             {
@@ -26,7 +26,7 @@ public class NavigationTests : TestContext
     public void MenuItem_Click_SelectsKeyAndInvokesCallback()
     {
         string? selectedKey = null;
-        var cut = RenderComponent<Menu>(parameters => parameters
+        var cut = Render<Menu>(parameters => parameters
             .Add(p => p.SelectedKey, "initial")
             .Add(p => p.SelectedKeyChanged, EventCallback.Factory.Create<string>(this, k => selectedKey = k))
             .AddChildContent(builder =>
@@ -46,7 +46,7 @@ public class NavigationTests : TestContext
     [Fact]
     public void SubMenu_RendersAriaHasPopupAndExpanded()
     {
-        var cut = RenderComponent<Menu>(parameters => parameters
+        var cut = Render<Menu>(parameters => parameters
             .AddChildContent(builder =>
             {
                 builder.OpenComponent<SubMenu>(0);
@@ -73,7 +73,7 @@ public class NavigationTests : TestContext
     [Fact]
     public void Breadcrumb_RendersItemsAndSeparators()
     {
-        var cut = RenderComponent<Breadcrumb>(parameters => parameters
+        var cut = Render<Breadcrumb>(parameters => parameters
             .AddChildContent(builder =>
             {
                 builder.OpenComponent<BreadcrumbItem>(0);
@@ -94,7 +94,7 @@ public class NavigationTests : TestContext
     [Fact]
     public void Tabs_RendersTablistAndTabPanesWithRovingSelection()
     {
-        var cut = RenderComponent<Tabs>(parameters => parameters
+        var cut = Render<Tabs>(parameters => parameters
             .Add(p => p.ActiveKey, "1")
             .AddChildContent(builder =>
             {
@@ -129,7 +129,7 @@ public class NavigationTests : TestContext
     public void Tabs_MultipleRendersWithDynamicContent_DoesNotCauseInfiniteLoop()
     {
         var counter = 0;
-        var cut = RenderComponent<Tabs>(parameters => parameters
+        var cut = Render<Tabs>(parameters => parameters
             .Add(p => p.ActiveKey, "1")
             .AddChildContent(builder =>
             {
@@ -149,7 +149,7 @@ public class NavigationTests : TestContext
         // Re-render multiple times
         for (var i = 0; i < 5; i++)
         {
-            cut.SetParametersAndRender(parameters => parameters
+            cut.Render(parameters => parameters
                 .Add(p => p.ActiveKey, i % 2 == 0 ? "1" : "2"));
         }
 
@@ -166,7 +166,7 @@ public class NavigationTests : TestContext
             new("inp", "Input", "Components", "Input documentation", IconNames.Edit, "I")
         };
 
-        var cut = RenderComponent<CommandPalette>(parameters => parameters
+        var cut = Render<CommandPalette>(parameters => parameters
             .Add(p => p.Open, true)
             .Add(p => p.Items, items));
 
@@ -193,7 +193,7 @@ public class NavigationTests : TestContext
             new("inp", "Input", "Components", "Input documentation")
         };
 
-        var cut = RenderComponent<CommandPalette>(parameters => parameters
+        var cut = Render<CommandPalette>(parameters => parameters
             .Add(p => p.Open, true)
             .Add(p => p.Items, items));
 

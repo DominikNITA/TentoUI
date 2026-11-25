@@ -1,6 +1,6 @@
 namespace TentoUI.Tests.Components;
 
-public class NewComponentsTests : TestContext
+public class NewComponentsTests : BunitContext
 {
     [Fact]
     public void Pagination_Standalone_RendersEllipsisSizeChangerAndJumper()
@@ -8,7 +8,7 @@ public class NewComponentsTests : TestContext
         int currentPage = 5;
         int currentSize = 10;
 
-        var cut = RenderComponent<Pagination>(parameters => parameters
+        var cut = Render<Pagination>(parameters => parameters
             .Add(p => p.TotalItems, 200)
             .Add(p => p.PageIndex, currentPage)
             .Add(p => p.PageSize, currentSize)
@@ -34,7 +34,7 @@ public class NewComponentsTests : TestContext
     {
         int activeStep = 1;
 
-        var cut = RenderComponent<Steps>(parameters => parameters
+        var cut = Render<Steps>(parameters => parameters
             .Add(p => p.Current, activeStep)
             .Add(p => p.OnChange, EventCallback.Factory.Create<int>(this, s => activeStep = s))
             .AddChildContent(builder =>
@@ -72,7 +72,7 @@ public class NewComponentsTests : TestContext
             new DropdownMenuItem("delete", "Delete Account", IconNames.Trash2, Danger: true, DividerBefore: true)
         };
 
-        var cut = RenderComponent<Dropdown>(parameters => parameters
+        var cut = Render<Dropdown>(parameters => parameters
             .Add(p => p.Text, "Actions")
             .Add(p => p.Items, items)
             .Add(p => p.OnItemClick, EventCallback.Factory.Create<string>(this, k => clickedKey = k)));
@@ -90,7 +90,7 @@ public class NewComponentsTests : TestContext
     [Fact]
     public void Avatar_And_AvatarGroup_RenderCorrectly()
     {
-        var cut = RenderComponent<AvatarGroup>(parameters => parameters
+        var cut = Render<AvatarGroup>(parameters => parameters
             .AddChildContent(builder =>
             {
                 builder.OpenComponent<Avatar>(0);
@@ -112,7 +112,7 @@ public class NewComponentsTests : TestContext
     [Fact]
     public void Collapse_AccordionMode_TogglesPanelsExclusively()
     {
-        var cut = RenderComponent<Collapse>(parameters => parameters
+        var cut = Render<Collapse>(parameters => parameters
             .Add(p => p.Accordion, true)
             .Add(p => p.DefaultActiveKey, "p1")
             .AddChildContent(builder =>
@@ -143,16 +143,16 @@ public class NewComponentsTests : TestContext
     [Fact]
     public void Empty_Descriptions_Statistic_Timeline_Popover_RenderProperly()
     {
-        var emptyCut = RenderComponent<Empty>(p => p.Add(x => x.Description, "Nothing found"));
+        var emptyCut = Render<Empty>(p => p.Add(x => x.Description, "Nothing found"));
         emptyCut.Find(".tento-empty-description").TextContent.Should().Be("Nothing found");
 
-        var statCut = RenderComponent<Statistic>(p => p
+        var statCut = Render<Statistic>(p => p
             .Add(x => x.Title, "Active Users")
             .Add(x => x.Value, 12345.678)
             .Add(x => x.Precision, 2));
         statCut.Find(".tento-statistic-value").TextContent.Should().Be("12,345.68");
 
-        var descCut = RenderComponent<Descriptions>(p => p
+        var descCut = Render<Descriptions>(p => p
             .Add(x => x.Title, "User Info")
             .Add(x => x.Bordered, true)
             .AddChildContent(b =>
@@ -165,7 +165,7 @@ public class NewComponentsTests : TestContext
         descCut.Find(".tento-descriptions-label").TextContent.Should().Contain("Username");
         descCut.Find(".tento-descriptions-content").TextContent.Should().Contain("dominik");
 
-        var timelineCut = RenderComponent<Timeline>(p => p.AddChildContent(b =>
+        var timelineCut = Render<Timeline>(p => p.AddChildContent(b =>
         {
             b.OpenComponent<TimelineItem>(0);
             b.AddAttribute(1, "Color", "green");
@@ -175,7 +175,7 @@ public class NewComponentsTests : TestContext
         }));
         timelineCut.Find(".tento-timeline-content").TextContent.Should().Be("Deployed release");
 
-        var popoverCut = RenderComponent<Popover>(p => p
+        var popoverCut = Render<Popover>(p => p
             .Add(x => x.Title, "Help")
             .Add(x => x.Content, "Detailed explanation")
             .AddChildContent(b => b.AddMarkupContent(0, "<button>Info</button>")));
@@ -188,7 +188,7 @@ public class NewComponentsTests : TestContext
     public void DataEntry_InputNumber_Slider_Rate_Upload_WorkCorrectly()
     {
         int numVal = 10;
-        var numCut = RenderComponent<InputNumber<int>>(p => p
+        var numCut = Render<InputNumber<int>>(p => p
             .Add(x => x.Value, numVal)
             .Add(x => x.Min, 0)
             .Add(x => x.Max, 15)
@@ -198,7 +198,7 @@ public class NewComponentsTests : TestContext
         numVal.Should().Be(15);
 
         double sliderVal = 25;
-        var sliderCut = RenderComponent<Slider>(p => p
+        var sliderCut = Render<Slider>(p => p
             .Add(x => x.Value, sliderVal)
             .Add(x => x.ShowValue, true)
             .Add(x => x.ValueChanged, EventCallback.Factory.Create<double>(this, v => sliderVal = v)));
@@ -206,7 +206,7 @@ public class NewComponentsTests : TestContext
         sliderVal.Should().Be(60);
 
         double rating = 3;
-        var rateCut = RenderComponent<Rate>(p => p
+        var rateCut = Render<Rate>(p => p
             .Add(x => x.Value, rating)
             .Add(x => x.ValueChanged, EventCallback.Factory.Create<double>(this, v => rating = v)));
         rateCut.Find("button[data-star-index='5']").Click();
@@ -216,7 +216,7 @@ public class NewComponentsTests : TestContext
         {
             new() { Name = "report.pdf", Size = 1024 }
         };
-        var uploadCut = RenderComponent<Upload>(p => p
+        var uploadCut = Render<Upload>(p => p
             .Add(x => x.DragDrop, true)
             .Add(x => x.FileList, files));
         uploadCut.Find(".tento-upload-list-item").TextContent.Should().Contain("report.pdf");
@@ -228,7 +228,7 @@ public class NewComponentsTests : TestContext
     public void Feedback_Drawer_Progress_Skeleton_Popconfirm_Result_WorkCorrectly()
     {
         bool drawerOpen = true;
-        var drawerCut = RenderComponent<Drawer>(p => p
+        var drawerCut = Render<Drawer>(p => p
             .Add(x => x.Open, drawerOpen)
             .Add(x => x.Title, "Settings Drawer")
             .Add(x => x.OpenChanged, EventCallback.Factory.Create<bool>(this, v => drawerOpen = v))
@@ -237,18 +237,18 @@ public class NewComponentsTests : TestContext
         drawerCut.Find("button[aria-label='Close drawer']").Click();
         drawerOpen.Should().BeFalse();
 
-        var progressCut = RenderComponent<Progress>(p => p
+        var progressCut = Render<Progress>(p => p
             .Add(x => x.Percent, 100));
         progressCut.Find("[role='progressbar']").GetAttribute("data-progress-status").Should().Be("success");
 
-        var skeletonCut = RenderComponent<Skeleton>(p => p
+        var skeletonCut = Render<Skeleton>(p => p
             .Add(x => x.Loading, true)
             .Add(x => x.Avatar, true)
             .Add(x => x.Rows, 2));
         skeletonCut.FindAll(".tento-skeleton-line").Count.Should().Be(2);
 
         bool confirmed = false;
-        var popconfirmCut = RenderComponent<Popconfirm>(p => p
+        var popconfirmCut = Render<Popconfirm>(p => p
             .Add(x => x.Title, "Delete record?")
             .Add(x => x.OnConfirm, EventCallback.Factory.Create(this, () => confirmed = true))
             .AddChildContent("<button>Delete</button>"));
@@ -256,7 +256,7 @@ public class NewComponentsTests : TestContext
         popconfirmCut.Find(".tento-popconfirm-ok").Click();
         confirmed.Should().BeTrue();
 
-        var resultCut = RenderComponent<Result>(p => p
+        var resultCut = Render<Result>(p => p
             .Add(x => x.Status, ResultStatus.Success)
             .Add(x => x.Title, "Payment Completed")
             .Add(x => x.SubTitle, "Order #1024 processed."));

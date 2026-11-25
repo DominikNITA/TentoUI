@@ -1,6 +1,6 @@
 namespace TentoUI.Tests.DataEntry;
 
-public class SelectionControlsTests : TestContext
+public class SelectionControlsTests : BunitContext
 {
     public record OptionItem(int Id, string Name);
 
@@ -14,7 +14,7 @@ public class SelectionControlsTests : TestContext
         };
 
         int selectedId = 0;
-        var cut = RenderComponent<Select<int, OptionItem>>(parameters => parameters
+        var cut = Render<Select<int, OptionItem>>(parameters => parameters
             .Add(p => p.DataSource, items)
             .Add(p => p.ValueProperty, x => x.Id)
             .Add(p => p.LabelProperty, x => x.Name)
@@ -40,7 +40,7 @@ public class SelectionControlsTests : TestContext
     public void Checkbox_TwoWayBinding_TogglesChecked()
     {
         bool isChecked = false;
-        var cut = RenderComponent<Checkbox>(parameters => parameters
+        var cut = Render<Checkbox>(parameters => parameters
             .Add(p => p.Checked, isChecked)
             .Add(p => p.CheckedChanged, EventCallback.Factory.Create<bool>(this, v => isChecked = v))
             .AddChildContent("Remember me"));
@@ -62,7 +62,7 @@ public class SelectionControlsTests : TestContext
         };
 
         System.Collections.Generic.IEnumerable<string> values = new[] { "A" };
-        var cut = RenderComponent<CheckboxGroup<string>>(parameters => parameters
+        var cut = Render<CheckboxGroup<string>>(parameters => parameters
             .Add(p => p.Options, options)
             .Add(p => p.Values, values)
             .Add(p => p.ValuesChanged, EventCallback.Factory.Create<System.Collections.Generic.IEnumerable<string>>(this, v => values = v)));
@@ -81,7 +81,7 @@ public class SelectionControlsTests : TestContext
     public void RadioGroup_SelectsSingleOption()
     {
         string selectedValue = "1";
-        var cut = RenderComponent<RadioGroup<string>>(parameters => parameters
+        var cut = Render<RadioGroup<string>>(parameters => parameters
             .Add(p => p.Value, selectedValue)
             .Add(p => p.ValueChanged, EventCallback.Factory.Create<string>(this, v => selectedValue = v))
             .AddChildContent(builder =>
@@ -109,7 +109,7 @@ public class SelectionControlsTests : TestContext
     public void Switch_RendersRoleSwitchAndTogglesState()
     {
         bool isSwitched = false;
-        var cut = RenderComponent<Switch>(parameters => parameters
+        var cut = Render<Switch>(parameters => parameters
             .Add(p => p.Checked, isSwitched)
             .Add(p => p.CheckedChanged, EventCallback.Factory.Create<bool>(this, v => isSwitched = v)));
 
@@ -125,7 +125,7 @@ public class SelectionControlsTests : TestContext
     public void DatePicker_RendersDateInput()
     {
         DateTime? date = new DateTime(2026, 4, 17);
-        var cut = RenderComponent<DatePicker>(parameters => parameters
+        var cut = Render<DatePicker>(parameters => parameters
             .Add(p => p.Value, date));
 
         var input = cut.Find("input");

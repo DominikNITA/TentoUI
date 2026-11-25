@@ -13,7 +13,7 @@ using Xunit;
 
 namespace TentoUI.Tests.Accessibility;
 
-public class InteractionAccessibilityStressTests : TestContext
+public class InteractionAccessibilityStressTests : BunitContext
 {
     public InteractionAccessibilityStressTests()
     {
@@ -42,7 +42,7 @@ public class InteractionAccessibilityStressTests : TestContext
     [Fact]
     public void Menu_RovingTabindex_InitialState_CorrectTabindices()
     {
-        var cut = RenderComponent<Menu>(parameters => parameters
+        var cut = Render<Menu>(parameters => parameters
             .Add(p => p.SelectedKey, "item2")
             .AddChildContent(builder =>
             {
@@ -80,7 +80,7 @@ public class InteractionAccessibilityStressTests : TestContext
     {
         string? currentSelected = "item1";
 
-        var cut = RenderComponent<Menu>(parameters => parameters
+        var cut = Render<Menu>(parameters => parameters
             .Add(p => p.SelectedKey, currentSelected)
             .Add(p => p.SelectedKeyChanged, EventCallback.Factory.Create<string>(this, k => currentSelected = k))
             .AddChildContent(builder =>
@@ -137,7 +137,7 @@ public class InteractionAccessibilityStressTests : TestContext
     [Fact]
     public void Menu_HorizontalMode_RespondsToArrowLeftAndArrowRight()
     {
-        var cut = RenderComponent<Menu>(parameters => parameters
+        var cut = Render<Menu>(parameters => parameters
             .Add(p => p.Mode, MenuMode.Horizontal)
             .Add(p => p.SelectedKey, "h1")
             .AddChildContent(builder =>
@@ -177,7 +177,7 @@ public class InteractionAccessibilityStressTests : TestContext
     public void Menu_EnterAndSpaceKey_TriggersSelectionAndClick()
     {
         bool clicked = false;
-        var cut = RenderComponent<Menu>(parameters => parameters
+        var cut = Render<Menu>(parameters => parameters
             .Add(p => p.SelectedKey, "m1")
             .AddChildContent(builder =>
             {
@@ -206,7 +206,7 @@ public class InteractionAccessibilityStressTests : TestContext
     {
         var model = new ComplexFormModel(); // All fields null/invalid initially
 
-        var cut = RenderComponent<Form>(parameters => parameters
+        var cut = Render<Form>(parameters => parameters
             .Add(p => p.Model, model)
             .AddChildContent(builder =>
             {
@@ -271,7 +271,7 @@ public class InteractionAccessibilityStressTests : TestContext
     [Fact]
     public void FormItem_ExplicitErrorString_RendersAlertAndSetsAriaInvalid()
     {
-        var cut = RenderComponent<FormItem>(parameters => parameters
+        var cut = Render<FormItem>(parameters => parameters
             .Add(p => p.FieldId, "custom-id")
             .Add(p => p.Label, "Custom Field")
             .Add(p => p.Error, "Server-side rejection error")
@@ -298,7 +298,7 @@ public class InteractionAccessibilityStressTests : TestContext
     [Fact]
     public void Select_WithinFormItem_TriggerHasMatchingIdAndAriaAttributes()
     {
-        var cut = RenderComponent<FormItem>(parameters => parameters
+        var cut = Render<FormItem>(parameters => parameters
             .Add(p => p.FieldId, "state-select")
             .Add(p => p.Label, "State")
             .Add(p => p.Error, "State is required.")
@@ -327,7 +327,7 @@ public class InteractionAccessibilityStressTests : TestContext
         string? selectedValue = null;
         var items = new[] { "Apple", "Banana", "Cherry" };
 
-        var cut = RenderComponent<Select<string, string>>(parameters => parameters
+        var cut = Render<Select<string, string>>(parameters => parameters
             .Add(p => p.DataSource, items)
             .Add(p => p.ValueChanged, EventCallback.Factory.Create<string>(this, v => selectedValue = v)));
 
@@ -361,7 +361,7 @@ public class InteractionAccessibilityStressTests : TestContext
     public void Select_EscapeKey_ClosesDropdownWithoutSelecting()
     {
         var items = new[] { "Option A", "Option B" };
-        var cut = RenderComponent<Select<string, string>>(parameters => parameters
+        var cut = Render<Select<string, string>>(parameters => parameters
             .Add(p => p.DataSource, items));
 
         var trigger = cut.Find("[role='combobox']");
@@ -385,7 +385,7 @@ public class InteractionAccessibilityStressTests : TestContext
         bool cancelInvoked = false;
         bool visibleValue = true;
 
-        var cut = RenderComponent<Modal>(parameters => parameters
+        var cut = Render<Modal>(parameters => parameters
             .Add(p => p.Visible, true)
             .Add(p => p.MaskClosable, false)
             .Add(p => p.Keyboard, true)
@@ -405,7 +405,7 @@ public class InteractionAccessibilityStressTests : TestContext
     {
         bool cancelInvoked = false;
 
-        var cut = RenderComponent<Modal>(parameters => parameters
+        var cut = Render<Modal>(parameters => parameters
             .Add(p => p.Visible, true)
             .Add(p => p.Keyboard, false)
             .Add(p => p.Closable, true)
@@ -422,7 +422,7 @@ public class InteractionAccessibilityStressTests : TestContext
     {
         bool cancelInvoked = false;
 
-        var cut = RenderComponent<Modal>(parameters => parameters
+        var cut = Render<Modal>(parameters => parameters
             .Add(p => p.Visible, true)
             .Add(p => p.Keyboard, true)
             .Add(p => p.Closable, true)
@@ -440,7 +440,7 @@ public class InteractionAccessibilityStressTests : TestContext
     {
         bool cancelInvoked = false;
 
-        var cut = RenderComponent<Modal>(parameters => parameters
+        var cut = Render<Modal>(parameters => parameters
             .Add(p => p.Visible, true)
             .Add(p => p.Keyboard, true)
             .Add(p => p.Closable, false)
@@ -455,7 +455,7 @@ public class InteractionAccessibilityStressTests : TestContext
     [Fact]
     public void Modal_AriaContract_DialogAttributesAndHeaderIds()
     {
-        var cut = RenderComponent<Modal>(parameters => parameters
+        var cut = Render<Modal>(parameters => parameters
             .Add(p => p.Visible, true)
             .Add(p => p.Title, "A11y Verification Dialog")
             .AddChildContent("<p>Accessible content paragraph</p>"));

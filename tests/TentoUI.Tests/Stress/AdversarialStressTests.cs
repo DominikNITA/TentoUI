@@ -12,7 +12,7 @@ using Xunit;
 
 namespace TentoUI.Tests.Stress;
 
-public class AdversarialStressTests : TestContext
+public class AdversarialStressTests : BunitContext
 {
     public record StressItem(int Id, string? Name, decimal Value);
 
@@ -28,7 +28,7 @@ public class AdversarialStressTests : TestContext
     public void DatePicker_MinValue_OpenAndClickFirstDay_SelectsCorrectDateWithoutCrashing()
     {
         DateTime? selectedDate = null;
-        var cut = RenderComponent<DatePicker>(parameters => parameters
+        var cut = Render<DatePicker>(parameters => parameters
             .Add(p => p.Value, new DateTime(1, 1, 15))
             .Add(p => p.ValueChanged, EventCallback.Factory.Create<DateTime?>(this, v => selectedDate = v)));
 
@@ -65,7 +65,7 @@ public class AdversarialStressTests : TestContext
     public void DatePicker_MaxValue_OpenAndClickLastDay_SelectsCorrectDateWithoutCrashing()
     {
         DateTime? selectedDate = null;
-        var cut = RenderComponent<DatePicker>(parameters => parameters
+        var cut = Render<DatePicker>(parameters => parameters
             .Add(p => p.Value, DateTime.MaxValue)
             .Add(p => p.ValueChanged, EventCallback.Factory.Create<DateTime?>(this, v => selectedDate = v)));
 
@@ -103,7 +103,7 @@ public class AdversarialStressTests : TestContext
     public void DatePicker_MonthNavigation_TransitionBoundaries()
     {
         // Start at Nov 9999, navigate to Dec 9999, then try navigating further
-        var cut = RenderComponent<DatePicker>(parameters => parameters
+        var cut = Render<DatePicker>(parameters => parameters
             .Add(p => p.Value, new DateTime(9999, 11, 15)));
 
         cut.Find(".tento-datepicker > div").Click();
@@ -126,7 +126,7 @@ public class AdversarialStressTests : TestContext
     public void DatePicker_ManualInput_EdgeCasesAndMalformedStrings()
     {
         DateTime? boundDate = DateTime.Today;
-        var cut = RenderComponent<DatePicker>(parameters => parameters
+        var cut = Render<DatePicker>(parameters => parameters
             .Add(p => p.Value, boundDate)
             .Add(p => p.ValueChanged, EventCallback.Factory.Create<DateTime?>(this, v => boundDate = v)));
 
@@ -205,11 +205,11 @@ public class AdversarialStressTests : TestContext
     public async Task ModalHost_CustomService_HandlesOkAndCancelWithoutTypeCastException()
     {
         var custom = new NonConformingModalService();
-        var localCtx = new TestContext();
+        var localCtx = new BunitContext();
         localCtx.JSInterop.Mode = JSRuntimeMode.Loose;
         localCtx.Services.AddSingleton<IModalService>(custom);
 
-        var cut = localCtx.RenderComponent<ModalHost>();
+        var cut = localCtx.Render<ModalHost>();
 
         // Trigger modal
         var task = custom.ConfirmAsync("Custom Title", "Custom Message");
@@ -242,11 +242,11 @@ public class AdversarialStressTests : TestContext
     public void ModalHost_StackingMultipleModals_RendersAllAndClosesCleanly()
     {
         var service = new ModalService();
-        var localCtx = new TestContext();
+        var localCtx = new BunitContext();
         localCtx.JSInterop.Mode = JSRuntimeMode.Loose;
         localCtx.Services.AddSingleton<IModalService>(service);
 
-        var cut = localCtx.RenderComponent<ModalHost>();
+        var cut = localCtx.Render<ModalHost>();
 
         // Open 3 modals
         _ = service.InfoAsync("Modal A", "Content A");
@@ -382,7 +382,7 @@ public class AdversarialStressTests : TestContext
     {
         var data = new System.Collections.Generic.List<StressItem> { new(1, "Item 1", 10m), new(2, "Item 2", 20m) };
 
-        var cut = RenderComponent<Table<StressItem>>(parameters => parameters
+        var cut = Render<Table<StressItem>>(parameters => parameters
             .Add(p => p.DataSource, (IEnumerable<StressItem>)data)
             .Add(p => p.PageSize, pageSize)
             .Add(p => p.ShowPagination, true)
@@ -402,7 +402,7 @@ public class AdversarialStressTests : TestContext
     [Fact]
     public void Table_EmptyDataSource_RendersAccurateZeroSummary()
     {
-        var cut = RenderComponent<Table<StressItem>>(parameters => parameters
+        var cut = Render<Table<StressItem>>(parameters => parameters
             .Add(p => p.DataSource, Enumerable.Empty<StressItem>())
             .Add(p => p.ShowPagination, true)
             .Add(p => p.Columns, (RenderFragment)(builder =>
@@ -425,7 +425,7 @@ public class AdversarialStressTests : TestContext
     {
         var data = new System.Collections.Generic.List<StressItem> { new(1, "Item 1", 10m), new(2, "Item 2", 20m) };
 
-        var cut = RenderComponent<Table<StressItem>>(parameters => parameters
+        var cut = Render<Table<StressItem>>(parameters => parameters
             .Add(p => p.DataSource, (IEnumerable<StressItem>)data)
             .Add(p => p.PageSize, 1)
             .Add(p => p.PageIndex, extremePageIndex)
@@ -451,7 +451,7 @@ public class AdversarialStressTests : TestContext
             new(3, null, 30m)
         };
 
-        var cut = RenderComponent<Table<StressItem>>(parameters => parameters
+        var cut = Render<Table<StressItem>>(parameters => parameters
             .Add(p => p.DataSource, (IEnumerable<StressItem>)data)
             .Add(p => p.Columns, (RenderFragment)(builder =>
             {
@@ -484,7 +484,7 @@ public class AdversarialStressTests : TestContext
     {
         var largeDataset = Enumerable.Range(1, 1000).Select(i => new StressItem(i, $"Item {i}", i * 1.5m)).ToList();
 
-        var cut = RenderComponent<Select<int, StressItem>>(parameters => parameters
+        var cut = Render<Select<int, StressItem>>(parameters => parameters
             .Add(p => p.DataSource, (IEnumerable<StressItem>)largeDataset)
             .Add(p => p.ValueProperty, x => x.Id)
             .Add(p => p.LabelProperty, x => x.Name ?? string.Empty));
@@ -499,7 +499,7 @@ public class AdversarialStressTests : TestContext
     [Fact]
     public void Tabs_RapidKeyboardNavigation_OnEmptyTabs_DoesNotCrash()
     {
-        var cut = RenderComponent<Tabs>();
+        var cut = Render<Tabs>();
         var nav = cut.Find(".tento-tabs-nav");
 
         Action act = () =>
@@ -521,7 +521,7 @@ public class AdversarialStressTests : TestContext
     [Fact]
     public void DatePicker_NavigatingBackwardsRepeatedly_ClampsAtYear1Month1()
     {
-        var cut = RenderComponent<DatePicker>(parameters => parameters
+        var cut = Render<DatePicker>(parameters => parameters
             .Add(p => p.Value, new DateTime(1, 3, 1)));
 
         cut.Find(".tento-datepicker > div").Click();
@@ -540,7 +540,7 @@ public class AdversarialStressTests : TestContext
     [Fact]
     public void DatePicker_NavigatingForwardsRepeatedly_ClampsAtYear9999Month12()
     {
-        var cut = RenderComponent<DatePicker>(parameters => parameters
+        var cut = Render<DatePicker>(parameters => parameters
             .Add(p => p.Value, new DateTime(9999, 10, 1)));
 
         cut.Find(".tento-datepicker > div").Click();
@@ -560,7 +560,7 @@ public class AdversarialStressTests : TestContext
     public void Modal_EscapeKey_WhenKeyboardIsFalse_DoesNotDismiss()
     {
         bool closed = false;
-        var cut = RenderComponent<Modal>(parameters => parameters
+        var cut = Render<Modal>(parameters => parameters
             .Add(p => p.Visible, true)
             .Add(p => p.Keyboard, false)
             .Add(p => p.OnCancel, () => closed = true));
@@ -575,7 +575,7 @@ public class AdversarialStressTests : TestContext
     public void Modal_EscapeKey_WhenConfirmLoadingIsTrue_DoesNotDismiss()
     {
         bool closed = false;
-        var cut = RenderComponent<Modal>(parameters => parameters
+        var cut = Render<Modal>(parameters => parameters
             .Add(p => p.Visible, true)
             .Add(p => p.ConfirmLoading, true)
             .Add(p => p.OnCancel, () => closed = true));
@@ -593,7 +593,7 @@ public class AdversarialStressTests : TestContext
             .Select(i => new StressItem(i, $"Item {5000 - i}", i * 2.5m))
             .ToList();
 
-        var cut = RenderComponent<Table<StressItem>>(parameters => parameters
+        var cut = Render<Table<StressItem>>(parameters => parameters
             .Add(p => p.DataSource, (IEnumerable<StressItem>)largeData)
             .Add(p => p.PageSize, 25)
             .Add(p => p.ShowPagination, true)

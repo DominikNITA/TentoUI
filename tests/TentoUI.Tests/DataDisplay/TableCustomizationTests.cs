@@ -2,7 +2,7 @@ using System.Linq.Expressions;
 
 namespace TentoUI.Tests.DataDisplay;
 
-public class TableCustomizationTests : TestContext
+public class TableCustomizationTests : BunitContext
 {
     public record Employee(int Id, string Name, string Department, decimal Salary, bool Active);
 
@@ -21,7 +21,7 @@ public class TableCustomizationTests : TestContext
     {
         var employees = GetSampleEmployees();
 
-        var cut = RenderComponent<Table<Employee>>(parameters => parameters
+        var cut = Render<Table<Employee>>(parameters => parameters
             .Add(p => p.DataSource, employees)
             .Add(p => p.Columns, builder =>
             {
@@ -78,7 +78,7 @@ public class TableCustomizationTests : TestContext
     {
         var employees = GetSampleEmployees();
 
-        var cut = RenderComponent<Table<Employee>>(parameters => parameters
+        var cut = Render<Table<Employee>>(parameters => parameters
             .Add(p => p.DataSource, employees)
             .Add(p => p.Columns, builder =>
             {
@@ -132,7 +132,7 @@ public class TableCustomizationTests : TestContext
     {
         var employees = GetSampleEmployees();
 
-        var cut = RenderComponent<Table<Employee>>(parameters => parameters
+        var cut = Render<Table<Employee>>(parameters => parameters
             .Add(p => p.DataSource, employees)
             .Add(p => p.Columns, builder =>
             {
@@ -164,7 +164,7 @@ public class TableCustomizationTests : TestContext
 
         TableQueryState? lastQuery = null;
 
-        var cut = RenderComponent<Table<Employee>>(parameters => parameters
+        var cut = Render<Table<Employee>>(parameters => parameters
             .Add(p => p.DataSource, employees)
             .Add(p => p.PageSize, 10)
             .Add(p => p.ShowSizeChanger, true)
@@ -204,7 +204,7 @@ public class TableCustomizationTests : TestContext
     {
         var employees = GetSampleEmployees().Take(2).ToList();
 
-        var cut = RenderComponent<Table<Employee>>(parameters => parameters
+        var cut = Render<Table<Employee>>(parameters => parameters
             .Add(p => p.DataSource, employees)
             .Add(p => p.ExpandedRowTemplate, emp => b => b.AddContent(0, $"Details for {emp.Name}"))
             .Add(p => p.Columns, builder =>

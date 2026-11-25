@@ -1,13 +1,13 @@
 namespace TentoUI.Tests.DataDisplay;
 
-public class DataDisplayTests : TestContext
+public class DataDisplayTests : BunitContext
 {
     public record UserRecord(int Id, string Name, string Role);
 
     [Fact]
     public void Card_RendersHeaderExtraAndActions()
     {
-        var cut = RenderComponent<Card>(parameters => parameters
+        var cut = Render<Card>(parameters => parameters
             .Add(p => p.Title, "Card Title")
             .Add(p => p.Extra, (RenderFragment)(b => b.AddContent(0, "Action")))
             .Add(p => p.Hoverable, true)
@@ -31,7 +31,7 @@ public class DataDisplayTests : TestContext
             new(2, "Bob", "User")
         };
 
-        var cut = RenderComponent<Table<UserRecord>>(parameters => parameters
+        var cut = Render<Table<UserRecord>>(parameters => parameters
             .Add(p => p.DataSource, data)
             .Add(p => p.Columns, builder =>
             {
@@ -63,7 +63,7 @@ public class DataDisplayTests : TestContext
     public void Tag_ColorAndClosable_RendersCorrectStylingAndInvokesClose()
     {
         var closed = false;
-        var cut = RenderComponent<Tag>(parameters => parameters
+        var cut = Render<Tag>(parameters => parameters
             .Add(p => p.TagColor, TagColor.Success)
             .Add(p => p.Closable, true)
             .Add(p => p.OnClose, EventCallback.Factory.Create<MouseEventArgs>(this, () => closed = true))
@@ -81,7 +81,7 @@ public class DataDisplayTests : TestContext
     [Fact]
     public void Badge_CountAndDot_RendersSupBadge()
     {
-        var cut = RenderComponent<Badge>(parameters => parameters
+        var cut = Render<Badge>(parameters => parameters
             .Add(p => p.Count, 5)
             .AddChildContent("<span>Notification</span>"));
 
@@ -94,7 +94,7 @@ public class DataDisplayTests : TestContext
     {
         var items = new List<string> { "Item 1", "Item 2" };
 
-        var cut = RenderComponent<ListView<string>>(parameters => parameters
+        var cut = Render<ListView<string>>(parameters => parameters
             .Add(p => p.DataSource, items)
             .Add(p => p.ItemTemplate, (RenderFragment<string>)(item => builder =>
             {

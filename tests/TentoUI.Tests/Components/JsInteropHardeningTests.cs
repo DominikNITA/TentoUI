@@ -6,7 +6,7 @@ using TentoUI.Docs.Services;
 
 namespace TentoUI.Tests.Components;
 
-public class JsInteropHardeningTests : TestContext
+public class JsInteropHardeningTests : BunitContext
 {
     [Fact]
     public async Task TentoJsModule_InvokeVoidAsync_TriesDirectJSRuntimeFirst()
@@ -77,7 +77,7 @@ public class JsInteropHardeningTests : TestContext
         var plannedClose = JSInterop.SetupVoid("tentoModal.close", _ => true);
         plannedClose.SetVoidResult();
 
-        var unopened = RenderComponent<Modal>(p => p
+        var unopened = Render<Modal>(p => p
             .Add(x => x.Visible, false)
             .Add(x => x.Title, "Unopened"));
 
@@ -85,7 +85,7 @@ public class JsInteropHardeningTests : TestContext
         plannedOpen.Invocations.Should().BeEmpty();
         plannedClose.Invocations.Should().BeEmpty();
 
-        var opened = RenderComponent<Modal>(p => p
+        var opened = Render<Modal>(p => p
             .Add(x => x.Visible, true)
             .Add(x => x.Title, "Opened"));
 
@@ -105,7 +105,7 @@ public class JsInteropHardeningTests : TestContext
         var moduleOpen = moduleInterop.SetupVoid("tentoModal.open", _ => true);
         moduleOpen.SetVoidResult();
 
-        RenderComponent<Modal>(p => p
+        Render<Modal>(p => p
             .Add(x => x.Visible, true)
             .Add(x => x.Title, "Module Fallback Modal"));
 
@@ -134,13 +134,13 @@ public class JsInteropHardeningTests : TestContext
         var dispose2 = handle2.SetupVoid("dispose");
         dispose2.SetVoidResult();
 
-        var tour1 = RenderComponent<Tour>(p => p
+        var tour1 = Render<Tour>(p => p
             .Add(x => x.Open, true)
             .AddChildContent<TourStep>(s => s
                 .Add(x => x.Title, "Step 1")
                 .Add(x => x.TargetSelector, "#tour-target-1")));
 
-        var tour2 = RenderComponent<Tour>(p => p
+        var tour2 = Render<Tour>(p => p
             .Add(x => x.Open, true)
             .AddChildContent<TourStep>(s => s
                 .Add(x => x.Title, "Step 2")
@@ -168,7 +168,7 @@ public class JsInteropHardeningTests : TestContext
         var disposeCall = handle.SetupVoid("dispose");
         disposeCall.SetVoidResult();
 
-        var cut = RenderComponent<Tour>(p => p
+        var cut = Render<Tour>(p => p
             .Add(x => x.Open, true)
             .Add(x => x.Current, 0)
             .AddChildContent(builder =>
@@ -188,7 +188,7 @@ public class JsInteropHardeningTests : TestContext
         disposeCall.Invocations.Should().BeEmpty();
 
         // Step to untargeted step
-        cut.SetParametersAndRender(p => p.Add(x => x.Current, 1));
+        cut.Render(p => p.Add(x => x.Current, 1));
 
         disposeCall.Invocations.Should().HaveCount(1);
         cut.Markup.Should().NotContain("fill-rule=\"evenodd\"");
@@ -205,7 +205,7 @@ public class JsInteropHardeningTests : TestContext
         var disposeCall = paletteHandle.SetupVoid("dispose");
         disposeCall.SetException(new JSDisconnectedException("Circuit disconnected"));
 
-        var cut = RenderComponent<MainLayout>(p => p
+        var cut = Render<MainLayout>(p => p
             .Add(x => x.Body, (RenderFragment)(builder => builder.AddContent(0, "Body"))));
 
         var act = async () => await ((IAsyncDisposable)cut.Instance).DisposeAsync();
@@ -226,7 +226,7 @@ public class JsInteropHardeningTests : TestContext
         var disposeCall = tocHandle.SetupVoid("dispose");
         disposeCall.SetVoidResult();
 
-        var cut = RenderComponent<TableOfContents>();
+        var cut = Render<TableOfContents>();
         scanCall.Invocations.Should().HaveCount(1);
 
         var nav = Services.GetRequiredService<NavigationManager>();

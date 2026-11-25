@@ -1,6 +1,6 @@
 namespace TentoUI.Tests.Theming;
 
-public class ThemeTests : TestContext
+public class ThemeTests : BunitContext
 {
     [Fact]
     public void TentoTheme_GeneratesAll13CoreCssTokens()
@@ -88,7 +88,7 @@ public class ThemeTests : TestContext
     [Fact]
     public void TentoConfigProvider_EmitsRootContainerWithThemeAttributes()
     {
-        var cut = RenderComponent<TentoConfigProvider>(parameters => parameters
+        var cut = Render<TentoConfigProvider>(parameters => parameters
             .Add(p => p.DarkMode, true)
             .Add(p => p.Theme, new TentoTheme { ColorPrimary = "#ec4899" })
             .AddChildContent("<div>App Content</div>"));
@@ -112,7 +112,7 @@ public class ThemeTests : TestContext
             theme.FontFamily = "duolingo-sans, sans-serif";
         });
 
-        var cut = RenderComponent<TentoConfigProvider>(parameters => parameters
+        var cut = Render<TentoConfigProvider>(parameters => parameters
             .AddChildContent("<span>Content</span>"));
 
         var root = cut.Find("div");
@@ -133,7 +133,7 @@ public class ThemeTests : TestContext
             theme.PrimaryColor = "#58cc02";
         });
 
-        var cut = RenderComponent<TentoConfigProvider>(parameters => parameters
+        var cut = Render<TentoConfigProvider>(parameters => parameters
             .Add(p => p.Theme, new TentoTheme { PrimaryColor = "#ff0000" })
             .AddChildContent("<span>Overridden</span>"));
 

@@ -1,6 +1,6 @@
 namespace TentoUI.Tests.General;
 
-public class TypographyTests : TestContext
+public class TypographyTests : BunitContext
 {
     [Theory]
     [InlineData(1, "h1", "text-4xl")]
@@ -11,7 +11,7 @@ public class TypographyTests : TestContext
     [InlineData(6, "h6", "text-base")]
     public void Title_Levels_RenderCorrespondingHtmlHeadingAndTailwindSize(int level, string expectedTag, string expectedSizeClass)
     {
-        var cut = RenderComponent<Title>(parameters => parameters
+        var cut = Render<Title>(parameters => parameters
             .Add(p => p.Level, level)
             .AddChildContent("Heading Text"));
 
@@ -28,7 +28,7 @@ public class TypographyTests : TestContext
     [InlineData(TypographyType.Danger, "text-red-500")]
     public void Title_Types_ApplyColorClasses(TypographyType type, string expectedClass)
     {
-        var cut = RenderComponent<Title>(parameters => parameters
+        var cut = Render<Title>(parameters => parameters
             .Add(p => p.Type, type)
             .AddChildContent("Colored Heading"));
 
@@ -39,7 +39,7 @@ public class TypographyTests : TestContext
     [Fact]
     public void Text_FormatFlags_WrapContentInSemanticHtmlTags()
     {
-        var cut = RenderComponent<Text>(parameters => parameters
+        var cut = Render<Text>(parameters => parameters
             .Add(p => p.Code, true)
             .Add(p => p.Strong, true)
             .AddChildContent("const x = 42;"));
@@ -52,7 +52,7 @@ public class TypographyTests : TestContext
     [Fact]
     public void Paragraph_RendersParagraphTagWithSpacing()
     {
-        var cut = RenderComponent<Paragraph>(parameters => parameters
+        var cut = Render<Paragraph>(parameters => parameters
             .AddChildContent("A long paragraph of text."));
 
         var p = cut.Find("p");
@@ -63,7 +63,7 @@ public class TypographyTests : TestContext
     [Fact]
     public void Link_RendersAnchorTagWithHrefAndTarget()
     {
-        var cut = RenderComponent<Link>(parameters => parameters
+        var cut = Render<Link>(parameters => parameters
             .Add(p => p.Href, "https://github.com")
             .Add(p => p.Target, "_blank")
             .AddChildContent("GitHub"));

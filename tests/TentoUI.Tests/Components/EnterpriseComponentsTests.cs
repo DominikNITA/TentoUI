@@ -1,6 +1,6 @@
 namespace TentoUI.Tests.Components;
 
-public class EnterpriseComponentsTests : TestContext
+public class EnterpriseComponentsTests : BunitContext
 {
     [Fact]
     public void Tree_ExpandsChecksAndSelectsNodes()
@@ -17,7 +17,7 @@ public class EnterpriseComponentsTests : TestContext
             })
         };
 
-        var cut = RenderComponent<Tree>(parameters => parameters
+        var cut = Render<Tree>(parameters => parameters
             .Add(p => p.Data, treeData)
             .Add(p => p.Checkable, true)
             .Add(p => p.ExpandedKeys, new HashSet<string> { "root" })
@@ -46,7 +46,7 @@ public class EnterpriseComponentsTests : TestContext
             new TreeDataNode("node-2", "Second Choice", isLeaf: true)
         };
 
-        var cut = RenderComponent<TreeSelect>(parameters => parameters
+        var cut = Render<TreeSelect>(parameters => parameters
             .Add(p => p.TreeData, treeData)
             .Add(p => p.Value, selectedVal)
             .Add(p => p.ValueChanged, EventCallback.Factory.Create<string?>(this, v => selectedVal = v)));
@@ -77,7 +77,7 @@ public class EnterpriseComponentsTests : TestContext
             })
         };
 
-        var cut = RenderComponent<Cascader>(parameters => parameters
+        var cut = Render<Cascader>(parameters => parameters
             .Add(p => p.Options, options)
             .Add(p => p.Value, selected)
             .Add(p => p.ValueChanged, EventCallback.Factory.Create<IReadOnlyList<string>>(this, v => selected = v)));
@@ -107,7 +107,7 @@ public class EnterpriseComponentsTests : TestContext
             new TransferItem("item-3", "Third Item")
         };
 
-        var cut = RenderComponent<Transfer>(parameters => parameters
+        var cut = Render<Transfer>(parameters => parameters
             .Add(p => p.DataSource, dataSource)
             .Add(p => p.TargetKeys, targetKeys)
             .Add(p => p.TargetKeysChanged, EventCallback.Factory.Create<HashSet<string>>(this, t => targetKeys = t)));
@@ -130,7 +130,7 @@ public class EnterpriseComponentsTests : TestContext
     [Fact]
     public void Watermark_RendersOverlayAndChildContent()
     {
-        var cut = RenderComponent<Watermark>(parameters => parameters
+        var cut = Render<Watermark>(parameters => parameters
             .Add(p => p.Content, "INTERNAL CONFIDENTIAL")
             .AddChildContent("Sensitive Report Body"));
 
@@ -142,7 +142,7 @@ public class EnterpriseComponentsTests : TestContext
     public void QRCode_RendersSvgAndExpiredStatus()
     {
         bool refreshed = false;
-        var cut = RenderComponent<QRCode>(parameters => parameters
+        var cut = Render<QRCode>(parameters => parameters
             .Add(p => p.Value, "https://example.com")
             .Add(p => p.Status, QRCodeStatus.Expired)
             .Add(p => p.OnRefresh, EventCallback.Factory.Create(this, () => refreshed = true)));
@@ -156,7 +156,7 @@ public class EnterpriseComponentsTests : TestContext
     public void Calendar_RendersMonthAndSelectsDate()
     {
         var selectedDate = new DateOnly(2026, 10, 15);
-        var cut = RenderComponent<Calendar>(parameters => parameters
+        var cut = Render<Calendar>(parameters => parameters
             .Add(p => p.Value, selectedDate)
             .Add(p => p.ValueChanged, EventCallback.Factory.Create<DateOnly>(this, d => selectedDate = d)));
 
@@ -173,7 +173,7 @@ public class EnterpriseComponentsTests : TestContext
         bool tourOpen = true;
         bool finished = false;
 
-        var cut = RenderComponent<Tour>(parameters => parameters
+        var cut = Render<Tour>(parameters => parameters
             .Add(p => p.Open, tourOpen)
             .Add(p => p.OpenChanged, EventCallback.Factory.Create<bool>(this, o => tourOpen = o))
             .Add(p => p.OnFinish, EventCallback.Factory.Create(this, () => finished = true))
@@ -206,7 +206,7 @@ public class EnterpriseComponentsTests : TestContext
     [Fact]
     public void Tour_WithTarget_RendersTargetBadge()
     {
-        var cut = RenderComponent<Tour>(parameters => parameters
+        var cut = Render<Tour>(parameters => parameters
             .Add(p => p.Open, true)
             .AddChildContent(builder =>
             {
@@ -224,7 +224,7 @@ public class EnterpriseComponentsTests : TestContext
     public void Anchor_And_Affix_RenderCorrectly()
     {
         string? active = null;
-        var cut = RenderComponent<Anchor>(parameters => parameters
+        var cut = Render<Anchor>(parameters => parameters
             .Add(p => p.ActiveHref, active)
             .Add(p => p.ActiveHrefChanged, EventCallback.Factory.Create<string>(this, a => active = a))
             .AddChildContent(builder =>
@@ -238,7 +238,7 @@ public class EnterpriseComponentsTests : TestContext
         cut.Find("a[href='#section-1']").Click();
         active.Should().Be("#section-1");
 
-        var affixCut = RenderComponent<Affix>(p => p
+        var affixCut = Render<Affix>(p => p
             .Add(x => x.OffsetTop, 20)
             .AddChildContent("Sticky header"));
         affixCut.Find(".tento-affix").GetAttribute("style").Should().Contain("top: 20px;");

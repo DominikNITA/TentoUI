@@ -1,6 +1,6 @@
 namespace TentoUI.Tests.General;
 
-public class ButtonTests : TestContext
+public class ButtonTests : BunitContext
 {
     [Theory]
     [InlineData(ButtonType.Primary, "tento-btn-primary", "bg-primary-500")]
@@ -10,7 +10,7 @@ public class ButtonTests : TestContext
     [InlineData(ButtonType.Link, "tento-btn-link", "underline")]
     public void Button_SemanticVariants_ApplyCorrectCssClasses(ButtonType type, string expectedClass1, string expectedClass2)
     {
-        var cut = RenderComponent<Button>(parameters => parameters
+        var cut = Render<Button>(parameters => parameters
             .Add(p => p.Type, type)
             .AddChildContent("Click Me"));
 
@@ -25,7 +25,7 @@ public class ButtonTests : TestContext
     [InlineData(ComponentSize.Large, "px-6", "py-3", "text-base")]
     public void Button_Sizes_ApplyCorrectPaddingAndTypography(ComponentSize size, string px, string py, string text)
     {
-        var cut = RenderComponent<Button>(parameters => parameters
+        var cut = Render<Button>(parameters => parameters
             .Add(p => p.Size, size)
             .AddChildContent("Size Test"));
 
@@ -38,7 +38,7 @@ public class ButtonTests : TestContext
     [Fact]
     public void Button_WhenLoadingIsTrue_IncludesSpinnerAndAriaBusy()
     {
-        var cut = RenderComponent<Button>(parameters => parameters
+        var cut = Render<Button>(parameters => parameters
             .Add(p => p.Loading, true)
             .AddChildContent("Submit"));
 
@@ -52,7 +52,7 @@ public class ButtonTests : TestContext
     public void Button_WhenDisabled_SuppressesClickAndHasDisabledAttribute()
     {
         var clicked = false;
-        var cut = RenderComponent<Button>(parameters => parameters
+        var cut = Render<Button>(parameters => parameters
             .Add(p => p.Disabled, true)
             .Add(p => p.OnClick, () => clicked = true)
             .AddChildContent("Disabled"));
@@ -70,7 +70,7 @@ public class ButtonTests : TestContext
     public void Button_WhenClicked_InvokesOnClickCallback()
     {
         var clicked = false;
-        var cut = RenderComponent<Button>(parameters => parameters
+        var cut = Render<Button>(parameters => parameters
             .Add(p => p.OnClick, () => clicked = true)
             .AddChildContent("Active"));
 
@@ -81,7 +81,7 @@ public class ButtonTests : TestContext
     [Fact]
     public void Button_WhenDangerFlagIsTrue_AppliesDestructiveColors()
     {
-        var cut = RenderComponent<Button>(parameters => parameters
+        var cut = Render<Button>(parameters => parameters
             .Add(p => p.Type, ButtonType.Primary)
             .Add(p => p.Danger, true)
             .AddChildContent("Delete"));
@@ -93,7 +93,7 @@ public class ButtonTests : TestContext
     [Fact]
     public void Button_WithHref_RendersAnchorTag()
     {
-        var cut = RenderComponent<Button>(parameters => parameters
+        var cut = Render<Button>(parameters => parameters
             .Add(p => p.Href, "https://example.com")
             .AddChildContent("Link Button"));
 
@@ -105,7 +105,7 @@ public class ButtonTests : TestContext
     [Fact]
     public void Button_WithIconName_RendersIconComponent()
     {
-        var cut = RenderComponent<Button>(parameters => parameters
+        var cut = Render<Button>(parameters => parameters
             .Add(p => p.IconName, "plus")
             .AddChildContent("Add Item"));
 
@@ -117,7 +117,7 @@ public class ButtonTests : TestContext
     [Fact]
     public void Button_WithDirectChildIconComponent_RendersWithoutClash()
     {
-        var cut = RenderComponent<Button>(parameters => parameters
+        var cut = Render<Button>(parameters => parameters
             .AddChildContent(builder =>
             {
                 builder.OpenComponent<Icon>(0);

@@ -6,7 +6,7 @@ using Xunit;
 
 namespace TentoUI.Tests.Components;
 
-public class TentoMarkupRendererTests : TestContext
+public class TentoMarkupRendererTests : BunitContext
 {
     [Fact]
     public void TentoMarkupRenderer_RendersCarousel_CorrectlyWithPanelsAndAutoplay()
@@ -24,7 +24,7 @@ public class TentoMarkupRendererTests : TestContext
             """;
 
         // Act
-        var cut = RenderComponent<TentoMarkupRenderer>(parameters => parameters
+        var cut = Render<TentoMarkupRenderer>(parameters => parameters
             .Add(p => p.Markup, markup));
 
         // Assert
@@ -43,7 +43,7 @@ public class TentoMarkupRendererTests : TestContext
         const string markup = """<Button Type="ButtonType.Primary" Danger="true">Destructive Action</Button>""";
 
         // Act
-        var cut = RenderComponent<TentoMarkupRenderer>(parameters => parameters
+        var cut = Render<TentoMarkupRenderer>(parameters => parameters
             .Add(p => p.Markup, markup));
 
         // Assert
@@ -64,7 +64,7 @@ public class TentoMarkupRendererTests : TestContext
             """;
 
         // Act
-        var cut = RenderComponent<TentoMarkupRenderer>(parameters => parameters
+        var cut = Render<TentoMarkupRenderer>(parameters => parameters
             .Add(p => p.Markup, markup));
 
         // Assert
@@ -88,7 +88,7 @@ public class TentoMarkupRendererTests : TestContext
             """;
 
         // Act
-        var cut = RenderComponent<TentoMarkupRenderer>(parameters => parameters
+        var cut = Render<TentoMarkupRenderer>(parameters => parameters
             .Add(p => p.Markup, markup));
 
         // Assert
@@ -109,7 +109,7 @@ public class TentoMarkupRendererTests : TestContext
             """;
 
         // Act
-        var cut = RenderComponent<TentoMarkupRenderer>(parameters => parameters
+        var cut = Render<TentoMarkupRenderer>(parameters => parameters
             .Add(p => p.Markup, markup));
 
         // Assert
@@ -128,7 +128,7 @@ public class TentoMarkupRendererTests : TestContext
         const string code = """<Button Type="ButtonType.Primary">Action From Code</Button>""";
 
         // Act
-        var cut = RenderComponent<DemoCard>(parameters => parameters
+        var cut = Render<DemoCard>(parameters => parameters
             .Add(p => p.Title, "Live Button Demo")
             .Add(p => p.Code, code));
 
@@ -151,7 +151,7 @@ public class TentoMarkupRendererTests : TestContext
             """;
 
         // Act
-        var cut = RenderComponent<DemoCard>(parameters => parameters
+        var cut = Render<DemoCard>(parameters => parameters
             .Add(p => p.Title, "Live Carousel Demo")
             .Add(p => p.Code, code));
 
@@ -173,7 +173,7 @@ public class TentoMarkupRendererTests : TestContext
             """;
 
         // Act
-        var cut = RenderComponent<TentoMarkupRenderer>(parameters => parameters
+        var cut = Render<TentoMarkupRenderer>(parameters => parameters
             .Add(p => p.Markup, markup));
 
         // Assert
@@ -192,7 +192,7 @@ public class TentoMarkupRendererTests : TestContext
         const string markup = """<Segmented TValue="string" Value="Map" Options="Map, Transit, Satellite" />""";
 
         // Act
-        var cut = RenderComponent<TentoMarkupRenderer>(parameters => parameters
+        var cut = Render<TentoMarkupRenderer>(parameters => parameters
             .Add(p => p.Markup, markup));
 
         // Assert
@@ -217,7 +217,7 @@ public class TentoMarkupRendererTests : TestContext
             """;
 
         // Act
-        var cut = RenderComponent<DemoCard>(parameters => parameters
+        var cut = Render<DemoCard>(parameters => parameters
             .Add(p => p.Title, "Live Segmented Demo")
             .Add(p => p.Code, code));
 
@@ -236,7 +236,7 @@ public class TentoMarkupRendererTests : TestContext
         const string markup = """<Select TItem="string" TValue="string" Placeholder="Choose..." Options="Warsaw, Berlin, London" />""";
 
         // Act
-        var cut = RenderComponent<TentoMarkupRenderer>(parameters => parameters
+        var cut = Render<TentoMarkupRenderer>(parameters => parameters
             .Add(p => p.Markup, markup));
 
         // Assert
@@ -251,7 +251,7 @@ public class TentoMarkupRendererTests : TestContext
         const string markup = """<AutoComplete Placeholder="Search email..." OptionsString="gmail.com, outlook.com, yahoo.com" />""";
 
         // Act
-        var cut = RenderComponent<TentoMarkupRenderer>(parameters => parameters
+        var cut = Render<TentoMarkupRenderer>(parameters => parameters
             .Add(p => p.Markup, markup));
 
         // Assert
@@ -271,7 +271,7 @@ public class TentoMarkupRendererTests : TestContext
             """;
 
         // Act
-        var cut = RenderComponent<TentoMarkupRenderer>(parameters => parameters
+        var cut = Render<TentoMarkupRenderer>(parameters => parameters
             .Add(p => p.Markup, markup));
 
         // Assert
@@ -293,7 +293,7 @@ public class TentoMarkupRendererTests : TestContext
             """;
 
         // Act
-        var cut = RenderComponent<TentoMarkupRenderer>(parameters => parameters
+        var cut = Render<TentoMarkupRenderer>(parameters => parameters
             .Add(p => p.Markup, markup));
 
         // Assert markup rendered correctly
@@ -325,7 +325,7 @@ public class TentoMarkupRendererTests : TestContext
             """;
 
         // Act
-        var cut = RenderComponent<TentoMarkupRenderer>(parameters => parameters
+        var cut = Render<TentoMarkupRenderer>(parameters => parameters
             .Add(p => p.Markup, markup));
 
         // Initially, Drawer is not open
@@ -366,7 +366,7 @@ public class TentoMarkupRendererTests : TestContext
             """;
 
         // Act
-        var cut = RenderComponent<TentoMarkupRenderer>(parameters => parameters
+        var cut = Render<TentoMarkupRenderer>(parameters => parameters
             .Add(p => p.Markup, markup));
 
         // Assert container has generous padding and centering so popup is not clipped
@@ -392,7 +392,7 @@ public class TentoMarkupRendererTests : TestContext
         Services.AddTentoUI();
         const string initialCode = """<Button Type="ButtonType.Primary">Initial Label</Button>""";
 
-        var cut = RenderComponent<DemoCard>(parameters => parameters
+        var cut = Render<DemoCard>(parameters => parameters
             .Add(p => p.Title, "Immediate Update Test")
             .Add(p => p.Code, initialCode));
 

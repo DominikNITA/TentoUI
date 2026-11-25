@@ -6,7 +6,7 @@ using TentoUI;
 
 namespace TentoUI.Tests.Accessibility;
 
-public class AccessibilityChallengeTests : TestContext
+public class AccessibilityChallengeTests : BunitContext
 {
     public AccessibilityChallengeTests()
     {
@@ -31,7 +31,7 @@ public class AccessibilityChallengeTests : TestContext
     public void Modal_EscapeKey_DismissesModal_WhenMaskClosableIsTrue()
     {
         bool closed = false;
-        var cut = RenderComponent<Modal>(parameters => parameters
+        var cut = Render<Modal>(parameters => parameters
             .Add(p => p.Visible, true)
             .Add(p => p.MaskClosable, true)
             .Add(p => p.OnCancel, () => closed = true));
@@ -46,7 +46,7 @@ public class AccessibilityChallengeTests : TestContext
     public void Modal_EscapeKey_SuppressedWhenMaskClosableIsFalse_EmpiricalDefect()
     {
         bool closed = false;
-        var cut = RenderComponent<Modal>(parameters => parameters
+        var cut = Render<Modal>(parameters => parameters
             .Add(p => p.Visible, true)
             .Add(p => p.Closable, true)
             .Add(p => p.MaskClosable, false)
@@ -62,7 +62,7 @@ public class AccessibilityChallengeTests : TestContext
     [Fact]
     public void Modal_FocusTrap_InitialFocusAndTabindexContract()
     {
-        var cut = RenderComponent<Modal>(parameters => parameters
+        var cut = Render<Modal>(parameters => parameters
             .Add(p => p.Visible, true)
             .Add(p => p.Title, "Trap Dialog")
             .AddChildContent("<input id='first-input' /><button id='second-btn'>Click</button>"));
@@ -83,7 +83,7 @@ public class AccessibilityChallengeTests : TestContext
         var editContext = new EditContext(model);
         var messageStore = new ValidationMessageStore(editContext);
 
-        var cut = RenderComponent<Form>(parameters => parameters
+        var cut = Render<Form>(parameters => parameters
             .Add(p => p.EditContext, editContext)
             .AddChildContent(builder =>
             {
@@ -133,7 +133,7 @@ public class AccessibilityChallengeTests : TestContext
     {
         var model = new SampleModel(); // Username is null (required)
 
-        var cut = RenderComponent<Form>(parameters => parameters
+        var cut = Render<Form>(parameters => parameters
             .Add(p => p.Model, model)
             .AddChildContent(builder =>
             {
@@ -185,7 +185,7 @@ public class AccessibilityChallengeTests : TestContext
     [Fact]
     public void Select_InsideFormItem_LacksLabelIdAndAriaInvalid_EmpiricalDefect()
     {
-        var cut = RenderComponent<FormItem>(parameters => parameters
+        var cut = Render<FormItem>(parameters => parameters
             .Add(p => p.FieldId, "country-select")
             .Add(p => p.Label, "Country")
             .Add(p => p.Error, "Please select a country")
@@ -221,7 +221,7 @@ public class AccessibilityChallengeTests : TestContext
     [Fact]
     public void Tabs_RovingTabindex_ActiveTabHasZero_InactiveTabsHaveMinusOne()
     {
-        var cut = RenderComponent<Tabs>(parameters => parameters
+        var cut = Render<Tabs>(parameters => parameters
             .Add(p => p.DefaultActiveKey, "tab1")
             .AddChildContent(builder =>
             {
@@ -258,7 +258,7 @@ public class AccessibilityChallengeTests : TestContext
     [Fact]
     public void Tabs_KeyboardNavigation_ArrowRight_CyclesToNextTab()
     {
-        var cut = RenderComponent<Tabs>(parameters => parameters
+        var cut = Render<Tabs>(parameters => parameters
             .Add(p => p.DefaultActiveKey, "tab1")
             .AddChildContent(builder =>
             {
@@ -291,7 +291,7 @@ public class AccessibilityChallengeTests : TestContext
     [Fact]
     public void Menu_LacksTabindexAndKeyboardNavigation_EmpiricalDefect()
     {
-        var cut = RenderComponent<Menu>(parameters => parameters
+        var cut = Render<Menu>(parameters => parameters
             .Add(p => p.SelectedKey, "m1")
             .AddChildContent(builder =>
             {

@@ -8,7 +8,7 @@ using Xunit;
 
 namespace TentoUI.Tests.DataDisplay;
 
-public class QRCodeTests : TestContext
+public class QRCodeTests : BunitContext
 {
     [Fact]
     public void QRCoder_GeneratesValidMatrix()
@@ -52,7 +52,7 @@ public class QRCodeTests : TestContext
     public void QRCode_RendersValidSvg_WithViewBoxAndCrispEdges()
     {
         // Act
-        var cut = RenderComponent<QRCode>(parameters => parameters
+        var cut = Render<QRCode>(parameters => parameters
             .Add(p => p.Value, "https://github.com/DominikNITA/TentoUI")
             .Add(p => p.Size, 180)
             .Add(p => p.Color, "#1d4ed8")
@@ -80,7 +80,7 @@ public class QRCodeTests : TestContext
     public void QRCode_RendersCenterIcon_WithBackgroundCutout()
     {
         // Act
-        var cut = RenderComponent<QRCode>(parameters => parameters
+        var cut = Render<QRCode>(parameters => parameters
             .Add(p => p.Value, "https://tentoui.dev")
             .Add(p => p.Size, 160)
             .Add(p => p.Icon, "logo.png")
@@ -103,7 +103,7 @@ public class QRCodeTests : TestContext
         var refreshed = false;
 
         // Act
-        var cut = RenderComponent<QRCode>(parameters => parameters
+        var cut = Render<QRCode>(parameters => parameters
             .Add(p => p.Value, "https://tentoui.dev/auth/session")
             .Add(p => p.Status, QRCodeStatus.Expired)
             .Add(p => p.OnRefresh, () => refreshed = true));
@@ -125,7 +125,7 @@ public class QRCodeTests : TestContext
         const string markup = """<QRCode Value="https://tentoui.dev" Size="140" Color="#2563eb" />""";
 
         // Act
-        var cut = RenderComponent<TentoMarkupRenderer>(parameters => parameters
+        var cut = Render<TentoMarkupRenderer>(parameters => parameters
             .Add(p => p.Markup, markup));
 
         // Assert

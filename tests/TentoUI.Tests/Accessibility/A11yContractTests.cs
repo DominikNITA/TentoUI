@@ -1,6 +1,6 @@
 namespace TentoUI.Tests.Accessibility;
 
-public class A11yContractTests : TestContext
+public class A11yContractTests : BunitContext
 {
     public A11yContractTests()
     {
@@ -10,7 +10,7 @@ public class A11yContractTests : TestContext
     [Fact]
     public void Modal_SatisfiesAriaContract()
     {
-        var cut = RenderComponent<Modal>(parameters => parameters
+        var cut = Render<Modal>(parameters => parameters
             .Add(p => p.Visible, true)
             .Add(p => p.Title, "A11y Dialog")
             .AddChildContent("<p>Dialog body</p>"));
@@ -25,7 +25,7 @@ public class A11yContractTests : TestContext
     [Fact]
     public void Tabs_SatisfiesAriaContract()
     {
-        var cut = RenderComponent<Tabs>(parameters => parameters
+        var cut = Render<Tabs>(parameters => parameters
             .AddChildContent(builder =>
             {
                 builder.OpenComponent<TabPane>(0);
@@ -46,7 +46,7 @@ public class A11yContractTests : TestContext
     [Fact]
     public void Menu_SatisfiesAriaContract()
     {
-        var cut = RenderComponent<Menu>(parameters => parameters
+        var cut = Render<Menu>(parameters => parameters
             .AddChildContent(builder =>
             {
                 builder.OpenComponent<MenuItem>(0);
@@ -65,7 +65,7 @@ public class A11yContractTests : TestContext
     [Fact]
     public void SubMenu_SatisfiesAriaContract()
     {
-        var cut = RenderComponent<Menu>(parameters => parameters
+        var cut = Render<Menu>(parameters => parameters
             .AddChildContent(builder =>
             {
                 builder.OpenComponent<SubMenu>(0);
@@ -82,7 +82,7 @@ public class A11yContractTests : TestContext
     [Fact]
     public void FormItem_SatisfiesAriaContract()
     {
-        var cut = RenderComponent<FormItem>(parameters => parameters
+        var cut = Render<FormItem>(parameters => parameters
             .Add(p => p.FieldId, "username")
             .Add(p => p.Label, "Username")
             .Add(p => p.Error, "Username is required")
@@ -103,7 +103,7 @@ public class A11yContractTests : TestContext
     [Fact]
     public void Spin_SatisfiesAriaContract()
     {
-        var cut = RenderComponent<Spin>(parameters => parameters
+        var cut = Render<Spin>(parameters => parameters
             .Add(p => p.Spinning, true));
 
         var markup = cut.Markup;
@@ -114,11 +114,11 @@ public class A11yContractTests : TestContext
     [Fact]
     public void Alert_SatisfiesAriaContract()
     {
-        var alertCut = RenderComponent<Alert>(parameters => parameters
+        var alertCut = Render<Alert>(parameters => parameters
             .Add(p => p.Type, AlertType.Error)
             .Add(p => p.Message, "Critical Failure"));
 
-        var statusCut = RenderComponent<Alert>(parameters => parameters
+        var statusCut = Render<Alert>(parameters => parameters
             .Add(p => p.Type, AlertType.Info)
             .Add(p => p.Message, "Informational note"));
 
@@ -129,7 +129,7 @@ public class A11yContractTests : TestContext
     [Fact]
     public void Checkbox_SatisfiesAriaContract()
     {
-        var cut = RenderComponent<Checkbox>(parameters => parameters
+        var cut = Render<Checkbox>(parameters => parameters
             .Add(p => p.Checked, true)
             .AddChildContent("Accept Terms"));
 
@@ -141,7 +141,7 @@ public class A11yContractTests : TestContext
     [Fact]
     public void Switch_SatisfiesAriaContract()
     {
-        var cut = RenderComponent<Switch>(parameters => parameters
+        var cut = Render<Switch>(parameters => parameters
             .Add(p => p.Checked, true));
 
         var markup = cut.Markup;

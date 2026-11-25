@@ -2,7 +2,7 @@ using Microsoft.Extensions.DependencyInjection;
 
 namespace TentoUI.Tests.Feedback;
 
-public class FeedbackTests : TestContext
+public class FeedbackTests : BunitContext
 {
     public FeedbackTests()
     {
@@ -13,7 +13,7 @@ public class FeedbackTests : TestContext
     [Fact]
     public void Modal_WhenVisible_RendersBackdropAndDialog()
     {
-        var cut = RenderComponent<Modal>(parameters => parameters
+        var cut = Render<Modal>(parameters => parameters
             .Add(p => p.Visible, true)
             .Add(p => p.Title, "Confirm Action")
             .AddChildContent("Modal Body Content"));
@@ -28,7 +28,7 @@ public class FeedbackTests : TestContext
     [Fact]
     public void Modal_WhenInvisible_DoesNotRender()
     {
-        var cut = RenderComponent<Modal>(parameters => parameters
+        var cut = Render<Modal>(parameters => parameters
             .Add(p => p.Visible, false)
             .AddChildContent("Invisible Body"));
 
@@ -38,7 +38,7 @@ public class FeedbackTests : TestContext
     [Fact]
     public void Modal_Closable_RendersCloseButtonWithEscapeDismiss()
     {
-        var cut = RenderComponent<Modal>(parameters => parameters
+        var cut = Render<Modal>(parameters => parameters
             .Add(p => p.Visible, true)
             .Add(p => p.Closable, true));
 
@@ -51,7 +51,7 @@ public class FeedbackTests : TestContext
     public void Modal_Footer_RendersOkAndCancelButtons()
     {
         bool okClicked = false;
-        var cut = RenderComponent<Modal>(parameters => parameters
+        var cut = Render<Modal>(parameters => parameters
             .Add(p => p.Visible, true)
             .Add(p => p.OkText, "Save Changes")
             .Add(p => p.CancelText, "Discard")
@@ -69,7 +69,7 @@ public class FeedbackTests : TestContext
     [Fact]
     public void Modal_NumericWidth_AppendsPxAndConstrainsWidth()
     {
-        var cut = RenderComponent<Modal>(parameters => parameters
+        var cut = Render<Modal>(parameters => parameters
             .Add(p => p.Visible, true)
             .Add(p => p.Width, "500")
             .AddChildContent("Modal Body"));
@@ -86,7 +86,7 @@ public class FeedbackTests : TestContext
     [InlineData(AlertType.Error, "bg-rose-50", "alert")]
     public void Alert_SemanticVariants_ApplyCorrectColorsAndAriaRoles(AlertType type, string bgClass, string ariaRole)
     {
-        var cut = RenderComponent<Alert>(parameters => parameters
+        var cut = Render<Alert>(parameters => parameters
             .Add(p => p.Type, type)
             .Add(p => p.Message, "Alert notification"));
 
@@ -98,14 +98,14 @@ public class FeedbackTests : TestContext
     [Fact]
     public void Alert_ShowIcon_ControlsIconVisibilityEvenWithDescription()
     {
-        var withoutIcon = RenderComponent<Alert>(parameters => parameters
+        var withoutIcon = Render<Alert>(parameters => parameters
             .Add(p => p.Message, "Title")
             .Add(p => p.Description, "Some description")
             .Add(p => p.ShowIcon, false));
 
         withoutIcon.FindAll("svg").Should().BeEmpty();
 
-        var withIcon = RenderComponent<Alert>(parameters => parameters
+        var withIcon = Render<Alert>(parameters => parameters
             .Add(p => p.Message, "Title")
             .Add(p => p.Description, "Some description")
             .Add(p => p.ShowIcon, true));
@@ -116,7 +116,7 @@ public class FeedbackTests : TestContext
     [Fact]
     public void Spin_RendersRoleStatusAndAriaLivePolite()
     {
-        var cut = RenderComponent<Spin>(parameters => parameters
+        var cut = Render<Spin>(parameters => parameters
             .Add(p => p.Spinning, true)
             .Add(p => p.Tip, "Loading data...")
             .AddChildContent("<div>Protected Content</div>"));
@@ -130,7 +130,7 @@ public class FeedbackTests : TestContext
     public void MessageService_DispatchesToastMessages()
     {
         var service = Services.GetRequiredService<IMessageService>();
-        var cut = RenderComponent<MessageHost>();
+        var cut = Render<MessageHost>();
 
         service.Success("Saved item successfully");
 
@@ -141,7 +141,7 @@ public class FeedbackTests : TestContext
     [Fact]
     public void Tooltip_RendersTriggerAndTooltipContent()
     {
-        var cut = RenderComponent<Tooltip>(parameters => parameters
+        var cut = Render<Tooltip>(parameters => parameters
             .Add(p => p.Title, "Helpful hint")
             .Add(p => p.Visible, true)
             .AddChildContent("<button>Hover me</button>"));

@@ -1,11 +1,11 @@
 namespace TentoUI.Tests.General;
 
-public class IconAndDividerTests : TestContext
+public class IconAndDividerTests : BunitContext
 {
     [Fact]
     public void Icon_KnownIconName_RendersSvgPath()
     {
-        var cut = RenderComponent<Icon>(parameters => parameters
+        var cut = Render<Icon>(parameters => parameters
             .Add(p => p.Name, IconNames.Check)
             .Add(p => p.Size, 20)
             .Add(p => p.AriaLabel, "Completed successfully"));
@@ -37,7 +37,7 @@ public class IconAndDividerTests : TestContext
     [InlineData("@IconNames.X")]
     public void Icon_ResolvesVariationsWithoutFallbackCircle(string iconName)
     {
-        var cut = RenderComponent<Icon>(parameters => parameters
+        var cut = Render<Icon>(parameters => parameters
             .Add(p => p.Name, iconName));
 
         var svg = cut.Find("svg");
@@ -48,7 +48,7 @@ public class IconAndDividerTests : TestContext
     [Fact]
     public void Icon_WithSpin_AddsAnimateSpinClass()
     {
-        var cut = RenderComponent<Icon>(parameters => parameters
+        var cut = Render<Icon>(parameters => parameters
             .Add(p => p.Name, IconNames.Loader)
             .Add(p => p.Spin, true));
 
@@ -59,7 +59,7 @@ public class IconAndDividerTests : TestContext
     [Fact]
     public void Divider_Horizontal_RendersDefaultDivider()
     {
-        var cut = RenderComponent<Divider>();
+        var cut = Render<Divider>();
         var el = cut.Find("div");
         el.ClassList.Should().Contain("tento-divider");
         el.ClassList.Should().Contain("w-full");
@@ -68,7 +68,7 @@ public class IconAndDividerTests : TestContext
     [Fact]
     public void Divider_Vertical_RendersVerticalDivider()
     {
-        var cut = RenderComponent<Divider>(parameters => parameters
+        var cut = Render<Divider>(parameters => parameters
             .Add(p => p.Type, DividerType.Vertical));
 
         var el = cut.Find("div");
@@ -79,7 +79,7 @@ public class IconAndDividerTests : TestContext
     [Fact]
     public void Divider_WithText_RendersChildContent()
     {
-        var cut = RenderComponent<Divider>(parameters => parameters
+        var cut = Render<Divider>(parameters => parameters
             .Add(p => p.Orientation, DividerOrientation.Center)
             .AddChildContent("OR"));
 

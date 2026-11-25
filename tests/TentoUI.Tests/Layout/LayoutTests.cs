@@ -1,11 +1,11 @@
 namespace TentoUI.Tests.Layout;
 
-public class LayoutTests : TestContext
+public class LayoutTests : BunitContext
 {
     [Fact]
     public void Layout_WithoutSider_RendersFlexColumnSection()
     {
-        var cut = RenderComponent<TentoUI.Layout>(parameters => parameters
+        var cut = Render<TentoUI.Layout>(parameters => parameters
             .AddChildContent("<div>Content</div>"));
 
         var section = cut.Find("section");
@@ -15,7 +15,7 @@ public class LayoutTests : TestContext
     [Fact]
     public void Layout_WithSider_RendersFlexRowSection()
     {
-        var cut = RenderComponent<TentoUI.Layout>(parameters => parameters
+        var cut = Render<TentoUI.Layout>(parameters => parameters
             .AddChildContent(builder =>
             {
                 builder.OpenComponent<Sider>(0);
@@ -30,7 +30,7 @@ public class LayoutTests : TestContext
     [Fact]
     public void Sider_WhenCollapsible_RendersWithSpecifiedWidthsAndAriaExpanded()
     {
-        var cut = RenderComponent<Sider>(parameters => parameters
+        var cut = Render<Sider>(parameters => parameters
             .Add(p => p.Collapsible, true)
             .Add(p => p.Collapsed, false)
             .Add(p => p.Width, "240px")
@@ -45,7 +45,7 @@ public class LayoutTests : TestContext
     [Fact]
     public void Sider_WhenCollapsed_UsesCollapsedWidth()
     {
-        var cut = RenderComponent<Sider>(parameters => parameters
+        var cut = Render<Sider>(parameters => parameters
             .Add(p => p.Collapsible, true)
             .Add(p => p.Collapsed, true)
             .Add(p => p.Width, "240px")
@@ -60,13 +60,13 @@ public class LayoutTests : TestContext
     [Fact]
     public void HeaderFooterAndContent_RenderSemanticTags()
     {
-        var headerCut = RenderComponent<Header>(p => p.AddChildContent("Header Content"));
+        var headerCut = Render<Header>(p => p.AddChildContent("Header Content"));
         headerCut.Find("header").Should().NotBeNull();
 
-        var footerCut = RenderComponent<Footer>(p => p.AddChildContent("Footer Content"));
+        var footerCut = Render<Footer>(p => p.AddChildContent("Footer Content"));
         footerCut.Find("footer").Should().NotBeNull();
 
-        var contentCut = RenderComponent<Content>(p => p.AddChildContent("Main Body"));
+        var contentCut = Render<Content>(p => p.AddChildContent("Main Body"));
         contentCut.Find("main").Should().NotBeNull();
         contentCut.Find("main").ClassList.Should().Contain("flex-1");
     }
@@ -74,7 +74,7 @@ public class LayoutTests : TestContext
     [Fact]
     public void Grid_RowAndCol_Render24ColumnLayoutClasses()
     {
-        var cut = RenderComponent<Row>(parameters => parameters
+        var cut = Render<Row>(parameters => parameters
             .Add(p => p.Gutter, (16, 16))
             .AddChildContent(builder =>
             {
@@ -95,7 +95,7 @@ public class LayoutTests : TestContext
     [Fact]
     public void Space_RendersFlexContainerWithGap()
     {
-        var cut = RenderComponent<Space>(parameters => parameters
+        var cut = Render<Space>(parameters => parameters
             .Add(p => p.Direction, SpaceDirection.Horizontal)
             .Add(p => p.Size, SpaceSize.Middle)
             .AddChildContent("<span>A</span><span>B</span>"));

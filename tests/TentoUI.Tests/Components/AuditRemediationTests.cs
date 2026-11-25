@@ -9,7 +9,7 @@ using Xunit;
 
 namespace TentoUI.Tests.Components;
 
-public class AuditRemediationTests : TestContext
+public class AuditRemediationTests : BunitContext
 {
     public AuditRemediationTests()
     {
@@ -41,7 +41,7 @@ public class AuditRemediationTests : TestContext
     public void Form_WithoutModelOrEditContext_RendersGracefullyWithoutCrashing()
     {
         // Must not throw InvalidOperationException: EditForm requires either a Model parameter, or an EditContext parameter
-        Action act = () => RenderComponent<Form>(p => p
+        Action act = () => Render<Form>(p => p
             .AddChildContent("<div id='test-content'>Form Inner Content</div>"));
 
         act.Should().NotThrow();
@@ -51,7 +51,7 @@ public class AuditRemediationTests : TestContext
     public void StepperForm_WithoutModel_RendersGracefullyWithoutCrashing()
     {
         // Must not throw InvalidOperationException
-        Action act = () => RenderComponent<StepperForm<object>>(p => p
+        Action act = () => Render<StepperForm<object>>(p => p
             .AddChildContent(builder =>
             {
                 builder.OpenComponent<StepperFormStep>(0);
@@ -67,12 +67,12 @@ public class AuditRemediationTests : TestContext
     public void Switch_A11y_RendersAccessibleName()
     {
         // 1. Fallback accessible name
-        var cut1 = RenderComponent<Switch>();
+        var cut1 = Render<Switch>();
         var button1 = cut1.Find("button[role='switch']");
         button1.GetAttribute("aria-label").Should().Be("Toggle switch");
 
         // 2. Custom AriaLabel parameter
-        var cut2 = RenderComponent<Switch>(p => p.Add(x => x.AriaLabel, "Enable dark mode"));
+        var cut2 = Render<Switch>(p => p.Add(x => x.AriaLabel, "Enable dark mode"));
         var button2 = cut2.Find("button[role='switch']");
         button2.GetAttribute("aria-label").Should().Be("Enable dark mode");
     }
@@ -80,7 +80,7 @@ public class AuditRemediationTests : TestContext
     [Fact]
     public void Switch_InsideFormItem_InheritsLabelForAria()
     {
-        var cut = RenderComponent<FormItem>(p => p
+        var cut = Render<FormItem>(p => p
             .Add(x => x.Label, "Push Notifications")
             .AddChildContent(builder =>
             {
@@ -96,16 +96,16 @@ public class AuditRemediationTests : TestContext
     public void Progress_And_Gauge_RenderAccessibleNames()
     {
         // Progress
-        var progCut = RenderComponent<Progress>(p => p.Add(x => x.Percent, 75));
+        var progCut = Render<Progress>(p => p.Add(x => x.Percent, 75));
         progCut.Find("div[role='progressbar']").GetAttribute("aria-label").Should().Be("Progress");
 
-        var customProgCut = RenderComponent<Progress>(p => p
+        var customProgCut = Render<Progress>(p => p
             .Add(x => x.Percent, 40)
             .Add(x => x.AriaLabel, "Upload progress"));
         customProgCut.Find("div[role='progressbar']").GetAttribute("aria-label").Should().Be("Upload progress");
 
         // Gauge
-        var gaugeCut = RenderComponent<Gauge>(p => p
+        var gaugeCut = Render<Gauge>(p => p
             .Add(x => x.Value, 82)
             .Add(x => x.AriaLabel, "CPU utilization"));
         gaugeCut.Find("div[role='meter']").GetAttribute("aria-label").Should().Be("CPU utilization");
@@ -114,7 +114,7 @@ public class AuditRemediationTests : TestContext
     [Fact]
     public void Carousel_Dots_AreWrappedInTablist()
     {
-        var cut = RenderComponent<Carousel>(p => p
+        var cut = Render<Carousel>(p => p
             .Add(x => x.Dots, true)
             .AddChildContent(builder =>
             {
@@ -137,7 +137,7 @@ public class AuditRemediationTests : TestContext
     [Fact]
     public void Splitter_DoesNotNestInteractiveButtonsInsideSeparator()
     {
-        var cut = RenderComponent<Splitter>(p => p
+        var cut = Render<Splitter>(p => p
             .Add(x => x.Collapsible, true)
             .AddChildContent(builder =>
             {
@@ -161,14 +161,14 @@ public class AuditRemediationTests : TestContext
     [Fact]
     public void Badge_SupportsBadgeStatusEnum_AndCustomText()
     {
-        var cut = RenderComponent<Badge>(p => p
+        var cut = Render<Badge>(p => p
             .Add(x => x.Status, BadgeStatus.Success)
             .Add(x => x.Text, "Active Deployment"));
 
         cut.Markup.Should().Contain("bg-emerald-500");
         cut.Markup.Should().Contain("Active Deployment");
 
-        var processingCut = RenderComponent<Badge>(p => p
+        var processingCut = Render<Badge>(p => p
             .Add(x => x.Status, "BadgeStatus.Processing")
             .Add(x => x.Text, "Building"));
 
@@ -180,7 +180,7 @@ public class AuditRemediationTests : TestContext
     public void Rate_SupportsDoubleAndHalfStars()
     {
         double rating = 3.5;
-        var cut = RenderComponent<Rate>(p => p
+        var cut = Render<Rate>(p => p
             .Add(x => x.Value, rating)
             .Add(x => x.AllowHalf, true)
             .Add(x => x.Count, 5)
@@ -198,7 +198,7 @@ public class AuditRemediationTests : TestContext
     [Fact]
     public void Statistic_SupportsPrefixText_And_SuffixText()
     {
-        var cut = RenderComponent<Statistic>(p => p
+        var cut = Render<Statistic>(p => p
             .Add(x => x.Title, "Revenue")
             .Add(x => x.Value, 12500)
             .Add(x => x.PrefixText, "$")
@@ -213,7 +213,7 @@ public class AuditRemediationTests : TestContext
     public void NumberInput_AliasInstantiatesSuccessfully()
     {
         double val = 42;
-        var cut = RenderComponent<NumberInput<double>>(p => p
+        var cut = Render<NumberInput<double>>(p => p
             .Add(x => x.Value, val)
             .Add(x => x.Min, 0.0)
             .Add(x => x.Max, 100.0)
@@ -228,7 +228,7 @@ public class AuditRemediationTests : TestContext
     [Fact]
     public void TentoConfigProvider_SupportsInheritFontFamily_AndSyncBodyTheme()
     {
-        var cut = RenderComponent<TentoConfigProvider>(p => p
+        var cut = Render<TentoConfigProvider>(p => p
             .Add(x => x.InheritFontFamily, true)
             .Add(x => x.DarkMode, true)
             .AddChildContent("<p>Themed App</p>"));
@@ -244,7 +244,7 @@ public class AuditRemediationTests : TestContext
         var plannedOpen = JSInterop.SetupVoid("tentoModal.open", _ => true);
         var plannedClose = JSInterop.SetupVoid("tentoModal.close", _ => true);
 
-        var cut = RenderComponent<Modal>(p => p
+        var cut = Render<Modal>(p => p
             .Add(x => x.Visible, true)
             .Add(x => x.Title, "Accessible Modal")
             .AddChildContent("<p>Modal content</p>"));
@@ -253,7 +253,7 @@ public class AuditRemediationTests : TestContext
         plannedOpen.Invocations.Should().HaveCount(1);
 
         // Hide modal
-        cut.SetParametersAndRender(p => p.Add(x => x.Visible, false));
+        cut.Render(p => p.Add(x => x.Visible, false));
         plannedClose.Invocations.Should().HaveCount(1);
     }
 }

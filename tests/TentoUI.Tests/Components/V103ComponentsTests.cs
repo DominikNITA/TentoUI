@@ -8,7 +8,7 @@ using Xunit;
 
 namespace TentoUI.Tests.Components;
 
-public class V103ComponentsTests : TestContext
+public class V103ComponentsTests : BunitContext
 {
     public V103ComponentsTests()
     {
@@ -31,7 +31,7 @@ public class V103ComponentsTests : TestContext
 
         KanbanCardMoveArgs<KanbanCardItem>? moveResult = null;
 
-        var cut = RenderComponent<KanbanBoard<KanbanCardItem>>(p => p
+        var cut = Render<KanbanBoard<KanbanCardItem>>(p => p
             .Add(x => x.Columns, columns)
             .Add(x => x.Items, cards)
             .Add(x => x.OnCardMove, EventCallback.Factory.Create<KanbanCardMoveArgs<KanbanCardItem>>(this, args => moveResult = args)));
@@ -55,7 +55,7 @@ public class V103ComponentsTests : TestContext
         string? addedCol = null;
         var columns = new[] { new KanbanColumnDefinition("todo", "To Do") };
 
-        var cut = RenderComponent<KanbanBoard<KanbanCardItem>>(p => p
+        var cut = Render<KanbanBoard<KanbanCardItem>>(p => p
             .Add(x => x.Columns, columns)
             .Add(x => x.ShowAddButton, true)
             .Add(x => x.OnAddCard, EventCallback.Factory.Create<string>(this, col => addedCol = col)));
@@ -70,7 +70,7 @@ public class V103ComponentsTests : TestContext
     public void FormWizard_AdvancesStepWhenValidationPasses()
     {
         int currentStep = 0;
-        var cut = RenderComponent<FormWizard>(p => p
+        var cut = Render<FormWizard>(p => p
             .Add(x => x.CurrentStep, currentStep)
             .Add(x => x.CurrentStepChanged, EventCallback.Factory.Create<int>(this, s => currentStep = s))
             .AddChildContent(b =>
@@ -98,7 +98,7 @@ public class V103ComponentsTests : TestContext
     public void FormWizard_CancelsStepTransitionWhenBeforeStepChangeReturnsFalse()
     {
         int currentStep = 0;
-        var cut = RenderComponent<FormWizard>(p => p
+        var cut = Render<FormWizard>(p => p
             .Add(x => x.CurrentStep, currentStep)
             .Add(x => x.BeforeStepChange, new Func<WizardStepChangeArgs, Task<bool>>(_ => Task.FromResult(false)))
             .AddChildContent(b =>
@@ -120,7 +120,7 @@ public class V103ComponentsTests : TestContext
     public void FormWizard_InvokesOnFinishOnLastStep()
     {
         bool finished = false;
-        var cut = RenderComponent<FormWizard>(p => p
+        var cut = Render<FormWizard>(p => p
             .Add(x => x.CurrentStep, 1)
             .Add(x => x.OnFinish, EventCallback.Factory.Create(this, () => finished = true))
             .AddChildContent(b =>
@@ -150,7 +150,7 @@ public class V103ComponentsTests : TestContext
     {
         var model = new TestStepperModel { Name = "Alice", Email = "alice@example.com" };
 
-        var cut = RenderComponent<StepperForm<TestStepperModel>>(p => p
+        var cut = Render<StepperForm<TestStepperModel>>(p => p
             .Add(x => x.Model, model)
             .Add(x => x.Layout, StepperFormLayout.Vertical)
             .AddChildContent(b =>
@@ -170,7 +170,7 @@ public class V103ComponentsTests : TestContext
     public void AudioPlayer_TogglesPlaybackAndFormatsTime()
     {
         bool playing = false;
-        var cut = RenderComponent<AudioPlayer>(p => p
+        var cut = Render<AudioPlayer>(p => p
             .Add(x => x.Title, "Podcast Ep 1")
             .Add(x => x.Duration, 120.0)
             .Add(x => x.IsPlaying, playing)
@@ -190,7 +190,7 @@ public class V103ComponentsTests : TestContext
     public void AudioPlayer_SeeksAndSkips()
     {
         double currentTime = 30.0;
-        var cut = RenderComponent<AudioPlayer>(p => p
+        var cut = Render<AudioPlayer>(p => p
             .Add(x => x.Duration, 100.0)
             .Add(x => x.CurrentTime, currentTime)
             .Add(x => x.CurrentTimeChanged, EventCallback.Factory.Create<double>(this, t => currentTime = t)));
@@ -208,7 +208,7 @@ public class V103ComponentsTests : TestContext
     public void Voiceform_CalculatesActiveBarsAndSeeks()
     {
         double currentTime = 0.0;
-        var cut = RenderComponent<Voiceform>(p => p
+        var cut = Render<Voiceform>(p => p
             .Add(x => x.Duration, 100.0)
             .Add(x => x.CurrentTime, currentTime)
             .Add(x => x.CurrentTimeChanged, EventCallback.Factory.Create<double>(this, t => currentTime = t)));
@@ -227,7 +227,7 @@ public class V103ComponentsTests : TestContext
     [Fact]
     public void Voiceform_RendersRecordingMode()
     {
-        var cut = RenderComponent<Voiceform>(p => p
+        var cut = Render<Voiceform>(p => p
             .Add(x => x.IsRecording, true)
             .Add(x => x.Variant, VoiceformVariant.Recording));
 
@@ -240,7 +240,7 @@ public class V103ComponentsTests : TestContext
     {
         bool isRecording = true;
         bool stopped = false;
-        var cut = RenderComponent<Voiceform>(p => p
+        var cut = Render<Voiceform>(p => p
             .Add(x => x.IsRecording, isRecording)
             .Add(x => x.IsRecordingChanged, EventCallback.Factory.Create<bool>(this, r => isRecording = r))
             .Add(x => x.OnStopRecording, EventCallback.Factory.Create(this, () => stopped = true)));

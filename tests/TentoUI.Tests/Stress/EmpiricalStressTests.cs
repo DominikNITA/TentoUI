@@ -11,7 +11,7 @@ using Xunit;
 
 namespace TentoUI.Tests.Stress;
 
-public class EmpiricalStressTests : TestContext
+public class EmpiricalStressTests : BunitContext
 {
     public record TestModel(int Id, string? Name);
 
@@ -23,7 +23,7 @@ public class EmpiricalStressTests : TestContext
     public void DatePicker_ExtremeDate_MaxValue_ShouldNotThrowOnOpen()
     {
         // DatePicker with DateTime.MaxValue (9999-12-31)
-        var cut = RenderComponent<DatePicker>(parameters => parameters
+        var cut = Render<DatePicker>(parameters => parameters
             .Add(p => p.Value, DateTime.MaxValue));
 
         // Click trigger wrapper to open popover
@@ -37,7 +37,7 @@ public class EmpiricalStressTests : TestContext
     public void DatePicker_ExtremeDate_MinValue_ShouldNotThrowOnOpen()
     {
         // DatePicker with DateTime.MinValue (0001-01-01)
-        var cut = RenderComponent<DatePicker>(parameters => parameters
+        var cut = Render<DatePicker>(parameters => parameters
             .Add(p => p.Value, DateTime.MinValue));
 
         var trigger = cut.Find(".tento-datepicker > div");
@@ -49,7 +49,7 @@ public class EmpiricalStressTests : TestContext
     [Fact]
     public void DatePicker_ExtremeDate_NextMonthOnYear9999_ShouldNotThrow()
     {
-        var cut = RenderComponent<DatePicker>(parameters => parameters
+        var cut = Render<DatePicker>(parameters => parameters
             .Add(p => p.Value, new DateTime(9999, 12, 1)));
 
         var trigger = cut.Find(".tento-datepicker > div");
@@ -64,7 +64,7 @@ public class EmpiricalStressTests : TestContext
     [Fact]
     public void DatePicker_ExtremeDate_PrevMonthOnYear1_ShouldNotThrow()
     {
-        var cut = RenderComponent<DatePicker>(parameters => parameters
+        var cut = Render<DatePicker>(parameters => parameters
             .Add(p => p.Value, new DateTime(1, 1, 1)));
 
         var trigger = cut.Find(".tento-datepicker > div");
@@ -83,7 +83,7 @@ public class EmpiricalStressTests : TestContext
     [Fact]
     public void Table_NullDataSource_RendersEmptyTableGracefully()
     {
-        var cut = RenderComponent<Table<TestModel>>(parameters => parameters
+        var cut = Render<Table<TestModel>>(parameters => parameters
             .Add(p => p.DataSource, (IEnumerable<TestModel>?)null)
             .Add(p => p.Columns, (RenderFragment)(builder =>
             {
@@ -99,7 +99,7 @@ public class EmpiricalStressTests : TestContext
     [Fact]
     public void Table_EmptyDataSource_WithPagination_RendersProperPageCounts()
     {
-        var cut = RenderComponent<Table<TestModel>>(parameters => parameters
+        var cut = Render<Table<TestModel>>(parameters => parameters
             .Add(p => p.DataSource, Enumerable.Empty<TestModel>())
             .Add(p => p.ShowPagination, true)
             .Add(p => p.Columns, (RenderFragment)(builder =>
@@ -120,7 +120,7 @@ public class EmpiricalStressTests : TestContext
     public void Table_ZeroPageSize_DoesNotThrow()
     {
         var data = new System.Collections.Generic.List<TestModel> { new(1, "Alice"), new(2, "Bob") };
-        var cut = RenderComponent<Table<TestModel>>(parameters => parameters
+        var cut = Render<Table<TestModel>>(parameters => parameters
             .Add(p => p.DataSource, (IEnumerable<TestModel>)data)
             .Add(p => p.PageSize, 0)
             .Add(p => p.ShowPagination, true)
@@ -145,7 +145,7 @@ public class EmpiricalStressTests : TestContext
             new(3, "Alice")
         };
 
-        var cut = RenderComponent<Table<TestModel>>(parameters => parameters
+        var cut = Render<Table<TestModel>>(parameters => parameters
             .Add(p => p.DataSource, (IEnumerable<TestModel>)data)
             .Add(p => p.Columns, (RenderFragment)(builder =>
             {
@@ -168,7 +168,7 @@ public class EmpiricalStressTests : TestContext
     [Fact]
     public void Select_NullDataSource_OpensDropdownGracefully()
     {
-        var cut = RenderComponent<Select<int, OptionItem>>(parameters => parameters
+        var cut = Render<Select<int, OptionItem>>(parameters => parameters
             .Add(p => p.DataSource, (IEnumerable<OptionItem>?)null));
 
         var trigger = cut.Find("[role='combobox']");
@@ -181,7 +181,7 @@ public class EmpiricalStressTests : TestContext
     [Fact]
     public void Select_EmptyDataSource_KeyboardNavigation_DoesNotThrow()
     {
-        var cut = RenderComponent<Select<int, OptionItem>>(parameters => parameters
+        var cut = Render<Select<int, OptionItem>>(parameters => parameters
             .Add(p => p.DataSource, Enumerable.Empty<OptionItem>()));
 
         var selectDiv = cut.Find(".tento-select");
@@ -203,7 +203,7 @@ public class EmpiricalStressTests : TestContext
         var items = new System.Collections.Generic.List<OptionItem> { new(1, "First"), new(2, "Second") };
         IEnumerable<int>? selectedValues = null;
 
-        var cut = RenderComponent<Select<int, OptionItem>>(parameters => parameters
+        var cut = Render<Select<int, OptionItem>>(parameters => parameters
             .Add(p => p.Mode, SelectMode.Multiple)
             .Add(p => p.DataSource, (IEnumerable<OptionItem>)items)
             .Add(p => p.ValueProperty, x => x.Id)
@@ -236,7 +236,7 @@ public class EmpiricalStressTests : TestContext
     [InlineData(100, "h6")]
     public void Typography_Title_ClampsExtremeLevels(int level, string expectedTag)
     {
-        var cut = RenderComponent<Title>(parameters => parameters
+        var cut = Render<Title>(parameters => parameters
             .Add(p => p.Level, level)
             .AddChildContent("Boundary Test"));
 
@@ -250,7 +250,7 @@ public class EmpiricalStressTests : TestContext
     [InlineData(50)]
     public void Grid_Col_ExtremeSpans_RendersWithoutCrashing(int span)
     {
-        var cut = RenderComponent<Col>(parameters => parameters
+        var cut = Render<Col>(parameters => parameters
             .Add(p => p.Span, span)
             .AddChildContent("Col Content"));
 
@@ -265,7 +265,7 @@ public class EmpiricalStressTests : TestContext
     public void Button_RapidClicks_WhenLoading_SuppressesAllClicks()
     {
         int clickCount = 0;
-        var cut = RenderComponent<Button>(parameters => parameters
+        var cut = Render<Button>(parameters => parameters
             .Add(p => p.Loading, true)
             .Add(p => p.OnClick, EventCallback.Factory.Create<MouseEventArgs>(this, () => clickCount++))
             .AddChildContent("Submit"));
@@ -283,7 +283,7 @@ public class EmpiricalStressTests : TestContext
     public void Button_RapidClicks_WhenDisabled_SuppressesAllClicks()
     {
         int clickCount = 0;
-        var cut = RenderComponent<Button>(parameters => parameters
+        var cut = Render<Button>(parameters => parameters
             .Add(p => p.Disabled, true)
             .Add(p => p.OnClick, EventCallback.Factory.Create<MouseEventArgs>(this, () => clickCount++))
             .AddChildContent("Submit"));
@@ -328,7 +328,7 @@ public class EmpiricalStressTests : TestContext
     [Fact]
     public void Tabs_HandleKeyDown_WithEmptyPanes_DoesNotThrow()
     {
-        var cut = RenderComponent<Tabs>();
+        var cut = Render<Tabs>();
         var nav = cut.Find(".tento-tabs-nav");
 
         Action act = () =>
@@ -372,7 +372,7 @@ public class EmpiricalStressTests : TestContext
         var customService = new CustomModalService();
         Services.AddSingleton<IModalService>(customService);
 
-        var cut = RenderComponent<ModalHost>();
+        var cut = Render<ModalHost>();
 
         // Trigger a modal
         _ = customService.ConfirmAsync("Test", "Content");

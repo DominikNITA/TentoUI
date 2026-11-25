@@ -2,7 +2,7 @@ using Microsoft.Extensions.DependencyInjection;
 
 namespace TentoUI.Tests.Components;
 
-public class HighValueComponentsTests : TestContext
+public class HighValueComponentsTests : BunitContext
 {
     [Fact]
     public void NotificationService_And_NotificationHost_RenderAndClose()
@@ -10,7 +10,7 @@ public class HighValueComponentsTests : TestContext
         var service = new NotificationService();
         Services.AddSingleton<INotificationService>(service);
 
-        var cut = RenderComponent<NotificationHost>();
+        var cut = Render<NotificationHost>();
 
         var notif = service.Success("Deployment Succeeded", "All 5 nodes upgraded.");
         cut.Render();
@@ -35,7 +35,7 @@ public class HighValueComponentsTests : TestContext
             new SegmentedOption<string>("monthly", "Monthly", Disabled: true)
         };
 
-        var cut = RenderComponent<Segmented<string>>(parameters => parameters
+        var cut = Render<Segmented<string>>(parameters => parameters
             .Add(p => p.Value, selected)
             .Add(p => p.Options, options)
             .Add(p => p.ValueChanged, EventCallback.Factory.Create<string>(this, val => selected = val)));
@@ -57,7 +57,7 @@ public class HighValueComponentsTests : TestContext
     public void AutoComplete_FilterSuggestionsAndSelect()
     {
         string selectedText = string.Empty;
-        var cut = RenderComponent<AutoComplete>(parameters => parameters
+        var cut = Render<AutoComplete>(parameters => parameters
             .Add(p => p.SimpleOptions, new[] { "Apple", "Banana", "Apricot", "Berry" })
             .Add(p => p.OnSelect, EventCallback.Factory.Create<string>(this, val => selectedText = val)));
 
@@ -75,7 +75,7 @@ public class HighValueComponentsTests : TestContext
     public void TimePicker_PopupAndSelection()
     {
         TimeOnly? selectedTime = null;
-        var cut = RenderComponent<TimePicker>(parameters => parameters
+        var cut = Render<TimePicker>(parameters => parameters
             .Add(p => p.Value, selectedTime)
             .Add(p => p.ValueChanged, EventCallback.Factory.Create<TimeOnly?>(this, t => selectedTime = t)));
 
@@ -94,7 +94,7 @@ public class HighValueComponentsTests : TestContext
     public void Carousel_PanelsAndNavigation()
     {
         int currentIndex = 0;
-        var cut = RenderComponent<Carousel>(parameters => parameters
+        var cut = Render<Carousel>(parameters => parameters
             .Add(p => p.CurrentIndex, currentIndex)
             .Add(p => p.Arrows, true)
             .Add(p => p.CurrentIndexChanged, EventCallback.Factory.Create<int>(this, idx => currentIndex = idx))
@@ -119,7 +119,7 @@ public class HighValueComponentsTests : TestContext
     [Fact]
     public void Image_PreviewModal_OpensAndCloses()
     {
-        var cut = RenderComponent<Image>(parameters => parameters
+        var cut = Render<Image>(parameters => parameters
             .Add(p => p.Src, "https://example.com/photo.jpg")
             .Add(p => p.Preview, true));
 
@@ -138,7 +138,7 @@ public class HighValueComponentsTests : TestContext
     public void FloatButton_And_FloatButtonGroup_RenderProperly()
     {
         bool clicked = false;
-        var cut = RenderComponent<FloatButtonGroup>(p => p.AddChildContent(b =>
+        var cut = Render<FloatButtonGroup>(p => p.AddChildContent(b =>
         {
             b.OpenComponent<FloatButton>(0);
             b.AddAttribute(1, "Icon", IconNames.HelpCircle);
@@ -155,7 +155,7 @@ public class HighValueComponentsTests : TestContext
     public void ColorPicker_SwatchAndPresetSelection()
     {
         string color = "#1677ff";
-        var cut = RenderComponent<ColorPicker>(parameters => parameters
+        var cut = Render<ColorPicker>(parameters => parameters
             .Add(p => p.Value, color)
             .Add(p => p.ValueChanged, EventCallback.Factory.Create<string>(this, c => color = c)));
 

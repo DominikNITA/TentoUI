@@ -3,7 +3,7 @@ using Microsoft.AspNetCore.Components.Forms;
 
 namespace TentoUI.Tests.DataEntry;
 
-public class FormAndInputTests : TestContext
+public class FormAndInputTests : BunitContext
 {
     private class TestModel
     {
@@ -20,7 +20,7 @@ public class FormAndInputTests : TestContext
     public void Form_Layouts_ApplyProperContainerClasses(FormLayout layout, string expectedClass)
     {
         var model = new TestModel();
-        var cut = RenderComponent<Form>(parameters => parameters
+        var cut = Render<Form>(parameters => parameters
             .Add(p => p.Model, model)
             .Add(p => p.Layout, layout)
             .AddChildContent("<div>Form Contents</div>"));
@@ -32,7 +32,7 @@ public class FormAndInputTests : TestContext
     [Fact]
     public void FormItem_RequiredFlag_RendersAsteriskWithAriaHidden()
     {
-        var cut = RenderComponent<FormItem>(parameters => parameters
+        var cut = Render<FormItem>(parameters => parameters
             .Add(p => p.FieldId, "email-field")
             .Add(p => p.Label, "Email Address")
             .Add(p => p.Required, true)
@@ -55,7 +55,7 @@ public class FormAndInputTests : TestContext
     [Fact]
     public void FormItem_WithErrorStatus_RendersRoleAlert()
     {
-        var cut = RenderComponent<FormItem>(parameters => parameters
+        var cut = Render<FormItem>(parameters => parameters
             .Add(p => p.FieldId, "password-field")
             .Add(p => p.Label, "Password")
             .Add(p => p.Error, "Password must be at least 8 characters")
@@ -74,7 +74,7 @@ public class FormAndInputTests : TestContext
     public void Input_TwoWayBinding_UpdatesValueOnInput()
     {
         string boundValue = "hello";
-        var cut = RenderComponent<Input>(parameters => parameters
+        var cut = Render<Input>(parameters => parameters
             .Add(p => p.Value, boundValue)
             .Add(p => p.ValueChanged, EventCallback.Factory.Create<string>(this, v => boundValue = v)));
 
@@ -89,7 +89,7 @@ public class FormAndInputTests : TestContext
     public void Input_AllowClear_ClearsValueOnClick()
     {
         string boundValue = "Clear me";
-        var cut = RenderComponent<Input>(parameters => parameters
+        var cut = Render<Input>(parameters => parameters
             .Add(p => p.Value, boundValue)
             .Add(p => p.AllowClear, true)
             .Add(p => p.ValueChanged, EventCallback.Factory.Create<string>(this, v => boundValue = v)));
@@ -103,7 +103,7 @@ public class FormAndInputTests : TestContext
     [Fact]
     public void TextArea_RendersTextareaTagWithRows()
     {
-        var cut = RenderComponent<TextArea>(parameters => parameters
+        var cut = Render<TextArea>(parameters => parameters
             .Add(p => p.Rows, 5)
             .Add(p => p.Value, "Multiline text"));
 
@@ -116,7 +116,7 @@ public class FormAndInputTests : TestContext
     public void SearchInput_ClickButton_TriggersOnSearch()
     {
         string searchedTerm = string.Empty;
-        var cut = RenderComponent<SearchInput>(parameters => parameters
+        var cut = Render<SearchInput>(parameters => parameters
             .Add(p => p.Value, "blazor components")
             .Add(p => p.OnSearch, EventCallback.Factory.Create<string?>(this, (string? s) => searchedTerm = s ?? string.Empty)));
 
@@ -130,7 +130,7 @@ public class FormAndInputTests : TestContext
     public void NumberInput_WithDecimalMinAndStep_RendersAndParsesCorrectly()
     {
         decimal price = 19.99m;
-        var cut = RenderComponent<NumberInput<decimal>>(parameters => parameters
+        var cut = Render<NumberInput<decimal>>(parameters => parameters
             .Add(p => p.Value, price)
             .Add(p => p.Min, 0.01m)
             .Add(p => p.Step, 0.05m)
@@ -146,7 +146,7 @@ public class FormAndInputTests : TestContext
     public void InputNumber_WithIntMinAndStep_RendersAndParsesCorrectly()
     {
         int quantity = 5;
-        var cut = RenderComponent<InputNumber<int>>(parameters => parameters
+        var cut = Render<InputNumber<int>>(parameters => parameters
             .Add(p => p.Value, quantity)
             .Add(p => p.Min, 1)
             .Add(p => p.Step, 1)
@@ -165,7 +165,7 @@ public class FormAndInputTests : TestContext
         var invalidInvoked = false;
         var validInvoked = false;
 
-        var cut = RenderComponent<Form>(parameters => parameters
+        var cut = Render<Form>(parameters => parameters
             .Add(p => p.Model, model)
             .Add(p => p.EnableDataAnnotations, true)
             .Add(p => p.OnFinishFailed, EventCallback.Factory.Create<EditContext>(this, _ => invalidInvoked = true))
@@ -201,7 +201,7 @@ public class FormAndInputTests : TestContext
     [Fact]
     public async Task AutoComplete_WithSearchProvider_FetchesRemoteResults()
     {
-        var cut = RenderComponent<AutoComplete>(parameters => parameters
+        var cut = Render<AutoComplete>(parameters => parameters
             .Add(p => p.DebounceMs, 0)
             .Add(p => p.SearchProvider, (query, ct) =>
             {
@@ -233,7 +233,7 @@ public class FormAndInputTests : TestContext
             new() { Name = "test-doc.pdf", Size = 1048576, Status = UploadStatus.Done }
         };
 
-        var cut = RenderComponent<FileDropzone>(parameters => parameters
+        var cut = Render<FileDropzone>(parameters => parameters
             .Add(p => p.Title, "Drag files here")
             .Add(p => p.Files, files));
 
@@ -246,7 +246,7 @@ public class FormAndInputTests : TestContext
     [Fact]
     public void Input_FocusRing_ContainsModernRingClasses()
     {
-        var cut = RenderComponent<Input>(parameters => parameters
+        var cut = Render<Input>(parameters => parameters
             .Add(p => p.Value, "Focus test"));
 
         var wrapper = cut.Find(".tento-input-wrapper");

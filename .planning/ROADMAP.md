@@ -14,7 +14,7 @@ Decimal phases appear between their surrounding integers in numeric order.
 
 - [x] **Phase 1: JS Interop Hardening & Bug Remediation** - Convert `tentoui.js` to an ES module with per-instance `{ dispose }` handles, standardize `TentoJsModule` disposal, throttle audio callbacks, and eliminate silent empty `catch` blocks and `async void` leaks. (completed 2026-11-25)
 - [x] **Phase 2: Monolithic Component Refactoring** - Split `Table.razor` into `TableState<TItem>` + `Table.razor.cs` + markup, and decompose `TentoMarkupRenderer.cs` into `MarkupParser`, `MarkupComponentRegistry`, `MarkupDemoDefaults`, and a slim renderer with unit tests. (completed 2026-11-25)
-- [ ] **Phase 3: Build Pipeline, Security & Quality Gates** - Scope `generate-tentoui-classes.ps1` to real Tailwind candidates, bound `FileDropzone` thumbnail memory/concurrency, remove `NU1902`/`NU1903` suppressions, and enforce `CS1591` XML docs on public APIs.
+- [x] **Phase 3: Build Pipeline, Security & Quality Gates** - Scope `generate-tentoui-classes.ps1` to real Tailwind candidates, bound `FileDropzone` thumbnail memory/concurrency, remove `NU1902`/`NU1903` suppressions, and enforce `CS1591` XML docs on public APIs. (completed 2026-11-25)
 - [ ] **Phase 4: CI & Playwright E2E Testing** - Add `TentoUI.E2E.Tests` with an in-process Kestrel host and `data-tento-ready` marker, add bUnit tests for `TentoUI.Docs` interactive components, and gate `.github/workflows/deploy-docs.yml` on `dotnet test`.
 - [ ] **Phase 5: Theming & Design Token System** - Replace hand-rolled YAML parsing with trim-safe `YamlDotNet`, expand `@theme inline` semantic/scale tokens with fallbacks, and add `ThemeMode` (`Light`/`Dark`/`System`), nested providers, `DensityMode`, and `ComponentTokens`.
 - [ ] **Phase 6: Ant Design Parity & Sub-Components** - Implement and document `Space.Compact`, `InputVariant` across 9 form inputs, `Statistic.Countdown`, `Card.Meta`, `Badge.Ribbon`, `Tag.CheckableTag`, `PageHeader`, `TentoLocale`, and `Masonry`.
@@ -71,7 +71,7 @@ Plans:
   2. Dropping multiple large images into `FileDropzone` generates previews with bounded concurrency and memory allocation without freezing the browser tab.
   3. `dotnet list package --vulnerable --include-transitive` passes cleanly across the solution with `NU1902` and `NU1903` warning suppressions removed from `TentoUI.Tests.csproj`.
   4. Building `TentoUI.csproj` enforces XML documentation on public components, parameters, and services without global `CS1591` suppression.
-**Plans:** 11/11 plans executed
+**Plans:** 11/11 plans complete
 
 Plans:
 **Wave 1**
@@ -144,7 +144,7 @@ Phases execute in numeric order: 1 → 2 → 3 → 4 → 5 → 6
 |-------|----------------|--------|-----------|
 | 1. JS Interop Hardening & Bug Remediation | 3/3 | Complete    | 2026-11-25 |
 | 2. Monolithic Component Refactoring | 2/2 | Complete    | 2026-11-25 |
-| 3. Build Pipeline, Security & Quality Gates | 11/11 | In Progress | - |
+| 3. Build Pipeline, Security & Quality Gates | 11/11 | Complete    | 2026-11-25 |
 | 4. CI & Playwright E2E Testing | 0/TBD | Not started | - |
 | 5. Theming & Design Token System | 0/TBD | Not started | - |
 | 6. Ant Design Parity & Sub-Components | 0/TBD | Not started | - |

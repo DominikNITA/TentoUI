@@ -1,9 +1,19 @@
 [
   {
-    "version": "1.0.9",
-    "label": "v1.0.9",
+    "version": "1.0.10",
+    "label": "v1.0.10",
     "path": "/",
     "isLatest": true,
+    "isPreview": false,
+    "isLegacy": false,
+    "releaseDate": "November 2026",
+    "notes": "JS interop ES module hardening, Table/MarkupRenderer decomposition, YamlDotNet DesignTokensParser, ThemeMode/DensityMode/ComponentTokens, InputVariant, TentoLocale, SpaceCompact, Masonry, StatisticCountdown, CardMeta, BadgeRibbon, CheckableTag, PageHeader, and Playwright E2E CI gate"
+  },
+  {
+    "version": "1.0.9",
+    "label": "v1.0.9",
+    "path": "/v1.0.9/",
+    "isLatest": false,
     "isPreview": false,
     "isLegacy": false,
     "releaseDate": "November 2026",

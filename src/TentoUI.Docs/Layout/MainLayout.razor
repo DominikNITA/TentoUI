@@ -8,7 +8,12 @@
 @inject NavigationManager NavigationManager
 @implements IAsyncDisposable
 
-<TentoConfigProvider Theme="@_theme" ComponentSize="@_componentSize">
+<TentoConfigProvider Theme="@_theme"
+                     ThemeMode="@_themeMode"
+                     ThemeModeChanged="@OnThemeModeChanged"
+                     OnResolvedDarkModeChanged="@OnResolvedDarkModeChanged"
+                     ComponentSize="@_componentSize"
+                     DensityMode="@_densityMode">
     <div class="min-h-screen flex flex-col bg-slate-50 dark:bg-slate-950 text-slate-800 dark:text-slate-100 font-sans"
          data-tento-ready="@(_isReady ? "true" : null)"
          @onkeydown="HandleGlobalKeyDown">
@@ -96,7 +101,7 @@
                         class="p-2 rounded-lg text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-slate-100 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors"
                         aria-label="Toggle color mode"
                         @onclick="ToggleDarkModeAsync">
-                    <Icon Name="@(_theme.DarkMode ? IconNames.Sun : IconNames.Moon)" Size="18" />
+                    <Icon Name="@(_resolvedDarkMode ? IconNames.Sun : IconNames.Moon)" Size="18" />
                 </button>
 
                 @* GitHub link *@
@@ -168,7 +173,11 @@
         @* Live Theme Customizer Drawer *@
         <ThemeCustomizerDrawer @bind-Open="_themeDrawerOpen"
                                Theme="@_theme"
+                               ThemeMode="@_themeMode"
+                               ThemeModeChanged="@OnThemeModeChanged"
                                @bind-ComponentSize="_componentSize"
+                               DensityMode="@_densityMode"
+                               DensityModeChanged="@OnDensityModeChanged"
                                OnThemeUpdated="StateHasChanged" />
 
         @* Global Feedback Hosts *@
@@ -182,7 +191,10 @@
     [Inject] private IServiceProvider? ServiceProvider { get; set; }
 
     private readonly TentoTheme _theme = new();
+    private ThemeMode _themeMode = ThemeMode.Light;
+    private bool _resolvedDarkMode;
     private ComponentSize _componentSize = ComponentSize.Middle;
+    private DensityMode _densityMode = DensityMode.Default;
     private bool _mobileNavOpen;
     private bool _commandPaletteOpen;
     private bool _themeDrawerOpen;
@@ -258,8 +270,44 @@
 
     private async Task ToggleDarkModeAsync()
     {
-        _theme.DarkMode = !_theme.DarkMode;
-        await EnsureJsModule().InvokeVoidAsync("tentoTheme.sync", _theme.DarkMode);
+        var nextDark = !_resolvedDarkMode;
+        _resolvedDarkMode = nextDark;
+        _themeMode = nextDark ? ThemeMode.Dark : ThemeMode.Light;
+        _theme.DarkMode = nextDark;
+        await EnsureJsModule().InvokeVoidAsync("tentoTheme.sync", nextDark);
+    }
+
+    private async Task OnThemeModeChanged(ThemeMode mode)
+    {
+        _themeMode = mode;
+        if (mode != ThemeMode.System)
+        {
+            var isDark = mode == ThemeMode.Dark;
+            if (_resolvedDarkMode != isDark)
+            {
+                _resolvedDarkMode = isDark;
+                _theme.DarkMode = isDark;
+                await EnsureJsModule().InvokeVoidAsync("tentoTheme.sync", isDark);
+            }
+        }
+        StateHasChanged();
+    }
+
+    private async Task OnResolvedDarkModeChanged(bool isDark)
+    {
+        if (_resolvedDarkMode == isDark)
+            return;
+
+        _resolvedDarkMode = isDark;
+        _theme.DarkMode = isDark;
+        await EnsureJsModule().InvokeVoidAsync("tentoTheme.sync", isDark);
+        StateHasChanged();
+    }
+
+    private void OnDensityModeChanged(DensityMode density)
+    {
+        _densityMode = density;
+        StateHasChanged();
     }
 
     public async ValueTask DisposeAsync()

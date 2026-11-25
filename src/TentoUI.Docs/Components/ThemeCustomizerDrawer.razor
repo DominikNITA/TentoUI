@@ -48,10 +48,28 @@
             </div>
         </div>
 
+        @* Theme Mode *@
+        <div class="space-y-2">
+            <label class="block font-bold text-slate-800 dark:text-slate-200">
+                Theme Mode (<code>ThemeMode</code>)
+            </label>
+            <div class="grid grid-cols-3 gap-2">
+                @foreach (var mode in Enum.GetValues<ThemeMode>())
+                {
+                    var isSelected = ThemeMode == mode;
+                    <button type="button"
+                            class="py-1.5 px-2 rounded-md border text-center font-medium transition-colors @(isSelected ? "border-primary-500 bg-primary-500 text-white" : "border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800")"
+                            @onclick="@(() => SelectThemeModeAsync(mode))">
+                        @mode
+                    </button>
+                }
+            </div>
+        </div>
+
         @* Global Component Size *@
         <div class="space-y-2">
             <label class="block font-bold text-slate-800 dark:text-slate-200">
-                Global Density (<code>ComponentSize</code>)
+                Component Size (<code>ComponentSize</code>)
             </label>
             <div class="grid grid-cols-3 gap-2">
                 @foreach (var sz in Enum.GetValues<ComponentSize>())
@@ -61,6 +79,24 @@
                             class="py-1.5 px-2 rounded-md border text-center font-medium transition-colors @(isSelected ? "border-primary-500 bg-primary-500 text-white" : "border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800")"
                             @onclick="@(() => SelectSizeAsync(sz))">
                         @sz
+                    </button>
+                }
+            </div>
+        </div>
+
+        @* Spacing Density *@
+        <div class="space-y-2">
+            <label class="block font-bold text-slate-800 dark:text-slate-200">
+                Density (<code>DensityMode</code>)
+            </label>
+            <div class="grid grid-cols-2 gap-2">
+                @foreach (var density in Enum.GetValues<DensityMode>())
+                {
+                    var isSelected = DensityMode == density;
+                    <button type="button"
+                            class="py-1.5 px-2 rounded-md border text-center font-medium transition-colors @(isSelected ? "border-primary-500 bg-primary-500 text-white" : "border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800")"
+                            @onclick="@(() => SelectDensityModeAsync(density))">
+                        @density
                     </button>
                 }
             </div>
@@ -90,8 +126,12 @@
     [Parameter] public bool Open { get; set; }
     [Parameter] public EventCallback<bool> OpenChanged { get; set; }
     [Parameter] public TentoTheme Theme { get; set; } = new();
+    [Parameter] public ThemeMode ThemeMode { get; set; } = ThemeMode.System;
+    [Parameter] public EventCallback<ThemeMode> ThemeModeChanged { get; set; }
     [Parameter] public ComponentSize ComponentSize { get; set; } = ComponentSize.Middle;
     [Parameter] public EventCallback<ComponentSize> ComponentSizeChanged { get; set; }
+    [Parameter] public DensityMode DensityMode { get; set; } = DensityMode.Default;
+    [Parameter] public EventCallback<DensityMode> DensityModeChanged { get; set; }
     [Parameter] public EventCallback OnThemeUpdated { get; set; }
 
     private readonly ColorPreset[] _colorPresets =
@@ -136,6 +176,16 @@
         await NotifyUpdatedAsync();
     }
 
+    private async Task SelectThemeModeAsync(ThemeMode mode)
+    {
+        ThemeMode = mode;
+        if (ThemeModeChanged.HasDelegate)
+        {
+            await ThemeModeChanged.InvokeAsync(mode);
+        }
+        await NotifyUpdatedAsync();
+    }
+
     private async Task SelectSizeAsync(ComponentSize size)
     {
         ComponentSize = size;
@@ -146,15 +196,36 @@
         await NotifyUpdatedAsync();
     }
 
+    private async Task SelectDensityModeAsync(DensityMode density)
+    {
+        DensityMode = density;
+        if (DensityModeChanged.HasDelegate)
+        {
+            await DensityModeChanged.InvokeAsync(density);
+        }
+        await NotifyUpdatedAsync();
+    }
+
     private async Task ResetDefaultsAsync()
     {
         Theme.PrimaryColor = "#a855f7";
         Theme.PrimaryHoverColor = "#9333ea";
         Theme.BorderRadius = "0.375rem";
+        Theme.DarkMode = false;
+        ThemeMode = ThemeMode.System;
         ComponentSize = ComponentSize.Middle;
+        DensityMode = DensityMode.Default;
+        if (ThemeModeChanged.HasDelegate)
+        {
+            await ThemeModeChanged.InvokeAsync(ThemeMode);
+        }
         if (ComponentSizeChanged.HasDelegate)
         {
             await ComponentSizeChanged.InvokeAsync(ComponentSize);
+        }
+        if (DensityModeChanged.HasDelegate)
+        {
+            await DensityModeChanged.InvokeAsync(DensityMode);
         }
         await NotifyUpdatedAsync();
         MessageService.Info("Theme reset to default tokens.");

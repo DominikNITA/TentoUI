@@ -74,4 +74,24 @@ public class MainLayoutTests : BunitContext
 
         disposeCall.Invocations.Should().HaveCount(1);
     }
+
+    [Fact]
+    public void MainLayout_ThemeCustomizerDrawer_TogglesThemeModeAndDensityMode()
+    {
+        var cut = RenderLayout();
+
+        cut.Find("button[aria-label=\"Open theme customizer\"]").Click();
+
+        var compactButton = cut.FindAll("button").First(b => b.TextContent.Trim() == "Compact");
+        compactButton.Click();
+
+        var provider = cut.Find(".tento-config-provider");
+        provider.GetAttribute("data-density").Should().Be("compact");
+
+        var darkModeButton = cut.FindAll("button").First(b => b.TextContent.Trim() == "Dark");
+        darkModeButton.Click();
+
+        provider = cut.Find(".tento-config-provider");
+        provider.GetAttribute("data-theme").Should().Be("dark");
+    }
 }

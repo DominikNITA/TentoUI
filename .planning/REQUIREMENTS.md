@@ -49,12 +49,12 @@ Requirements for this milestone. Each maps to roadmap phases.
 
 ### Ant Design Parity & New Components
 
-- [ ] **COMP-01**: `Space.Compact` component groups attached inputs, selects, and buttons with shared border-radius and focus z-index handling
+- [x] **COMP-01**: `Space.Compact` component groups attached inputs, selects, and buttons with shared border-radius and focus z-index handling
 - [x] **COMP-02**: `InputVariant` (`Outlined`, `Filled`, `Borderless`, `Underlined`) is supported and cascaded via `TentoConfigProvider` across `Input`, `TextArea`, `InputNumber`, `Select`, `AutoComplete`, `DatePicker`, `TimePicker`, `Cascader`, and `TreeSelect`
 - [x] **COMP-03**: `Statistic.Countdown` (live timer with `Format` and `OnFinish` callback) is implemented, tested, and documented
 - [x] **COMP-04**: `Card.Meta`, `Badge.Ribbon`, `Tag.CheckableTag`, and `PageHeader` are implemented, tested, and documented
 - [ ] **COMP-05**: `TentoLocale` cascading localization dictionary provides overridable UI strings for `Table`, `Pagination`, `DatePicker`, `Empty`, `Popconfirm`, and `Modal`
-- [ ] **COMP-06**: `Masonry` responsive variable-height layout component is implemented, tested, and documented
+- [x] **COMP-06**: `Masonry` responsive variable-height layout component is implemented, tested, and documented
 - [ ] **COMP-07**: All new components include bUnit tests, `A11yContractTests` coverage, `MarkupComponentRegistry` registration, and interactive `TentoUI.Docs` pages
 
 ## v2 Requirements
@@ -110,12 +110,12 @@ Which phases cover which requirements. Updated during roadmap creation.
 | THEME-03 | Phase 5 | Complete |
 | THEME-04 | Phase 5 | Complete |
 | THEME-05 | Phase 5 | Complete |
-| COMP-01 | Phase 6 | Pending |
+| COMP-01 | Phase 6 | Complete |
 | COMP-02 | Phase 6 | Complete |
 | COMP-03 | Phase 6 | Complete |
 | COMP-04 | Phase 6 | Complete |
 | COMP-05 | Phase 6 | Pending |
-| COMP-06 | Phase 6 | Pending |
+| COMP-06 | Phase 6 | Complete |
 | COMP-07 | Phase 6 | Pending |
 
 **Coverage:**

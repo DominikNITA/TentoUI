@@ -50,7 +50,21 @@
         </div>
     </DemoCard>
 
+    @* Example 4: CheckableTag *@
+    <DemoCard Title="CheckableTag (Interactive Filter Pills)" Description="Accessible checkbox-role toggle tags supporting two-way Checked binding and keyboard Enter/Space." Code="@_checkableCode">
+        <div class="flex flex-wrap items-center gap-2 p-2">
+            @foreach (var topic in _topics)
+            {
+                <CheckableTag Checked="@_selectedTopics.Contains(topic)"
+                              OnChange="@(isChecked => ToggleTopic(topic, isChecked))">
+                    @topic
+                </CheckableTag>
+            }
+        </div>
+    </DemoCard>
+
     <ApiTable Title="Tag Properties" ComponentType="@typeof(Tag)" />
+    <ApiTable Title="CheckableTag Properties" ComponentType="@typeof(CheckableTag)" />
 </div>
 
 @code {
@@ -92,4 +106,23 @@
         new("OnClose", "Callback executed when close icon is clicked.", "EventCallback", "null"),
         new("ChildContent", "Tag content.", "RenderFragment?", "null")
     ];
+
+    private readonly string[] _topics = ["Movies", "Books", "Music", "Sports"];
+    private readonly HashSet<string> _selectedTopics = ["Books"];
+
+    private void ToggleTopic(string topic, bool isChecked)
+    {
+        if (isChecked) _selectedTopics.Add(topic);
+        else _selectedTopics.Remove(topic);
+    }
+
+    private const string _checkableCode = """
+        @foreach (var topic in _topics)
+        {
+            <CheckableTag Checked="@_selectedTopics.Contains(topic)"
+                          OnChange="@(isChecked => ToggleTopic(topic, isChecked))">
+                @topic
+            </CheckableTag>
+        }
+        """;
 }

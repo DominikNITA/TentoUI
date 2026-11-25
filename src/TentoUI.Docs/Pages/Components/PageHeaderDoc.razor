@@ -1,0 +1,96 @@
+@page "/components/page-header"
+@namespace TentoUI.Docs.Pages.Components
+@inject IMessageService MessageService
+
+<PageTitle>PageHeader - TentoUI</PageTitle>
+
+<div class="max-w-5xl space-y-8">
+    <div>
+        <h1 class="text-3xl font-extrabold text-slate-900 dark:text-white">PageHeader</h1>
+        <p class="text-sm text-slate-600 dark:text-slate-300 mt-2">
+            A header block with title, subtitle, back navigation button, breadcrumbs, status tags, action controls, and footer tabs.
+        </p>
+    </div>
+
+    @* Example 1: Basic PageHeader with Back Button *@
+    <DemoCard Title="Basic PageHeader" Description="Includes an accessible back button (OnBack / ShowBack), title, and subtitle." Code="@_basicCode">
+        <div class="border border-slate-200 dark:border-slate-800 rounded-lg overflow-hidden">
+            <PageHeader Title="Team Settings"
+                        SubTitle="Manage workspace members and permissions"
+                        OnBack="@(() => MessageService.Info("Navigated back"))" />
+        </div>
+    </DemoCard>
+
+    @* Example 2: Full Slots (Breadcrumb, Tags, Extra, Footer, Ghost=false) *@
+    <DemoCard Title="Breadcrumbs, Tags, Extra &amp; Footer (Opaque Surface)" Description="Full page header with Ghost='false' surface background and all content slots." Code="@_fullCode">
+        <div class="border border-slate-200 dark:border-slate-800 rounded-lg overflow-hidden bg-slate-50 dark:bg-slate-950 p-4">
+            <PageHeader Title="Release v2.4.0"
+                        SubTitle="Production deployment pipeline"
+                        Ghost="false"
+                        ShowBack="true"
+                        OnBack="@(() => MessageService.Info("Back to releases"))">
+                <Breadcrumb>
+                    <Breadcrumb>
+                        <BreadcrumbItem Title="Home" Href="/" />
+                        <BreadcrumbItem Title="Deployments" Href="/components/page-header" />
+                        <BreadcrumbItem Title="Release v2.4.0" />
+                    </Breadcrumb>
+                </Breadcrumb>
+                <Tags>
+                    <Tag Color="green">Healthy</Tag>
+                    <Tag Color="purple">Production</Tag>
+                </Tags>
+                <Extra>
+                    <Button Type="ButtonType.Default" Size="ComponentSize.Small">View Logs</Button>
+                    <Button Type="ButtonType.Primary" Size="ComponentSize.Small" OnClick="@(() => MessageService.Success("Deployment triggered"))">Deploy Now</Button>
+                </Extra>
+                <ChildContent>
+                    <p class="text-xs text-slate-600 dark:text-slate-400">
+                        All 307 unit tests and Playwright E2E checks passed prior to rollout.
+                    </p>
+                </ChildContent>
+                <Footer>
+                    <div class="flex items-center gap-4 text-xs font-medium text-slate-600 dark:text-slate-300">
+                        <span class="text-primary-600 dark:text-primary-400 border-b-2 border-primary-500 pb-1">Overview</span>
+                        <span>Artifacts</span>
+                        <span>Audit Log</span>
+                    </div>
+                </Footer>
+            </PageHeader>
+        </div>
+    </DemoCard>
+
+    <ApiTable Title="PageHeader Properties" ComponentType="@typeof(PageHeader)" />
+</div>
+
+@code {
+    private const string _basicCode = """
+        <PageHeader Title="Team Settings"
+                    SubTitle="Manage workspace members and permissions"
+                    OnBack="@HandleBack" />
+        """;
+
+    private const string _fullCode = """
+        <PageHeader Title="Release v2.4.0"
+                    SubTitle="Production deployment pipeline"
+                    Ghost="false"
+                    OnBack="@HandleBack">
+            <Breadcrumb>
+                <Breadcrumb>
+                    <BreadcrumbItem Title="Home" Href="/" />
+                    <BreadcrumbItem Title="Deployments" />
+                </Breadcrumb>
+            </Breadcrumb>
+            <Tags>
+                <Tag Color="green">Healthy</Tag>
+            </Tags>
+            <Extra>
+                <Button Type="ButtonType.Default" Size="ComponentSize.Small">View Logs</Button>
+                <Button Type="ButtonType.Primary" Size="ComponentSize.Small">Deploy Now</Button>
+            </Extra>
+            <Footer>
+                <div class="flex items-center gap-4 text-xs">Overview | Artifacts</div>
+            </Footer>
+        </PageHeader>
+        """;
+}

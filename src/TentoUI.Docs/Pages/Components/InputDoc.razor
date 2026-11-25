@@ -51,6 +51,24 @@
         </div>
     </DemoCard>
 
+    @* Example 4: Input Variants & Validation Status *@
+    <DemoCard Title="Input Variants &amp; Validation Status" Description="Outlined, Filled, Borderless, and Underlined visual variants combined with Error and Warning statuses." Code="@_variantsCode">
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 p-2">
+            <div class="space-y-3">
+                <Input Variant="InputVariant.Outlined" Placeholder="Outlined (default)" />
+                <Input Variant="InputVariant.Filled" Placeholder="Filled" />
+                <Input Variant="InputVariant.Borderless" Placeholder="Borderless" />
+                <Input Variant="InputVariant.Underlined" Placeholder="Underlined" />
+            </div>
+            <div class="space-y-3">
+                <Input Variant="InputVariant.Outlined" Status="ComponentStatus.Error" Placeholder="Outlined + Error" />
+                <Input Variant="InputVariant.Filled" Status="ComponentStatus.Warning" Placeholder="Filled + Warning" />
+                <Input Variant="InputVariant.Borderless" Status="ComponentStatus.Error" Placeholder="Borderless + Error" />
+                <Input Variant="InputVariant.Underlined" Status="ComponentStatus.Error" Placeholder="Underlined + Error" />
+            </div>
+        </div>
+    </DemoCard>
+
     <ApiTable Title="Input Properties" ComponentType="@typeof(Input)" />
 </div>
 
@@ -105,4 +123,13 @@
         new("Suffix", "Trailing suffix icon or text template.", "RenderFragment?", "null"),
         new("OnPressEnter", "Callback fired when pressing Enter.", "EventCallback", "null")
     ];
+
+    private const string _variantsCode = """
+        <Input Variant="InputVariant.Outlined" Placeholder="Outlined (default)" />
+        <Input Variant="InputVariant.Filled" Placeholder="Filled" />
+        <Input Variant="InputVariant.Borderless" Placeholder="Borderless" />
+        <Input Variant="InputVariant.Underlined" Placeholder="Underlined" />
+        <Input Variant="InputVariant.Outlined" Status="ComponentStatus.Error" Placeholder="Outlined + Error" />
+        <Input Variant="InputVariant.Filled" Status="ComponentStatus.Warning" Placeholder="Filled + Warning" />
+        """;
 }

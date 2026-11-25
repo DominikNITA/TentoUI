@@ -159,7 +159,21 @@
         </div>
     </DemoCard>
 
+    @* Example 5: CardMeta *@
+    <DemoCard Title="CardMeta (Avatar, Title &amp; Description)" Description="Structured metadata header block for profile, author, and product cards." Code="@_metaCode">
+        <div class="max-w-sm">
+            <Card Hoverable="true">
+                <CardMeta Title="Dominik N." Description="Lead Architect • Blazor &amp; Design Systems">
+                    <Avatar>
+                        <Avatar Size="ComponentSize.Large" Class="bg-primary-500 text-white">DN</Avatar>
+                    </Avatar>
+                </CardMeta>
+            </Card>
+        </div>
+    </DemoCard>
+
     <ApiTable Title="Card Properties" ComponentType="@typeof(Card)" />
+    <ApiTable Title="CardMeta Properties" ComponentType="@typeof(CardMeta)" />
 </div>
 
 @code {
@@ -234,6 +248,16 @@
                 <button class="flex-1 py-2.5 text-xs text-primary-600 font-medium">Collect</button>
                 <button class="flex-1 py-2.5 text-xs text-slate-600 font-medium">Preview</button>
             </Actions>
+        </Card>
+        """;
+
+    private const string _metaCode = """
+        <Card Hoverable="true">
+            <CardMeta Title="Dominik N." Description="Lead Architect • Blazor & Design Systems">
+                <Avatar>
+                    <Avatar Size="ComponentSize.Large" Class="bg-primary-500 text-white">DN</Avatar>
+                </Avatar>
+            </CardMeta>
         </Card>
         """;
 }

@@ -57,7 +57,17 @@
         </div>
     </DemoCard>
 
+    @* Example 4: StatisticCountdown *@
+    <DemoCard Title="Countdown Timer (StatisticCountdown)" Description="Live PeriodicTimer countdown supporting HH:mm:ss, DD days, and SSS milliseconds." Code="@_countdownCode">
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-6 p-4">
+            <StatisticCountdown Title="Standard (HH:mm:ss)" Value="@_countdownTarget" />
+            <StatisticCountdown Title="With Days (DDd HH:mm:ss)" Value="@_daysTarget" Format="DDd HH:mm:ss" />
+            <StatisticCountdown Title="High Precision (mm:ss.SSS)" Value="@_msTarget" Format="mm:ss.SSS" />
+        </div>
+    </DemoCard>
+
     <ApiTable Title="Statistic Properties" Properties="@_props" />
+    <ApiTable Title="StatisticCountdown Properties" ComponentType="@typeof(StatisticCountdown)" />
 </div>
 
 @code {
@@ -100,4 +110,14 @@
         new("SuffixText", "Plain text suffix string (e.g. '%', 'USD').", "string?", "null"),
         new("ValueStyle", "Custom CSS style applied to the value text.", "string?", "null")
     ];
+
+    private readonly DateTimeOffset _countdownTarget = DateTimeOffset.UtcNow.AddHours(2).AddMinutes(15);
+    private readonly DateTimeOffset _daysTarget = DateTimeOffset.UtcNow.AddDays(3).AddHours(4);
+    private readonly DateTimeOffset _msTarget = DateTimeOffset.UtcNow.AddMinutes(5);
+
+    private const string _countdownCode = """
+        <StatisticCountdown Title="Standard (HH:mm:ss)" Value="@(DateTimeOffset.UtcNow.AddHours(2))" />
+        <StatisticCountdown Title="With Days" Value="@(DateTimeOffset.UtcNow.AddDays(3))" Format="DDd HH:mm:ss" />
+        <StatisticCountdown Title="High Precision" Value="@(DateTimeOffset.UtcNow.AddMinutes(5))" Format="mm:ss.SSS" />
+        """;
 }

@@ -1,0 +1,102 @@
+@page "/components/masonry"
+@namespace TentoUI.Docs.Pages.Components
+
+<PageTitle>Masonry - TentoUI</PageTitle>
+
+<div class="max-w-5xl space-y-8">
+    <div>
+        <h1 class="text-3xl font-extrabold text-slate-900 dark:text-white">Masonry</h1>
+        <p class="text-sm text-slate-600 dark:text-slate-300 mt-2">
+            Multi-column waterfall layout that arranges variable-height cards cleanly with responsive breakpoints and customizable gutters.
+        </p>
+    </div>
+
+    @* Example 1: Default 3-Column Masonry with Variable-Height Cards *@
+    <DemoCard Title="Basic 3-Column Masonry" Description="Variable-height cards flow naturally across three CSS columns without vertical gaps." Code="@_basicCode">
+        <div class="p-2">
+            <Masonry Columns="3">
+                @foreach (var item in _items)
+                {
+                    <div class="tento-masonry-item p-4 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-xs"
+                         style="min-height: @(item.Height)px;">
+                        <div class="text-sm font-semibold text-slate-900 dark:text-white">@item.Title</div>
+                        <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">@item.Summary</p>
+                    </div>
+                }
+            </Masonry>
+        </div>
+    </DemoCard>
+
+    @* Example 2: Custom Gutter *@
+    <DemoCard Title="Custom Gutter Spacing" Description="Configure uniform pixel spacing or an (X, Y) tuple for horizontal and vertical gaps." Code="@_gutterCode">
+        <div class="p-2">
+            <Masonry Columns="3" Gutter="@((24, 12))">
+                @foreach (var item in _items.Take(6))
+                {
+                    <div class="tento-masonry-item p-3 rounded-lg bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700"
+                         style="min-height: @(item.Height - 20)px;">
+                        <span class="text-xs font-medium text-slate-800 dark:text-slate-200">@item.Title</span>
+                    </div>
+                }
+            </Masonry>
+        </div>
+    </DemoCard>
+
+    @* Example 3: Responsive Breakpoints *@
+    <DemoCard Title="Responsive Column Breakpoints" Description="Override column counts across Xs, Sm, Md, Lg, Xl, and Xxl viewport breakpoints." Code="@_responsiveCode">
+        <div class="p-2">
+            <Masonry Columns="1" Sm="2" Md="3" Lg="4" Gutter="16">
+                @foreach (var item in _items)
+                {
+                    <div class="tento-masonry-item p-4 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900"
+                         style="min-height: @(item.Height)px;">
+                        <Tag Color="purple">@item.Category</Tag>
+                        <div class="text-sm font-semibold text-slate-900 dark:text-white mt-2">@item.Title</div>
+                    </div>
+                }
+            </Masonry>
+        </div>
+    </DemoCard>
+
+    <ApiTable Title="Masonry Properties" ComponentType="@typeof(Masonry)" />
+</div>
+
+@code {
+    private record MasonrySample(string Title, string Category, string Summary, int Height);
+
+    private readonly MasonrySample[] _items =
+    [
+        new("Design Tokens", "System", "Zero-hex CSS variables mapped to Tailwind v4 @theme inline.", 110),
+        new("Compact Groups", "Layout", "Seamless -1px border overlap for attached inputs and buttons.", 150),
+        new("Countdown Timer", "Data Display", "Tabular numeric ticks powered by PeriodicTimer.", 95),
+        new("Locale Cascading", "i18n", "EnUS, DeDE, FrFR, EsES presets with partial overrides.", 135),
+        new("Page Headers", "Navigation", "Structured heading with back action, breadcrumbs, and extra slots.", 120),
+        new("Input Variants", "Data Entry", "Outlined, Filled, Underlined, and Borderless visual styles.", 165),
+        new("Checkable Tags", "Data Display", "Accessible checkbox-role filter pills with keyboard support.", 100),
+        new("Corner Ribbons", "Data Display", "Logical start/end corner badges for cards and media.", 140),
+        new("Card Metadata", "Data Display", "Avatar, title, and description layout for list cards.", 115)
+    ];
+
+    private const string _basicCode = """
+        <Masonry Columns="3">
+            <div class="tento-masonry-item p-4 rounded-xl border bg-white" style="min-height: 110px;">Card 1</div>
+            <div class="tento-masonry-item p-4 rounded-xl border bg-white" style="min-height: 160px;">Card 2</div>
+            <div class="tento-masonry-item p-4 rounded-xl border bg-white" style="min-height: 95px;">Card 3</div>
+        </Masonry>
+        """;
+
+    private const string _gutterCode = """
+        <Masonry Columns="3" Gutter="@((24, 12))">
+            <div class="tento-masonry-item p-3 rounded-lg bg-slate-50">Item A</div>
+            <div class="tento-masonry-item p-3 rounded-lg bg-slate-50">Item B</div>
+            <div class="tento-masonry-item p-3 rounded-lg bg-slate-50">Item C</div>
+        </Masonry>
+        """;
+
+    private const string _responsiveCode = """
+        <Masonry Columns="1" Sm="2" Md="3" Lg="4" Gutter="16">
+            <div class="tento-masonry-item p-4 rounded-xl border">Responsive Item 1</div>
+            <div class="tento-masonry-item p-4 rounded-xl border">Responsive Item 2</div>
+        </Masonry>
+        """;
+}

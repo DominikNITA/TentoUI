@@ -68,7 +68,24 @@
         </div>
     </DemoCard>
 
+    @* Example 4: BadgeRibbon *@
+    <DemoCard Title="BadgeRibbon (Corner Ribbon)" Description="Corner ribbon attachment supporting Start/End placement and preset or custom colors." Code="@_ribbonCode">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-6 p-4 max-w-2xl">
+            <BadgeRibbon Text="Popular" Placement="RibbonPlacement.End">
+                <Card Title="Pro Workspace">
+                    <p class="text-xs text-slate-600 dark:text-slate-400">Default primary ribbon anchored to the trailing corner.</p>
+                </Card>
+            </BadgeRibbon>
+            <BadgeRibbon Text="Beta" Placement="RibbonPlacement.Start" Color="green">
+                <Card Title="AI Studio">
+                    <p class="text-xs text-slate-600 dark:text-slate-400">Green ribbon anchored to the leading corner.</p>
+                </Card>
+            </BadgeRibbon>
+        </div>
+    </DemoCard>
+
     <ApiTable Title="Badge Properties" Properties="@_props" />
+    <ApiTable Title="BadgeRibbon Properties" ComponentType="@typeof(BadgeRibbon)" />
 </div>
 
 @code {
@@ -125,4 +142,17 @@
         new("Text", "Label text when status is used.", "string?", "null"),
         new("ChildContent", "Wrapped element that badge attaches to.", "RenderFragment?", "null")
     ];
+
+    private const string _ribbonCode = """
+        <BadgeRibbon Text="Popular" Placement="RibbonPlacement.End">
+            <Card Title="Pro Workspace">
+                <p class="text-xs text-slate-600">Default primary ribbon anchored to the trailing corner.</p>
+            </Card>
+        </BadgeRibbon>
+        <BadgeRibbon Text="Beta" Placement="RibbonPlacement.Start" Color="green">
+            <Card Title="AI Studio">
+                <p class="text-xs text-slate-600">Green ribbon anchored to the leading corner.</p>
+            </Card>
+        </BadgeRibbon>
+        """;
 }

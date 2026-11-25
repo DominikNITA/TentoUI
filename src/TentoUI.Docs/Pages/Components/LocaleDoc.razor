@@ -1,0 +1,129 @@
+@page "/components/locale"
+@namespace TentoUI.Docs.Pages.Components
+@inject IMessageService MessageService
+
+<PageTitle>Localization (TentoLocale) - TentoUI</PageTitle>
+
+<div class="max-w-5xl space-y-8">
+    <div>
+        <h1 class="text-3xl font-extrabold text-slate-900 dark:text-white">Localization (TentoLocale)</h1>
+        <p class="text-sm text-slate-600 dark:text-slate-300 mt-2">
+            Cascade built-in language presets (<code class="font-mono text-xs">EnUS</code>, <code class="font-mono text-xs">DeDE</code>, <code class="font-mono text-xs">FrFR</code>, <code class="font-mono text-xs">EsES</code>) or partial custom overrides via <code class="font-mono text-xs">&lt;TentoLocale&gt;</code> and <code class="font-mono text-xs">TentoConfigProvider.Locale</code>.
+        </p>
+    </div>
+
+    @* Example 1: Interactive Locale Switcher across Empty, DatePicker, Pagination, Popconfirm, Modal, Table *@
+    <DemoCard Title="Interactive Locale Presets" Description="Switch between EnUS, DeDE, FrFR, and EsES to localize Empty, DatePicker, Pagination, Popconfirm, Modal, and Table." Code="@_presetCode">
+        <div class="space-y-6 p-2">
+            <div class="flex flex-wrap items-center gap-2">
+                <Button Type="@(_selectedLocaleKey == "en-US" ? ButtonType.Primary : ButtonType.Default)" Size="ComponentSize.Small" OnClick="@(() => _selectedLocaleKey = "en-US")">English (EnUS)</Button>
+                <Button Type="@(_selectedLocaleKey == "de-DE" ? ButtonType.Primary : ButtonType.Default)" Size="ComponentSize.Small" OnClick="@(() => _selectedLocaleKey = "de-DE")">Deutsch (DeDE)</Button>
+                <Button Type="@(_selectedLocaleKey == "fr-FR" ? ButtonType.Primary : ButtonType.Default)" Size="ComponentSize.Small" OnClick="@(() => _selectedLocaleKey = "fr-FR")">Français (FrFR)</Button>
+                <Button Type="@(_selectedLocaleKey == "es-ES" ? ButtonType.Primary : ButtonType.Default)" Size="ComponentSize.Small" OnClick="@(() => _selectedLocaleKey = "es-ES")">Español (EsES)</Button>
+            </div>
+
+            <TentoLocale Value="@SelectedLocale">
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <Card Title="Empty &amp; DatePicker">
+                        <div class="space-y-4">
+                            <DatePicker TValue="DateOnly?" AllowClear="true" />
+                            <Empty />
+                        </div>
+                    </Card>
+
+                    <Card Title="Popconfirm &amp; Modal">
+                        <div class="flex flex-wrap items-center gap-3">
+                            <Popconfirm OnConfirm="@(() => MessageService.Success("Confirmed"))">
+                                <Button Danger="true" Size="ComponentSize.Small">Delete Item</Button>
+                            </Popconfirm>
+                            <Button Type="ButtonType.Primary" Size="ComponentSize.Small" OnClick="@(() => _modalOpen = true)">Confirm Selection</Button>
+                            <Modal @bind-Visible="_modalOpen" Title="Localized Modal" OnOk="@(() => _modalOpen = false)">
+                                <p class="text-sm text-slate-600 dark:text-slate-300">
+                                    OK and Cancel button labels automatically resolve from the active TentoLocale.
+                                </p>
+                            </Modal>
+                        </div>
+                    </Card>
+                </div>
+
+                <div class="mt-4 space-y-4">
+                    <Pagination Total="120" Current="1" PageSize="10" ShowQuickJumper="true" ShowSizeChanger="true" ShowTotal="true" />
+                    <Table TItem="LocaleRow" DataSource="@(Array.Empty<LocaleRow>())">
+                        <TableColumn TItem="LocaleRow" Title="Name" Field="Name" />
+                        <TableColumn TItem="LocaleRow" Title="Role" Field="Role" />
+                    </Table>
+                </div>
+            </TentoLocale>
+        </div>
+    </DemoCard>
+
+    @* Example 2: Partial Overrides & CustomStrings via TentoConfigProvider *@
+    <DemoCard Title="Partial Overrides &amp; CustomStrings" Description="Override individual keys on TentoConfigProvider.Locale or nested TentoLocale while inheriting remaining parent strings." Code="@_overrideCode">
+        <div class="p-2">
+            <TentoConfigProvider Locale="@_customLocale">
+                <div class="flex flex-wrap items-center gap-4">
+                    <Empty />
+                    <Popconfirm OnConfirm="@(() => MessageService.Info("Custom Popconfirm"))">
+                        <Button Type="ButtonType.Default" Size="ComponentSize.Small">Test Partial Override</Button>
+                    </Popconfirm>
+                </div>
+            </TentoConfigProvider>
+        </div>
+    </DemoCard>
+
+    <ApiTable Title="TentoLocale Properties" ComponentType="@typeof(TentoLocale)" />
+</div>
+
+@code {
+    private record LocaleRow(string Name, string Role);
+
+    private string _selectedLocaleKey = "de-DE";
+    private bool _modalOpen;
+
+    private TentoLocaleOptions SelectedLocale => _selectedLocaleKey switch
+    {
+        "de-DE" => TentoLocale.DeDE,
+        "fr-FR" => TentoLocale.FrFR,
+        "es-ES" => TentoLocale.EsES,
+        _ => TentoLocale.EnUS
+    };
+
+    private readonly TentoLocaleOptions _customLocale = new()
+    {
+        Empty = new() { Description = "No records match the current filter or dataset." },
+        Popconfirm = new() { OkText = "Delete Item", CancelText = "Keep Item" },
+        CustomStrings = new(StringComparer.OrdinalIgnoreCase)
+        {
+            ["App.Welcome"] = "Welcome to TentoUI"
+        }
+    };
+
+    private const string _presetCode = """
+        <TentoLocale Value="TentoLocale.DeDE">
+            <DatePicker TValue="DateOnly?" AllowClear="true" />
+            <Empty />
+            <Popconfirm>
+                <Button Danger="true">Delete Item</Button>
+            </Popconfirm>
+            <Pagination Total="120" ShowQuickJumper="true" ShowSizeChanger="true" ShowTotal="true" />
+        </TentoLocale>
+        """;
+
+    private const string _overrideCode = """
+        <TentoConfigProvider Locale="@_customLocale">
+            <Empty />
+            <Popconfirm>
+                <Button>Test Partial Override</Button>
+            </Popconfirm>
+        </TentoConfigProvider>
+
+        @code {
+            private readonly TentoLocaleOptions _customLocale = new()
+            {
+                Empty = new() { Description = "No records match the current filter or dataset." },
+                Popconfirm = new() { OkText = "Delete Item", CancelText = "Keep Item" },
+                CustomStrings = new(StringComparer.OrdinalIgnoreCase) { ["App.Welcome"] = "Welcome to TentoUI" }
+            };
+        }
+        """;
+}

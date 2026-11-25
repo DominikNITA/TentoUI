@@ -55,7 +55,30 @@
         </div>
     </DemoCard>
 
+    @* Example 4: Space.Compact *@
+    <DemoCard Title="SpaceCompact (Attached Controls)" Description="Attach adjacent inputs, selects, and buttons with collapsed borders and shared radius." Code="@_compactCode">
+        <div class="space-y-4 p-2 max-w-lg">
+            <SpaceCompact>
+                <Input Placeholder="Search workspace..." Class="w-56" />
+                <Button Type="ButtonType.Primary">Search</Button>
+            </SpaceCompact>
+
+            <SpaceCompact Block="true">
+                <Select TValue="string" TItem="string" DataSource="@_protocolOptions" @bind-Value="_protocol" Class="w-28" />
+                <Input Placeholder="api.tento.dev" />
+                <Button Type="ButtonType.Default">Connect</Button>
+            </SpaceCompact>
+
+            <SpaceCompact Direction="SpaceDirection.Vertical" Class="w-48">
+                <Button Type="ButtonType.Default">Top Action</Button>
+                <Button Type="ButtonType.Default">Middle Action</Button>
+                <Button Type="ButtonType.Primary">Bottom Action</Button>
+            </SpaceCompact>
+        </div>
+    </DemoCard>
+
     <ApiTable Title="Space Properties" Properties="@_props" />
+    <ApiTable Title="SpaceCompact Properties" ComponentType="@typeof(SpaceCompact)" />
 </div>
 
 @code {
@@ -104,4 +127,20 @@
         new("Split", "Template rendered between each pair of items.", "RenderFragment?", "null"),
         new("ChildContent", "Items laid out inside the space container.", "RenderFragment?", "null")
     ];
+
+    private string _protocol = "https://";
+    private readonly string[] _protocolOptions = ["https://", "http://"];
+
+    private const string _compactCode = """
+        <SpaceCompact>
+            <Input Placeholder="Search workspace..." Class="w-56" />
+            <Button Type="ButtonType.Primary">Search</Button>
+        </SpaceCompact>
+
+        <SpaceCompact Block="true">
+            <Select TValue="string" TItem="string" DataSource="@_protocolOptions" @bind-Value="_protocol" Class="w-28" />
+            <Input Placeholder="api.tento.dev" />
+            <Button>Connect</Button>
+        </SpaceCompact>
+        """;
 }

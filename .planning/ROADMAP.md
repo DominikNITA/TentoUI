@@ -71,7 +71,7 @@ Plans:
   2. Dropping multiple large images into `FileDropzone` generates previews with bounded concurrency and memory allocation without freezing the browser tab.
   3. `dotnet list package --vulnerable --include-transitive` passes cleanly across the solution with `NU1902` and `NU1903` warning suppressions removed from `TentoUI.Tests.csproj`.
   4. Building `TentoUI.csproj` enforces XML documentation on public components, parameters, and services without global `CS1591` suppression.
-**Plans:** 5 plans
+**Plans:** 11 plans
 
 Plans:
 **Wave 1**
@@ -82,10 +82,16 @@ Plans:
 - [ ] 03-02-PLAN.md — Bounded `FileDropzone` thumbnail generation (`SemaphoreSlim(2, 2)`, `512 KB` cap, `IAsyncDisposable`, `FileDropzoneTests.cs`)
 
 **Wave 3** *(blocked on Wave 1–2 completion)*
-- [ ] 03-04-PLAN.md — Core & icon registry XML documentation (`Configuration/`, `DI/`, `Extensibility/`, `Feedback` services, `Table.razor.cs`, `IconNames.cs`, `LucideIcons.cs`)
+- [ ] 03-04-PLAN.md — Core `Configuration`, `DependencyInjection`, and `Extensibility` XML documentation (`14` files)
+- [ ] 03-05-PLAN.md — `Feedback` service interfaces, `Table.razor.cs`, and `Icons` registry XML documentation (`6` files)
+- [ ] 03-06-PLAN.md — `DataDisplay` enum XML documentation (`14` files: `AvatarEnums.cs`–`TreeEnums.cs`)
+- [ ] 03-07-PLAN.md — `Table` models and core `DataEntry` XML documentation (`11` files: `TableEnums.cs`, `TableState.cs`, `AutoCompleteEnums.cs`–`RangePickerEnums.cs`)
+- [ ] 03-08-PLAN.md — Remaining `DataEntry` enum XML documentation (`9` files: `SelectEnums.cs`–`TransferEnums.cs`)
+- [ ] 03-09-PLAN.md — `Feedback` and `General` enum XML documentation (`10` files)
+- [ ] 03-10-PLAN.md — `Layout` and `Navigation` XML documentation (`11` files)
 
 **Wave 4** *(blocked on Wave 3 completion)*
-- [ ] 03-05-PLAN.md — Remaining component `.cs` XML documentation & `CS1591` compiler gate in `TentoUI.csproj`
+- [ ] 03-11-PLAN.md — Enable `CS1591` compiler gate in `TentoUI.csproj` and verify full solution build & tests
 **UI hint:** yes
 
 ### Phase 4: CI & Playwright E2E Testing
@@ -138,7 +144,7 @@ Phases execute in numeric order: 1 → 2 → 3 → 4 → 5 → 6
 |-------|----------------|--------|-----------|
 | 1. JS Interop Hardening & Bug Remediation | 3/3 | Complete    | 2026-11-25 |
 | 2. Monolithic Component Refactoring | 2/2 | Complete    | 2026-11-25 |
-| 3. Build Pipeline, Security & Quality Gates | 0/5 | Not started | - |
+| 3. Build Pipeline, Security & Quality Gates | 0/11 | Not started | - |
 | 4. CI & Playwright E2E Testing | 0/TBD | Not started | - |
 | 5. Theming & Design Token System | 0/TBD | Not started | - |
 | 6. Ant Design Parity & Sub-Components | 0/TBD | Not started | - |

@@ -30,7 +30,7 @@ Requirements for this milestone. Each maps to roadmap phases.
 - [x] **QUAL-01**: `scripts/generate-tentoui-classes.ps1` is scoped to Razor `class` attributes and C# `CssBuilder`/class-literal strings (removing C# identifiers and XML doc noise) and verified against baseline `npm run css:build` output
 - [x] **QUAL-02**: `FileDropzone.razor` caps concurrent thumbnail generation / memory allocation or uses `URL.createObjectURL` for image previews
 - [x] **QUAL-03**: `NU1902;NU1903` vulnerability warning suppressions are removed from `TentoUI.Tests.csproj` and `dotnet list package --vulnerable --include-transitive` passes cleanly
-- [ ] **QUAL-04**: `CS1591` suppression is removed (or restricted from public library APIs) in `TentoUI.csproj` with XML documentation added to public components, parameters, and services
+- [x] **QUAL-04**: `CS1591` suppression is removed (or restricted from public library APIs) in `TentoUI.csproj` with XML documentation added to public components, parameters, and services
 
 ### CI & Playwright E2E Testing
 
@@ -100,7 +100,7 @@ Which phases cover which requirements. Updated during roadmap creation.
 | QUAL-01 | Phase 3 | Complete |
 | QUAL-02 | Phase 3 | Complete |
 | QUAL-03 | Phase 3 | Complete |
-| QUAL-04 | Phase 3 | Pending |
+| QUAL-04 | Phase 3 | Complete |
 | E2E-01 | Phase 4 | Pending |
 | E2E-02 | Phase 4 | Pending |
 | E2E-03 | Phase 4 | Pending |

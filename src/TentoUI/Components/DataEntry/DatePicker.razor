@@ -18,7 +18,7 @@
         <input id="@ElementId"
                type="text"
                value="@FormattedDate"
-               placeholder="@Placeholder"
+               placeholder="@EffectivePlaceholder"
                disabled="@IsDisabled"
                readonly="@ReadOnly"
                @onchange="@HandleManualInput"
@@ -32,7 +32,7 @@
             {
                 <button type="button"
                         class="hover:text-slate-600 dark:hover:text-slate-200 p-0.5"
-                        aria-label="Clear date"
+                        aria-label="@EffectiveClearText"
                         @onclick:stopPropagation="true"
                         @onclick="@ClearDate">
                     &times;
@@ -115,7 +115,7 @@
             @* Footer Today Shortcut *@
             <div class="mt-3 pt-2 border-t border-slate-100 dark:border-slate-800 text-center">
                 <button type="button" class="text-xs text-primary-500 hover:underline font-medium" @onclick="@SelectToday">
-                    Today
+                    @EffectiveTodayText
                 </button>
             </div>
         </div>
@@ -124,10 +124,14 @@
 
 @code {
     [Parameter] public string Format { get; set; } = "yyyy-MM-dd";
-    [Parameter] public string? Placeholder { get; set; } = "Select date";
+    [Parameter] public string? Placeholder { get; set; }
     [Parameter] public bool AllowClear { get; set; }
     [Parameter] public DateTime? MinDate { get; set; }
     [Parameter] public DateTime? MaxDate { get; set; }
+
+    private string EffectivePlaceholder => Placeholder ?? ConfigContext?.Locale?.DatePicker.Placeholder ?? "Select date";
+    private string EffectiveTodayText => ConfigContext?.Locale?.DatePicker.TodayText ?? "Today";
+    private string EffectiveClearText => ConfigContext?.Locale?.DatePicker.ClearText ?? "Clear date";
 
     private bool _isOpen;
     private DateTime _viewDate = DateTime.Today;

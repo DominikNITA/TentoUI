@@ -21,7 +21,7 @@ public partial class Table<TItem> : TentoComponentBase
     /// <summary>Gets or sets a custom template displayed when <see cref="DataSource"/> is empty.</summary>
     [Parameter] public RenderFragment? EmptyTemplate { get; set; }
     /// <summary>Gets or sets the fallback text displayed when <see cref="DataSource"/> is empty and <see cref="EmptyTemplate"/> is null.</summary>
-    [Parameter] public string EmptyText { get; set; } = "No data available";
+    [Parameter] public string? EmptyText { get; set; }
 
     /// <summary>Gets or sets whether a loading overlay is displayed.</summary>
     [Parameter] public bool Loading { get; set; }

@@ -76,16 +76,16 @@
                 else if (!HideFooter)
                 {
                     <div class="p-[var(--tento-modal-footer-padding,0.75rem_1.5rem)] border-t border-[var(--tento-modal-border,var(--tento-border-base,#e2e8f0))] flex justify-end gap-2 bg-slate-50/50 dark:bg-slate-900/50 rounded-b-lg">
-                        @if (!string.IsNullOrEmpty(CancelText))
+                        @if (!string.IsNullOrEmpty(EffectiveCancelText))
                         {
                             <Button Type="ButtonType.Default" Class="tento-modal-cancel" OnClick="HandleCancel" Disabled="@ConfirmLoading">
-                                @CancelText
+                                @EffectiveCancelText
                             </Button>
                         }
-                        @if (!string.IsNullOrEmpty(OkText))
+                        @if (!string.IsNullOrEmpty(EffectiveOkText))
                         {
                             <Button Type="@OkType" Danger="@Danger" Loading="@ConfirmLoading" OnClick="HandleOk">
-                                @OkText
+                                @EffectiveOkText
                             </Button>
                         }
                     </div>
@@ -113,8 +113,8 @@
     [Parameter] public RenderFragment? ChildContent { get; set; }
     [Parameter] public RenderFragment? Footer { get; set; }
     [Parameter] public bool HideFooter { get; set; }
-    [Parameter] public string OkText { get; set; } = "OK";
-    [Parameter] public string CancelText { get; set; } = "Cancel";
+    [Parameter] public string? OkText { get; set; }
+    [Parameter] public string? CancelText { get; set; }
     [Parameter] public ButtonType OkType { get; set; } = ButtonType.Primary;
     [Parameter] public bool Danger { get; set; }
     [Parameter] public bool ConfirmLoading { get; set; }
@@ -129,6 +129,9 @@
     [Parameter] public EventCallback OnCancel { get; set; }
     [Parameter] public EventCallback AfterClose { get; set; }
     [Parameter] public string? BodyClass { get; set; }
+
+    private string EffectiveOkText => OkText ?? ConfigContext?.Locale?.Modal.OkText ?? "OK";
+    private string EffectiveCancelText => CancelText ?? ConfigContext?.Locale?.Modal.CancelText ?? "Cancel";
 
     private string FormattedWidth
     {

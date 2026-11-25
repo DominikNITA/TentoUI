@@ -10,12 +10,12 @@
     @if (IsOpen && !Disabled)
     {
         <div role="alertdialog"
-             aria-label="@Title"
+             aria-label="@EffectiveTitle"
              class="tento-popconfirm-overlay absolute bottom-full left-1/2 -translate-x-1/2 mb-2 z-50 w-64 p-3 rounded-lg shadow-lg bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-left">
             <div class="flex items-start gap-2">
                 <Icon Name="@Icon" Size="16" Class="text-amber-500 shrink-0 mt-0.5" />
                 <div class="flex-1 min-w-0">
-                    <p class="tento-popconfirm-title text-xs font-semibold text-slate-900 dark:text-white">@Title</p>
+                    <p class="tento-popconfirm-title text-xs font-semibold text-slate-900 dark:text-white">@EffectiveTitle</p>
                     @if (!string.IsNullOrEmpty(Description))
                     {
                         <p class="tento-popconfirm-description mt-1 text-xs text-slate-500 dark:text-slate-400">@Description</p>
@@ -27,12 +27,12 @@
                 <button type="button"
                         class="tento-popconfirm-cancel px-2.5 py-1 text-xs rounded border border-slate-300 dark:border-slate-600 text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-700"
                         @onclick="HandleCancelAsync">
-                    @CancelText
+                    @EffectiveCancelText
                 </button>
                 <button type="button"
                         class="tento-popconfirm-ok px-2.5 py-1 text-xs rounded bg-primary-500 text-white hover:bg-primary-600 font-medium"
                         @onclick="HandleConfirmAsync">
-                    @OkText
+                    @EffectiveOkText
                 </button>
             </div>
         </div>
@@ -40,10 +40,14 @@
 </div>
 
 @code {
-    [Parameter] public string Title { get; set; } = "Are you sure?";
+    [Parameter] public string? Title { get; set; }
     [Parameter] public string? Description { get; set; }
-    [Parameter] public string OkText { get; set; } = "Yes";
-    [Parameter] public string CancelText { get; set; } = "No";
+    [Parameter] public string? OkText { get; set; }
+    [Parameter] public string? CancelText { get; set; }
+
+    private string EffectiveTitle => Title ?? ConfigContext?.Locale?.Popconfirm.Title ?? "Are you sure?";
+    private string EffectiveOkText => OkText ?? ConfigContext?.Locale?.Popconfirm.OkText ?? "Yes";
+    private string EffectiveCancelText => CancelText ?? ConfigContext?.Locale?.Popconfirm.CancelText ?? "No";
     [Parameter] public string Icon { get; set; } = IconNames.AlertCircle;
     [Parameter] public bool Disabled { get; set; }
     [Parameter] public bool Open { get; set; }

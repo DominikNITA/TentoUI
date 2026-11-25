@@ -13,7 +13,7 @@
                 }
                 else
                 {
-                    @($"Showing {StartItem} to {EndItem} of {TotalItems}")
+                    @EffectiveTotalText
                 }
             </span>
         }
@@ -76,7 +76,7 @@
                         @onchange="HandlePageSizeChange">
                     @foreach (var opt in PageSizeOptions)
                     {
-                        <option value="@opt">@opt / page</option>
+                        <option value="@opt">@opt @EffectiveItemsPerPageText</option>
                     }
                 </select>
             }
@@ -84,7 +84,7 @@
             @if (ShowQuickJumper)
             {
                 <div class="tento-pagination-jumper inline-flex items-center gap-1 text-xs text-slate-500 dark:text-slate-400">
-                    <span>Go to</span>
+                    <span>@EffectiveJumpToText</span>
                     <input type="number"
                            min="1"
                            max="@TotalPages"
@@ -123,6 +123,13 @@
     private int EffectivePageIndex => Math.Clamp(PageIndex, 1, TotalPages);
     private int StartItem => TotalItems <= 0 ? 0 : (EffectivePageIndex - 1) * EffectivePageSize + 1;
     private int EndItem => TotalItems <= 0 ? 0 : Math.Min(EffectivePageIndex * EffectivePageSize, TotalItems);
+
+    private string EffectiveItemsPerPageText => ConfigContext?.Locale?.Pagination.ItemsPerPageText ?? "/ page";
+    private string EffectiveJumpToText => ConfigContext?.Locale?.Pagination.JumpToText ?? "Go to";
+    private string EffectiveTotalText =>
+        ConfigContext?.Locale?.Pagination.TotalText is { } totalFmt
+            ? (totalFmt.Contains("{0}", StringComparison.Ordinal) ? string.Format(totalFmt, TotalItems) : totalFmt)
+            : $"Showing {StartItem} to {EndItem} of {TotalItems}";
 
     private IEnumerable<int> GetVisiblePageNumbers()
     {

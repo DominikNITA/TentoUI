@@ -62,7 +62,7 @@
                             @if (RowSelection == RowSelectionMode.Multiple)
                             {
                                 <input type="checkbox"
-                                       aria-label="Select all rows"
+                                       aria-label="@EffectiveSelectAllText"
                                        checked="@IsAllSelected"
                                        class="rounded border-slate-300 text-primary-500 focus:ring-primary-500 w-4 h-4 cursor-pointer"
                                        @onchange="ToggleSelectAll" />
@@ -195,7 +195,7 @@
                             }
                             else
                             {
-                                @EmptyText
+                                @EffectiveEmptyText
                             }
                         </td>
                     </tr>
@@ -387,10 +387,19 @@
         }
     };
 
+    private string EffectiveEmptyText => EmptyText ?? ConfigContext?.Locale?.Table.EmptyText ?? "No data available";
+    private string EffectiveSelectAllText => ConfigContext?.Locale?.Table.SelectAllText ?? "Select all rows";
+    private string EffectiveItemsPerPageText => ConfigContext?.Locale?.Pagination.ItemsPerPageText ?? "/ page";
+    private string EffectiveJumpToText => ConfigContext?.Locale?.Pagination.JumpToText ?? "Go to";
+    private string EffectiveTotalText =>
+        ConfigContext?.Locale?.Pagination.TotalText is { } totalFmt
+            ? (totalFmt.Contains("{0}", StringComparison.Ordinal) ? string.Format(totalFmt, TotalItems) : totalFmt)
+            : $"Showing {PaginationStartItem} to {PaginationEndItem} of {TotalItems}";
+
     private RenderFragment RenderPaginationBar() => __builder =>
     {
         <span class="text-xs text-slate-500">
-            Showing @PaginationStartItem to @PaginationEndItem of @TotalItems
+            @EffectiveTotalText
         </span>
 
         <div class="flex flex-wrap items-center gap-2">
@@ -433,7 +442,7 @@
                         @onchange="HandlePageSizeChange">
                     @foreach (var opt in PageSizeOptions)
                     {
-                        <option value="@opt">@opt / page</option>
+                        <option value="@opt">@opt @EffectiveItemsPerPageText</option>
                     }
                 </select>
             }
@@ -441,7 +450,7 @@
             @if (ShowQuickJumper)
             {
                 <div class="tento-pagination-jumper inline-flex items-center gap-1 text-xs text-slate-500">
-                    <span>Go to</span>
+                    <span>@EffectiveJumpToText</span>
                     <input type="number"
                            min="1"
                            max="@TotalPages"

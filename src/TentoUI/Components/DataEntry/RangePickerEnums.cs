@@ -8,7 +8,7 @@ namespace TentoUI;
 public record DateRange(DateTime? Start, DateTime? End);
 
 /// <summary>
-/// Represents a named preset date range for <see cref="RangePicker"/>.
+/// Represents a named preset date range for range picker components.
 /// </summary>
 /// <param name="Label">The display label for the preset.</param>
 /// <param name="Start">The preset start date.</param>

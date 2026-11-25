@@ -20,10 +20,10 @@ Requirements for this milestone. Each maps to roadmap phases.
 
 ### Monolithic Component Refactoring
 
-- [ ] **REFAC-01**: `Table.razor` (928 lines) is split into pure, Blazor-independent `TableState<TItem>` (filtering, sorting, pagination, selection, expansion), `Table.razor.cs` partial code-behind, and declarative `Table.razor` markup while preserving `@key` row identity and `CascadingValue` column registration
-- [ ] **REFAC-02**: `TableState<TItem>` is covered by pure xUnit unit tests verifying filtering, sorting, pagination resets, row selection, and expansion transitions
-- [ ] **REFAC-03**: `TentoMarkupRenderer.cs` (1,732 lines) is split into `MarkupParser` (stateless AST), `MarkupComponentRegistry` (cached reflection + closed-generic defaults), `MarkupDemoDefaults`, and slim `TentoMarkupRenderer` (`RenderTreeBuilder` emission)
-- [ ] **REFAC-04**: `MarkupParser` and `MarkupComponentRegistry` are covered by unit tests verifying AST parsing, attribute coercion, and generic component resolution
+- [x] **REFAC-01**: `Table.razor` (928 lines) is split into pure, Blazor-independent `TableState<TItem>` (filtering, sorting, pagination, selection, expansion), `Table.razor.cs` partial code-behind, and declarative `Table.razor` markup while preserving `@key` row identity and `CascadingValue` column registration
+- [x] **REFAC-02**: `TableState<TItem>` is covered by pure xUnit unit tests verifying filtering, sorting, pagination resets, row selection, and expansion transitions
+- [x] **REFAC-03**: `TentoMarkupRenderer.cs` (1,732 lines) is split into `MarkupParser` (stateless AST), `MarkupComponentRegistry` (cached reflection + closed-generic defaults), `MarkupDemoDefaults`, and slim `TentoMarkupRenderer` (`RenderTreeBuilder` emission)
+- [x] **REFAC-04**: `MarkupParser` and `MarkupComponentRegistry` are covered by unit tests verifying AST parsing, attribute coercion, and generic component resolution
 
 ### Build Pipeline, Security & Quality Gates
 
@@ -93,10 +93,10 @@ Which phases cover which requirements. Updated during roadmap creation.
 | JSINT-06 | Phase 1 | Complete |
 | JSINT-07 | Phase 1 | Complete |
 | JSINT-08 | Phase 1 | Complete |
-| REFAC-01 | Phase 2 | Pending |
-| REFAC-02 | Phase 2 | Pending |
-| REFAC-03 | Phase 2 | Pending |
-| REFAC-04 | Phase 2 | Pending |
+| REFAC-01 | Phase 2 | Complete |
+| REFAC-02 | Phase 2 | Complete |
+| REFAC-03 | Phase 2 | Complete |
+| REFAC-04 | Phase 2 | Complete |
 | QUAL-01 | Phase 3 | Pending |
 | QUAL-02 | Phase 3 | Pending |
 | QUAL-03 | Phase 3 | Pending |

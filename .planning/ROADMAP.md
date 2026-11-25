@@ -13,7 +13,7 @@ TentoUI will harden its foundational reliability before expanding theming and co
 Decimal phases appear between their surrounding integers in numeric order.
 
 - [x] **Phase 1: JS Interop Hardening & Bug Remediation** - Convert `tentoui.js` to an ES module with per-instance `{ dispose }` handles, standardize `TentoJsModule` disposal, throttle audio callbacks, and eliminate silent empty `catch` blocks and `async void` leaks. (completed 2026-11-25)
-- [ ] **Phase 2: Monolithic Component Refactoring** - Split `Table.razor` into `TableState<TItem>` + `Table.razor.cs` + markup, and decompose `TentoMarkupRenderer.cs` into `MarkupParser`, `MarkupComponentRegistry`, `MarkupDemoDefaults`, and a slim renderer with unit tests.
+- [x] **Phase 2: Monolithic Component Refactoring** - Split `Table.razor` into `TableState<TItem>` + `Table.razor.cs` + markup, and decompose `TentoMarkupRenderer.cs` into `MarkupParser`, `MarkupComponentRegistry`, `MarkupDemoDefaults`, and a slim renderer with unit tests. (completed 2026-11-25)
 - [ ] **Phase 3: Build Pipeline, Security & Quality Gates** - Scope `generate-tentoui-classes.ps1` to real Tailwind candidates, bound `FileDropzone` thumbnail memory/concurrency, remove `NU1902`/`NU1903` suppressions, and enforce `CS1591` XML docs on public APIs.
 - [ ] **Phase 4: CI & Playwright E2E Testing** - Add `TentoUI.E2E.Tests` with an in-process Kestrel host and `data-tento-ready` marker, add bUnit tests for `TentoUI.Docs` interactive components, and gate `.github/workflows/deploy-docs.yml` on `dotnet test`.
 - [ ] **Phase 5: Theming & Design Token System** - Replace hand-rolled YAML parsing with trim-safe `YamlDotNet`, expand `@theme inline` semantic/scale tokens with fallbacks, and add `ThemeMode` (`Light`/`Dark`/`System`), nested providers, `DensityMode`, and `ComponentTokens`.
@@ -53,12 +53,12 @@ Plans:
   2. Pure xUnit unit tests verify `TableState<TItem>` filtering, sorting, pagination resets, row selection, and expansion transitions without instantiating a Blazor renderer.
   3. `TentoUI.Docs` renders interactive component examples identically through the separated `MarkupParser`, `MarkupComponentRegistry`, `MarkupDemoDefaults`, and slim `TentoMarkupRenderer` pipeline.
   4. Unit tests for `MarkupParser` and `MarkupComponentRegistry` verify AST parsing, attribute coercion, and closed-generic component resolution independently of `RenderTreeBuilder`.
-**Plans:** 2 plans
+**Plans:** 2/2 plans complete
 
 Plans:
 **Wave 1**
-- [ ] 02-01-PLAN.md — `Table<TItem>` decomposition (`ITableColumnDescriptor<TItem>`, `TableState<TItem>`, `Table.razor.cs`, declarative `Table.razor` with `@key`, `TableStateTests.cs`)
-- [ ] 02-02-PLAN.md — `TentoMarkupRenderer` decomposition (`MarkupParser`, `MarkupComponentRegistry`, `MarkupDemoDefaults`, slim `TentoMarkupRenderer`, `MarkupParserTests.cs`, `MarkupComponentRegistryTests.cs`)
+- [x] 02-01-PLAN.md — `Table<TItem>` decomposition (`ITableColumnDescriptor<TItem>`, `TableState<TItem>`, `Table.razor.cs`, declarative `Table.razor` with `@key`, `TableStateTests.cs`)
+- [x] 02-02-PLAN.md — `TentoMarkupRenderer` decomposition (`MarkupParser`, `MarkupComponentRegistry`, `MarkupDemoDefaults`, slim `TentoMarkupRenderer`, `MarkupParserTests.cs`, `MarkupComponentRegistryTests.cs`)
 **UI hint:** yes
 
 ### Phase 3: Build Pipeline, Security & Quality Gates
@@ -123,7 +123,7 @@ Phases execute in numeric order: 1 → 2 → 3 → 4 → 5 → 6
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
 | 1. JS Interop Hardening & Bug Remediation | 3/3 | Complete    | 2026-11-25 |
-| 2. Monolithic Component Refactoring | 0/2 | Planned | - |
+| 2. Monolithic Component Refactoring | 2/2 | Complete    | 2026-11-25 |
 | 3. Build Pipeline, Security & Quality Gates | 0/TBD | Not started | - |
 | 4. CI & Playwright E2E Testing | 0/TBD | Not started | - |
 | 5. Theming & Design Token System | 0/TBD | Not started | - |

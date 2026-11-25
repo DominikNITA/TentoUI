@@ -35,7 +35,10 @@ Decimal phases appear between their surrounding integers in numeric order.
 **Plans:** 3 plans
 
 Plans:
+**Wave 1**
 - [ ] 01-01-PLAN.md — Core JS interop foundation (`TentoJsModule`, `Modal` focus-trap guard, `tentoui.js` ES module + throttled audio + per-instance handles, `AudioPlayer`/`Voiceform`/`CommandPalette`)
+
+**Wave 2** *(blocked on Wave 1 completion)*
 - [ ] 01-02-PLAN.md — Per-instance JS handle lifecycle (`Tour`, `MainLayout`, `TableOfContents` navigation cancellation)
 - [ ] 01-03-PLAN.md — Empty `catch` elimination & structured fallback/logging (`IMessageService`, `INotificationService`, `FileDropzone`, `TentoConfigProvider`, `Text`, `Paragraph`)
 **UI hint:** yes

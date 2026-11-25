@@ -1,7 +1,7 @@
 namespace TentoUI;
 
 /// <summary>
-/// Specifies the visual theme for a <see cref="LayoutSider"/> component.
+/// Specifies the visual theme for a <see cref="Sider"/> component.
 /// </summary>
 public enum SiderTheme
 {

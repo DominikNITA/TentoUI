@@ -104,7 +104,17 @@ Plans:
   2. Playwright E2E tests verify `Modal` focus trap and Escape dismissal, `Tour` spotlight positioning, `CommandPalette` `Ctrl+K` shortcut, `AudioPlayer` playback events, and `TableOfContents` scroll spy in Chromium with zero `console.error` or `pageerror` events.
   3. `TentoUI.Docs` interactive components (`DesignConverter.razor`, `TableOfContents.razor`, `MainLayout.razor`) have passing bUnit test coverage.
   4. `.github/workflows/deploy-docs.yml` runs `dotnet test` (bUnit + Playwright E2E) as a mandatory gate before deploying to GitHub Pages.
-**Plans:** TBD
+**Plans:** 3 plans
+
+Plans:
+**Wave 1**
+- [ ] 04-01-PLAN.md — Playwright E2E project (`TentoUI.E2E.Tests`), Kestrel `127.0.0.1:0` SPA host, `data-tento-ready` hydration marker, and `Modal`/`Tour`/`CommandPalette`/`AudioPlayer`/`TableOfContents` E2E tests
+
+**Wave 2** *(blocked on Wave 1 completion)*
+- [ ] 04-02-PLAN.md — Direct bUnit test coverage for `TentoUI.Docs` interactive components (`DesignConverter`, `TableOfContents`, `MainLayout`)
+
+**Wave 3** *(blocked on Wave 1–2 completion)*
+- [ ] 04-03-PLAN.md — Gate `.github/workflows/deploy-docs.yml` on `dotnet test` (bUnit + Playwright E2E) before GitHub Pages deployment
 **UI hint:** yes
 
 ### Phase 5: Theming & Design Token System
@@ -118,7 +128,17 @@ Plans:
   3. Switching `TentoConfigProvider` `ThemeMode` between `Light`, `Dark`, and `System` updates the active theme dynamically (including responding to OS `prefers-color-scheme` changes), and nested `<TentoConfigProvider>` instances inherit and override parent tokens.
   4. Toggling `DensityMode` between `Default` and `Compact` scales control heights and spacing consistently via CSS variables.
   5. Setting `ComponentTokens` on `TentoTheme` overrides `--tento-{component}-*` variables for `Button`, `Input`, `Table`, `Card`, and `Modal` without affecting unrelated components.
-**Plans:** TBD
+**Plans:** 3 plans
+
+Plans:
+**Wave 1**
+- [ ] 04-01-PLAN.md — Playwright E2E project (`TentoUI.E2E.Tests`), Kestrel `127.0.0.1:0` SPA host, `data-tento-ready` hydration marker, and `Modal`/`Tour`/`CommandPalette`/`AudioPlayer`/`TableOfContents` E2E tests
+
+**Wave 2** *(blocked on Wave 1 completion)*
+- [ ] 04-02-PLAN.md — Direct bUnit test coverage for `TentoUI.Docs` interactive components (`DesignConverter`, `TableOfContents`, `MainLayout`)
+
+**Wave 3** *(blocked on Wave 1–2 completion)*
+- [ ] 04-03-PLAN.md — Gate `.github/workflows/deploy-docs.yml` on `dotnet test` (bUnit + Playwright E2E) before GitHub Pages deployment
 **UI hint:** yes
 
 ### Phase 6: Ant Design Parity & Sub-Components
@@ -132,7 +152,17 @@ Plans:
   3. Developers can render `Statistic.Countdown` with live formatted timers and `OnFinish` callbacks, as well as `Card.Meta`, `Badge.Ribbon`, `Tag.CheckableTag`, `PageHeader`, and responsive `Masonry` layouts.
   4. Wrapping sections in `TentoLocale` overrides built-in UI strings across `Table`, `Pagination`, `DatePicker`, `Empty`, `Popconfirm`, and `Modal`.
   5. Every new component ships with passing bUnit tests, `A11yContractTests` coverage, `MarkupComponentRegistry` registration, and interactive `TentoUI.Docs` pages.
-**Plans:** TBD
+**Plans:** 3 plans
+
+Plans:
+**Wave 1**
+- [ ] 04-01-PLAN.md — Playwright E2E project (`TentoUI.E2E.Tests`), Kestrel `127.0.0.1:0` SPA host, `data-tento-ready` hydration marker, and `Modal`/`Tour`/`CommandPalette`/`AudioPlayer`/`TableOfContents` E2E tests
+
+**Wave 2** *(blocked on Wave 1 completion)*
+- [ ] 04-02-PLAN.md — Direct bUnit test coverage for `TentoUI.Docs` interactive components (`DesignConverter`, `TableOfContents`, `MainLayout`)
+
+**Wave 3** *(blocked on Wave 1–2 completion)*
+- [ ] 04-03-PLAN.md — Gate `.github/workflows/deploy-docs.yml` on `dotnet test` (bUnit + Playwright E2E) before GitHub Pages deployment
 **UI hint:** yes
 
 ## Progress

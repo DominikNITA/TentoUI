@@ -2,6 +2,7 @@
 @using Microsoft.Extensions.DependencyInjection
 @using Microsoft.Extensions.Logging
 @inherits TentoComponentBase
+@implements IAsyncDisposable
 @attribute [Since("1.2.0")]
 
 <div class="@ComputedWrapperClass" style="@Style" @attributes="AdditionalAttributes">
@@ -146,7 +147,15 @@
     [Parameter] public EventCallback<UploadFileItem> OnRemove { get; set; }
     [Parameter] public EventCallback<InputFileChangeEventArgs> OnFileSelected { get; set; }
 
+    private const long MaxThumbnailSourceBytes = 5 * 1024 * 1024;
+    private const long MaxThumbnailReadBytes = 512 * 1024;
+
+    private readonly SemaphoreSlim _thumbSemaphore = new(2, 2);
+    private CancellationTokenSource _thumbCts = new();
     private bool _isDraggingOver;
+    private bool _disposed;
+
+    internal Func<IBrowserFile, string, int, int, ValueTask<IBrowserFile>>? ImageResizer { get; set; }
 
     private void HandleDragOver() => _isDraggingOver = true;
     private void HandleDragLeave() => _isDraggingOver = false;
@@ -154,55 +163,39 @@
 
     private async Task HandleFileSelectionAsync(InputFileChangeEventArgs e)
     {
-        if (Disabled) return;
+        if (Disabled || _disposed) return;
 
         var selectedFiles = Multiple ? e.GetMultipleFiles(MaxFiles ?? 50) : new[] { e.File };
         if (!Multiple)
         {
+            ResetThumbnailCancellation();
             Files.Clear();
         }
+
+        var pendingThumbnails = new List<(UploadFileItem Item, IBrowserFile File)>();
 
         foreach (var file in selectedFiles)
         {
             if (MaxFiles.HasValue && Files.Count >= MaxFiles.Value) break;
 
             var isTooLarge = file.Size > MaxFileSize;
-            string? thumbUrl = null;
-
-            // Generate thumbnail for images
-            if (IsImageFile(file.Name) && file.Size > 0 && file.Size <= 5 * 1024 * 1024)
-            {
-                try
-                {
-                    var resized = await file.RequestImageFileAsync("image/png", 120, 120);
-                    using var stream = resized.OpenReadStream(5 * 1024 * 1024);
-                    using var ms = new MemoryStream();
-                    await stream.CopyToAsync(ms);
-                    thumbUrl = $"data:image/png;base64,{Convert.ToBase64String(ms.ToArray())}";
-                }
-                catch (OperationCanceledException ex)
-                {
-                    ServiceProvider?.GetService<ILoggerFactory>()?.CreateLogger<FileDropzone>()?
-                        .LogDebug(ex, "Thumbnail generation canceled for {FileName}", file.Name);
-                }
-                catch (Exception ex) when (ex is IOException or InvalidOperationException or JSException)
-                {
-                    ServiceProvider?.GetService<ILoggerFactory>()?.CreateLogger<FileDropzone>()?
-                        .LogWarning(ex, "Thumbnail generation failed for {FileName}", file.Name);
-                }
-            }
 
             var item = new UploadFileItem
             {
                 Name = file.Name,
                 Size = file.Size,
                 ContentType = file.ContentType,
-                ThumbUrl = thumbUrl,
+                ThumbUrl = null,
                 Status = isTooLarge ? UploadStatus.Error : UploadStatus.Done,
                 ErrorMessage = isTooLarge ? $"File exceeds the maximum limit of {FormatFileSize(MaxFileSize)}." : null
             };
 
             Files.Add(item);
+
+            if (!isTooLarge && IsImageFile(file.Name) && file.Size > 0 && file.Size <= MaxThumbnailSourceBytes)
+            {
+                pendingThumbnails.Add((item, file));
+            }
         }
 
         if (FilesChanged.HasDelegate)
@@ -212,6 +205,73 @@
         if (OnFileSelected.HasDelegate)
         {
             await OnFileSelected.InvokeAsync(e);
+        }
+
+        if (pendingThumbnails.Count > 0 && !_disposed)
+        {
+            var ct = _thumbCts.Token;
+            foreach (var (item, file) in pendingThumbnails)
+            {
+                _ = GenerateThumbnailAsync(item, file, ct);
+            }
+        }
+    }
+
+    private async Task GenerateThumbnailAsync(UploadFileItem item, IBrowserFile file, CancellationToken ct)
+    {
+        var acquired = false;
+        try
+        {
+            await _thumbSemaphore.WaitAsync(ct);
+            acquired = true;
+
+            ct.ThrowIfCancellationRequested();
+            if (_disposed) return;
+
+            var resized = ImageResizer is not null
+                ? await ImageResizer(file, "image/png", 120, 120)
+                : await file.RequestImageFileAsync("image/png", 120, 120);
+
+            ct.ThrowIfCancellationRequested();
+            await using var stream = resized.OpenReadStream(MaxThumbnailReadBytes, ct);
+            using var ms = new MemoryStream();
+            await stream.CopyToAsync(ms, ct);
+
+            if (ct.IsCancellationRequested || _disposed) return;
+
+            if (ms.TryGetBuffer(out var buffer))
+            {
+                item.ThumbUrl = $"data:image/png;base64,{Convert.ToBase64String(buffer)}";
+                await InvokeAsync(StateHasChanged);
+            }
+        }
+        catch (OperationCanceledException ex)
+        {
+            ServiceProvider?.GetService<ILoggerFactory>()?.CreateLogger<FileDropzone>()?
+                .LogDebug(ex, "Thumbnail generation canceled for {FileName}", file.Name);
+        }
+        catch (ObjectDisposedException)
+        {
+            // Component or CancellationTokenSource was disposed while thumbnail task was in flight.
+        }
+        catch (Exception ex) when (ex is IOException or InvalidOperationException or JSException)
+        {
+            ServiceProvider?.GetService<ILoggerFactory>()?.CreateLogger<FileDropzone>()?
+                .LogWarning(ex, "Thumbnail generation failed for {FileName}", file.Name);
+        }
+        finally
+        {
+            if (acquired)
+            {
+                try
+                {
+                    _thumbSemaphore.Release();
+                }
+                catch (ObjectDisposedException)
+                {
+                    // Semaphore already disposed during component teardown.
+                }
+            }
         }
     }
 
@@ -232,11 +292,46 @@
     private async Task ClearAllFilesAsync()
     {
         if (Disabled) return;
+        ResetThumbnailCancellation();
         Files.Clear();
         if (FilesChanged.HasDelegate)
         {
             await FilesChanged.InvokeAsync(Files);
         }
+    }
+
+    private void ResetThumbnailCancellation()
+    {
+        var oldCts = _thumbCts;
+        _thumbCts = new CancellationTokenSource();
+        try
+        {
+            oldCts.Cancel();
+        }
+        catch (ObjectDisposedException) { }
+        finally
+        {
+            oldCts.Dispose();
+        }
+    }
+
+    public ValueTask DisposeAsync()
+    {
+        if (_disposed) return ValueTask.CompletedTask;
+        _disposed = true;
+
+        try
+        {
+            _thumbCts.Cancel();
+        }
+        catch (ObjectDisposedException) { }
+        finally
+        {
+            _thumbCts.Dispose();
+        }
+
+        _thumbSemaphore.Dispose();
+        return ValueTask.CompletedTask;
     }
 
     private static bool IsImageFile(string filename)

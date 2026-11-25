@@ -16,7 +16,7 @@ Decimal phases appear between their surrounding integers in numeric order.
 - [x] **Phase 2: Monolithic Component Refactoring** - Split `Table.razor` into `TableState<TItem>` + `Table.razor.cs` + markup, and decompose `TentoMarkupRenderer.cs` into `MarkupParser`, `MarkupComponentRegistry`, `MarkupDemoDefaults`, and a slim renderer with unit tests. (completed 2026-11-25)
 - [x] **Phase 3: Build Pipeline, Security & Quality Gates** - Scope `generate-tentoui-classes.ps1` to real Tailwind candidates, bound `FileDropzone` thumbnail memory/concurrency, remove `NU1902`/`NU1903` suppressions, and enforce `CS1591` XML docs on public APIs. (completed 2026-11-25)
 - [x] **Phase 4: CI & Playwright E2E Testing** - Add `TentoUI.E2E.Tests` with an in-process Kestrel host and `data-tento-ready` marker, add bUnit tests for `TentoUI.Docs` interactive components, and gate `.github/workflows/deploy-docs.yml` on `dotnet test`. (completed 2026-11-25)
-- [ ] **Phase 5: Theming & Design Token System** - Replace hand-rolled YAML parsing with trim-safe `YamlDotNet`, expand `@theme inline` semantic/scale tokens with fallbacks, and add `ThemeMode` (`Light`/`Dark`/`System`), nested providers, `DensityMode`, and `ComponentTokens`.
+- [x] **Phase 5: Theming & Design Token System** - Replace hand-rolled YAML parsing with trim-safe `YamlDotNet`, expand `@theme inline` semantic/scale tokens with fallbacks, and add `ThemeMode` (`Light`/`Dark`/`System`), nested providers, `DensityMode`, and `ComponentTokens`. (completed 2026-11-25)
 - [ ] **Phase 6: Ant Design Parity & Sub-Components** - Implement and document `Space.Compact`, `InputVariant` across 9 form inputs, `Statistic.Countdown`, `Card.Meta`, `Badge.Ribbon`, `Tag.CheckableTag`, `PageHeader`, `TentoLocale`, and `Masonry`.
 
 ## Phase Details
@@ -153,18 +153,19 @@ Plans:
   3. Developers can render `Statistic.Countdown` with live formatted timers and `OnFinish` callbacks, as well as `Card.Meta`, `Badge.Ribbon`, `Tag.CheckableTag`, `PageHeader`, and responsive `Masonry` layouts.
   4. Wrapping sections in `TentoLocale` overrides built-in UI strings across `Table`, `Pagination`, `DatePicker`, `Empty`, `Popconfirm`, and `Modal`.
   5. Every new component ships with passing bUnit tests, `A11yContractTests` coverage, `MarkupComponentRegistry` registration, and interactive `TentoUI.Docs` pages.
-**Plans:** 4 plans
+**Plans:** 5 plans
 
 Plans:
 **Wave 1**
-- [x] 05-01-PLAN.md — Trim-safe `YamlDotNet` `DesignTokensParser` + `DesignConverter` `TryParse` validation (`THEME-01`)
-- [ ] 05-02-PLAN.md — Expanded `TentoTheme` / `DarkThemeOptions` scale & semantic tokens + `tentoui.theme.css` `@theme inline` fallbacks & nested light isolation (`THEME-02`)
+- [ ] 06-01-PLAN.md — `InputVariant` across 9 form controls (`COMP-02`)
+- [ ] 06-02-PLAN.md — `StatisticCountdown`, `CardMeta`, `BadgeRibbon`, `CheckableTag`, and `PageHeader` (`COMP-03`, `COMP-04`)
+- [ ] 06-03-PLAN.md — `SpaceCompact` & `Masonry` layout components + CSS bridge rules (`COMP-01`, `COMP-06`)
 
 **Wave 2** *(blocked on Wave 1 completion)*
-- [ ] 05-03-PLAN.md — `ThemeMode` (`Light`/`Dark`/`System`), nested `TentoConfigProvider` inheritance/`MergeOnto`, `DensityMode` (`Default`/`Compact`), and Docs customizer controls (`THEME-03`, `THEME-04`)
+- [ ] 06-05-PLAN.md — `TentoLocale` cascading localization across 6 components (`COMP-05`)
 
 **Wave 3** *(blocked on Wave 1–2 completion)*
-- [ ] 05-04-PLAN.md — Strongly-typed `ComponentTokens` (`Button`, `Input`, `Table`, `Card`, `Modal`), component consumption, Tailwind asset rebuild, and full regression (`THEME-05`)
+- [ ] 06-04-PLAN.md — `MarkupComponentRegistry` aliases, `A11yContractTests`, interactive `TentoUI.Docs` pages, Tailwind manifest & full test gate (`COMP-07`)
 **UI hint:** yes
 
 ## Progress

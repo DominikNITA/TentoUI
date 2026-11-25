@@ -10,6 +10,7 @@
 
 <TentoConfigProvider Theme="@_theme" ComponentSize="@_componentSize">
     <div class="min-h-screen flex flex-col bg-slate-50 dark:bg-slate-950 text-slate-800 dark:text-slate-100 font-sans"
+         data-tento-ready="@(_isReady ? "true" : null)"
          @onkeydown="HandleGlobalKeyDown">
         @* Cross-Version Status Banner when viewing Preview or Legacy docs *@
         @if (!VersionService.CurrentVersion.IsLatest)
@@ -189,6 +190,7 @@
     private TentoJsModule? _jsModule;
     private IJSObjectReference? _commandPaletteHandle;
     private bool _disposed;
+    private bool _isReady;
 
     private IReadOnlyList<CommandItem> CommandItems =>
         NavMenu.AllSections
@@ -221,6 +223,8 @@
                 "tentoCommandPalette.registerCallback",
                 _dotNetRef,
                 nameof(ToggleCommandPalette));
+            _isReady = true;
+            StateHasChanged();
         }
     }
 

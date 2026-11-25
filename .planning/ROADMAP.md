@@ -128,17 +128,18 @@ Plans:
   3. Switching `TentoConfigProvider` `ThemeMode` between `Light`, `Dark`, and `System` updates the active theme dynamically (including responding to OS `prefers-color-scheme` changes), and nested `<TentoConfigProvider>` instances inherit and override parent tokens.
   4. Toggling `DensityMode` between `Default` and `Compact` scales control heights and spacing consistently via CSS variables.
   5. Setting `ComponentTokens` on `TentoTheme` overrides `--tento-{component}-*` variables for `Button`, `Input`, `Table`, `Card`, and `Modal` without affecting unrelated components.
-**Plans:** 3 plans
+**Plans:** 4 plans
 
 Plans:
 **Wave 1**
-- [ ] 04-01-PLAN.md — Playwright E2E project (`TentoUI.E2E.Tests`), Kestrel `127.0.0.1:0` SPA host, `data-tento-ready` hydration marker, and `Modal`/`Tour`/`CommandPalette`/`AudioPlayer`/`TableOfContents` E2E tests
+- [ ] 05-01-PLAN.md — Trim-safe `YamlDotNet` `DesignTokensParser` + `DesignConverter` `TryParse` validation (`THEME-01`)
+- [ ] 05-02-PLAN.md — Expanded `TentoTheme` / `DarkThemeOptions` scale & semantic tokens + `tentoui.theme.css` `@theme inline` fallbacks & nested light isolation (`THEME-02`)
 
 **Wave 2** *(blocked on Wave 1 completion)*
-- [ ] 04-02-PLAN.md — Direct bUnit test coverage for `TentoUI.Docs` interactive components (`DesignConverter`, `TableOfContents`, `MainLayout`)
+- [ ] 05-03-PLAN.md — `ThemeMode` (`Light`/`Dark`/`System`), nested `TentoConfigProvider` inheritance/`MergeOnto`, `DensityMode` (`Default`/`Compact`), and Docs customizer controls (`THEME-03`, `THEME-04`)
 
 **Wave 3** *(blocked on Wave 1–2 completion)*
-- [ ] 04-03-PLAN.md — Gate `.github/workflows/deploy-docs.yml` on `dotnet test` (bUnit + Playwright E2E) before GitHub Pages deployment
+- [ ] 05-04-PLAN.md — Strongly-typed `ComponentTokens` (`Button`, `Input`, `Table`, `Card`, `Modal`), component consumption, Tailwind asset rebuild, and full regression (`THEME-05`)
 **UI hint:** yes
 
 ### Phase 6: Ant Design Parity & Sub-Components
@@ -152,17 +153,18 @@ Plans:
   3. Developers can render `Statistic.Countdown` with live formatted timers and `OnFinish` callbacks, as well as `Card.Meta`, `Badge.Ribbon`, `Tag.CheckableTag`, `PageHeader`, and responsive `Masonry` layouts.
   4. Wrapping sections in `TentoLocale` overrides built-in UI strings across `Table`, `Pagination`, `DatePicker`, `Empty`, `Popconfirm`, and `Modal`.
   5. Every new component ships with passing bUnit tests, `A11yContractTests` coverage, `MarkupComponentRegistry` registration, and interactive `TentoUI.Docs` pages.
-**Plans:** 3 plans
+**Plans:** 4 plans
 
 Plans:
 **Wave 1**
-- [ ] 04-01-PLAN.md — Playwright E2E project (`TentoUI.E2E.Tests`), Kestrel `127.0.0.1:0` SPA host, `data-tento-ready` hydration marker, and `Modal`/`Tour`/`CommandPalette`/`AudioPlayer`/`TableOfContents` E2E tests
+- [ ] 05-01-PLAN.md — Trim-safe `YamlDotNet` `DesignTokensParser` + `DesignConverter` `TryParse` validation (`THEME-01`)
+- [ ] 05-02-PLAN.md — Expanded `TentoTheme` / `DarkThemeOptions` scale & semantic tokens + `tentoui.theme.css` `@theme inline` fallbacks & nested light isolation (`THEME-02`)
 
 **Wave 2** *(blocked on Wave 1 completion)*
-- [ ] 04-02-PLAN.md — Direct bUnit test coverage for `TentoUI.Docs` interactive components (`DesignConverter`, `TableOfContents`, `MainLayout`)
+- [ ] 05-03-PLAN.md — `ThemeMode` (`Light`/`Dark`/`System`), nested `TentoConfigProvider` inheritance/`MergeOnto`, `DensityMode` (`Default`/`Compact`), and Docs customizer controls (`THEME-03`, `THEME-04`)
 
 **Wave 3** *(blocked on Wave 1–2 completion)*
-- [ ] 04-03-PLAN.md — Gate `.github/workflows/deploy-docs.yml` on `dotnet test` (bUnit + Playwright E2E) before GitHub Pages deployment
+- [ ] 05-04-PLAN.md — Strongly-typed `ComponentTokens` (`Button`, `Input`, `Table`, `Card`, `Modal`), component consumption, Tailwind asset rebuild, and full regression (`THEME-05`)
 **UI hint:** yes
 
 ## Progress

@@ -55,7 +55,7 @@ Requirements for this milestone. Each maps to roadmap phases.
 - [x] **COMP-04**: `Card.Meta`, `Badge.Ribbon`, `Tag.CheckableTag`, and `PageHeader` are implemented, tested, and documented
 - [x] **COMP-05**: `TentoLocale` cascading localization dictionary provides overridable UI strings for `Table`, `Pagination`, `DatePicker`, `Empty`, `Popconfirm`, and `Modal`
 - [x] **COMP-06**: `Masonry` responsive variable-height layout component is implemented, tested, and documented
-- [ ] **COMP-07**: All new components include bUnit tests, `A11yContractTests` coverage, `MarkupComponentRegistry` registration, and interactive `TentoUI.Docs` pages
+- [x] **COMP-07**: All new components include bUnit tests, `A11yContractTests` coverage, `MarkupComponentRegistry` registration, and interactive `TentoUI.Docs` pages
 
 ## v2 Requirements
 
@@ -116,7 +116,7 @@ Which phases cover which requirements. Updated during roadmap creation.
 | COMP-04 | Phase 6 | Complete |
 | COMP-05 | Phase 6 | Complete |
 | COMP-06 | Phase 6 | Complete |
-| COMP-07 | Phase 6 | Pending |
+| COMP-07 | Phase 6 | Complete |
 
 **Coverage:**
 - v1 requirements: 32 total

@@ -153,7 +153,7 @@ Plans:
   3. Developers can render `Statistic.Countdown` with live formatted timers and `OnFinish` callbacks, as well as `Card.Meta`, `Badge.Ribbon`, `Tag.CheckableTag`, `PageHeader`, and responsive `Masonry` layouts.
   4. Wrapping sections in `TentoLocale` overrides built-in UI strings across `Table`, `Pagination`, `DatePicker`, `Empty`, `Popconfirm`, and `Modal`.
   5. Every new component ships with passing bUnit tests, `A11yContractTests` coverage, `MarkupComponentRegistry` registration, and interactive `TentoUI.Docs` pages.
-**Plans:** 4/5 plans executed
+**Plans:** 5/5 plans executed
 
 Plans:
 **Wave 1**
@@ -165,7 +165,7 @@ Plans:
 - [x] 06-05-PLAN.md — `TentoLocale` cascading localization across 6 components (`COMP-05`)
 
 **Wave 3** *(blocked on Wave 1–2 completion)*
-- [ ] 06-04-PLAN.md — `MarkupComponentRegistry` aliases, `A11yContractTests`, interactive `TentoUI.Docs` pages, Tailwind manifest & full test gate (`COMP-07`)
+- [x] 06-04-PLAN.md — `MarkupComponentRegistry` aliases, `A11yContractTests`, interactive `TentoUI.Docs` pages, Tailwind manifest & full test gate (`COMP-07`)
 **UI hint:** yes
 
 ## Progress
@@ -180,4 +180,4 @@ Phases execute in numeric order: 1 → 2 → 3 → 4 → 5 → 6
 | 3. Build Pipeline, Security & Quality Gates | 11/11 | Complete    | 2026-11-25 |
 | 4. CI & Playwright E2E Testing | 3/3 | Complete    | 2026-11-25 |
 | 5. Theming & Design Token System | 4/4 | Complete    | 2026-11-25 |
-| 6. Ant Design Parity & Sub-Components | 4/5 | In Progress | - |
+| 6. Ant Design Parity & Sub-Components | 5/5 | In Progress | - |

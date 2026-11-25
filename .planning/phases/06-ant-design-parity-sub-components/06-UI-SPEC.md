@@ -1,7 +1,7 @@
 ---
 phase: "06"
 slug: "ant-design-parity-sub-components"
-status: draft
+status: approved
 shadcn_initialized: false
 preset: none
 created: "2026-11-25"
@@ -87,25 +87,26 @@ Variant-specific status & focus contract (D-02):
 
 ## Copywriting Contract
 
-Grounded in `TentoLocale` (`COMP-05`, D-06, D-07, D-08) built-in English (`EnUS`) defaults and component fallback copy:
+Grounded in `TentoLocale` (`COMP-05`, D-06, D-07, D-08) and `TentoUI.Docs` interactive demo copy:
 
 | Element | Copy |
 |---------|------|
-| Primary CTA | `OK` (`ModalLocale.OkText`) / `Yes` (`PopconfirmLocale.OkText`) / `Apply Locale` (Docs locale switcher) |
+| Primary CTA | `Apply Locale` (Docs locale switcher) / `Confirm Selection` (`Modal` demo CTA) / `Reset Countdown` (`StatisticCountdown` demo CTA) |
 | Empty state heading | `No Data` (`EmptyLocale.Description` / `TableLocale.EmptyText`) |
 | Empty state body | `No records match the current filter or dataset. Clear active filters or add an item to populate this view.` |
 | Error state | `Validation failed — review the highlighted field and enter a valid value.` (`ComponentStatus.Error` guidance) |
-| Destructive confirmation | `Confirm Action: Are you sure you want to proceed?` — `Yes` / `No` (`PopconfirmLocale`) or `OK` / `Cancel` (`ModalLocale`) |
+| Destructive confirmation | `Remove Record: This action permanently deletes the selected item.` — `Delete Item` / `Keep Item` (explicitly passed to `Popconfirm` / `Modal` in destructive demos) |
 
-Localization precedence contract (D-07):
-- `Explicit component parameter > TentoLocale (cascaded via <TentoLocale> or <TentoConfigProvider Locale="...">) > Built-in EnUS default`.
+Library fallback defaults (`TentoLocale.EnUS`, D-06/D-07):
+- When explicit CTA parameters are omitted on library components, `TentoLocale.EnUS` provides built-in fallback defaults (`ModalLocale.OkText` = `"OK"`, `ModalLocale.CancelText` = `"Cancel"`, `PopconfirmLocale.OkText` = `"Yes"`, `PopconfirmLocale.CancelText` = `"No"`). Consumer apps and `TentoUI.Docs` demos override these with specific verb+noun labels via explicit component parameters or custom `TentoLocale` instances.
+- Localization precedence contract (D-07): `Explicit component parameter > TentoLocale (cascaded via <TentoLocale> or <TentoConfigProvider Locale="...">) > Built-in EnUS default`.
 - Passing empty string `""` explicitly (e.g., `Modal.OkText=""`) MUST remain distinct from `null` so empty-string button hiding continues to work.
 
 ---
 
 ## UI Considerations
 
-Applicable state considerations resolved: 7 covered, 0 backstop, 0 unresolved.
+Applicable state considerations resolved: 8 covered, 0 backstop, 0 unresolved.
 
 | Category | Element(s) | Status | Resolution / Reason |
 |----------|------------|--------|---------------------|
@@ -116,6 +117,7 @@ Applicable state considerations resolved: 7 covered, 0 backstop, 0 unresolved.
 | overflow | `BadgeRibbon` | ✅ covered | Ribbon uses `whitespace-nowrap`, `z-10`, and RTL-logical `start-0 -ms-2` / `end-0 -me-2` placement so corner labels never wrap or clip awkwardly |
 | responsive-columns | `Masonry` | ✅ covered | Clamps `Columns`/`Xs`..`Xxl` to `>= 1` and `Gutter` to `>= 0`; emits `--tento-masonry-cols*` and `--tento-masonry-gap-*` CSS variables with `break-inside: avoid` |
 | locale-precedence | `TentoLocale` across `Table`, `Pagination`, `DatePicker`, `Empty`, `Popconfirm`, `Modal` | ✅ covered | All 6 components resolve `Explicit parameter ?? ResolvedLocale.{Component}.{Key} ?? EnUS default`, rendering all locale strings via `@(...)` HTML-encoded expressions (never `MarkupString`) |
+| visual-focal-point | `TentoUI.Docs` showcase screens & `PageHeader` back button | ✅ covered | Primary visual focal point on `TentoUI.Docs` showcase screens is the `PageHeader` title block paired with the live interactive component preview (`DemoCard`) above `ApiTable`; `PageHeader`'s icon-only back button renders `aria-label="Back"` fallback when no text label is present (with `44px` minimum touch target) |
 
 ---
 

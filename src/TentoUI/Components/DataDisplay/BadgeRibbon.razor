@@ -1,0 +1,88 @@
+@namespace TentoUI
+@inherits TentoComponentBase
+
+<div class="@ComputeWrapperClass()" style="@Style" @attributes="AdditionalAttributes">
+    @ChildContent
+    <div class="@ComputeRibbonClass()" style="@ComputeRibbonStyle()">
+        @if (TextTemplate != null)
+        {
+            @TextTemplate
+        }
+        else if (!string.IsNullOrEmpty(Text))
+        {
+            <span>@Text</span>
+        }
+    </div>
+</div>
+
+@code {
+    /// <summary>Gets or sets the ribbon text content.</summary>
+    [Parameter] public string? Text { get; set; }
+
+    /// <summary>Gets or sets a custom template for the ribbon content.</summary>
+    [Parameter] public RenderFragment? TextTemplate { get; set; }
+
+    /// <summary>Gets or sets the ribbon color token or CSS color value.</summary>
+    [Parameter] public string? Color { get; set; }
+
+    /// <summary>Gets or sets the horizontal corner placement of the ribbon.</summary>
+    [Parameter] public RibbonPlacement Placement { get; set; } = RibbonPlacement.End;
+
+    /// <summary>Gets or sets the wrapped child content.</summary>
+    [Parameter] public RenderFragment? ChildContent { get; set; }
+
+    private string ComputeWrapperClass() => new CssBuilder("tento-badge-ribbon-wrapper relative")
+        .AddClass(Class)
+        .Build();
+
+    private string ComputeRibbonClass()
+    {
+        var placementClass = Placement == RibbonPlacement.Start
+            ? "tento-badge-ribbon-placement-start start-0 -ms-2 rounded-e-sm"
+            : "tento-badge-ribbon-placement-end end-0 -me-2 rounded-s-sm";
+
+        var colorClass = ResolveColorClass();
+
+        return new CssBuilder("tento-badge-ribbon absolute top-2 z-10 px-2 py-0.5 text-xs font-medium leading-tight shadow-sm whitespace-nowrap")
+            .AddClass(placementClass)
+            .AddClass(colorClass)
+            .Build();
+    }
+
+    private string ResolveColorClass()
+    {
+        if (string.IsNullOrWhiteSpace(Color))
+        {
+            return "bg-primary-500 text-white";
+        }
+
+        return Color.Trim().ToLowerInvariant() switch
+        {
+            "primary" => "bg-primary-500 text-white",
+            "success" or "green" => "bg-emerald-500 text-white",
+            "warning" or "gold" => "bg-amber-500 text-white",
+            "error" or "red" => "bg-rose-500 text-white",
+            "info" or "blue" => "bg-sky-500 text-white",
+            "purple" => "bg-purple-500 text-white",
+            "cyan" => "bg-cyan-500 text-white",
+            "magenta" or "pink" => "bg-fuchsia-500 text-white",
+            "orange" or "volcano" => "bg-orange-500 text-white",
+            _ => "bg-primary-500 text-white"
+        };
+    }
+
+    private string? ComputeRibbonStyle()
+    {
+        if (string.IsNullOrWhiteSpace(Color))
+        {
+            return null;
+        }
+
+        var normalized = Color.Trim().ToLowerInvariant();
+        var isPreset = normalized is "primary" or "success" or "green" or "warning" or "gold"
+            or "error" or "red" or "info" or "blue" or "purple" or "cyan"
+            or "magenta" or "pink" or "orange" or "volcano";
+
+        return isPreset ? null : $"background-color: {Color};";
+    }
+}

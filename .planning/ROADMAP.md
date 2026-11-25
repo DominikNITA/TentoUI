@@ -32,7 +32,12 @@ Decimal phases appear between their surrounding integers in numeric order.
   3. Navigating between pages in `TentoUI.Docs` disposes `TableOfContents` scroll-spy and `MainLayout` command-palette callbacks cleanly without stale `DotNetObjectReference` invocations or `async void` crashes.
   4. Playing media in `AudioPlayer` updates playback state smoothly with throttled `timeupdate` callbacks rather than flooding Blazor with per-frame re-renders.
   5. Disconnected circuits, canceled tasks, or invalid clipboard/DOM operations in feedback services and typography/upload components surface structured fallback or logging instead of silent empty `catch` blocks.
-**Plans:** TBD
+**Plans:** 3 plans
+
+Plans:
+- [ ] 01-01-PLAN.md — Core JS interop foundation (`TentoJsModule`, `Modal` focus-trap guard, `tentoui.js` ES module + throttled audio + per-instance handles, `AudioPlayer`/`Voiceform`/`CommandPalette`)
+- [ ] 01-02-PLAN.md — Per-instance JS handle lifecycle (`Tour`, `MainLayout`, `TableOfContents` navigation cancellation)
+- [ ] 01-03-PLAN.md — Empty `catch` elimination & structured fallback/logging (`IMessageService`, `INotificationService`, `FileDropzone`, `TentoConfigProvider`, `Text`, `Paragraph`)
 **UI hint:** yes
 
 ### Phase 2: Monolithic Component Refactoring
@@ -45,7 +50,12 @@ Decimal phases appear between their surrounding integers in numeric order.
   2. Pure xUnit unit tests verify `TableState<TItem>` filtering, sorting, pagination resets, row selection, and expansion transitions without instantiating a Blazor renderer.
   3. `TentoUI.Docs` renders interactive component examples identically through the separated `MarkupParser`, `MarkupComponentRegistry`, `MarkupDemoDefaults`, and slim `TentoMarkupRenderer` pipeline.
   4. Unit tests for `MarkupParser` and `MarkupComponentRegistry` verify AST parsing, attribute coercion, and closed-generic component resolution independently of `RenderTreeBuilder`.
-**Plans:** TBD
+**Plans:** 3 plans
+
+Plans:
+- [ ] 01-01-PLAN.md — Core JS interop foundation (`TentoJsModule`, `Modal` focus-trap guard, `tentoui.js` ES module + throttled audio + per-instance handles, `AudioPlayer`/`Voiceform`/`CommandPalette`)
+- [ ] 01-02-PLAN.md — Per-instance JS handle lifecycle (`Tour`, `MainLayout`, `TableOfContents` navigation cancellation)
+- [ ] 01-03-PLAN.md — Empty `catch` elimination & structured fallback/logging (`IMessageService`, `INotificationService`, `FileDropzone`, `TentoConfigProvider`, `Text`, `Paragraph`)
 **UI hint:** yes
 
 ### Phase 3: Build Pipeline, Security & Quality Gates
@@ -58,7 +68,12 @@ Decimal phases appear between their surrounding integers in numeric order.
   2. Dropping multiple large images into `FileDropzone` generates previews with bounded concurrency and memory allocation without freezing the browser tab.
   3. `dotnet list package --vulnerable --include-transitive` passes cleanly across the solution with `NU1902` and `NU1903` warning suppressions removed from `TentoUI.Tests.csproj`.
   4. Building `TentoUI.csproj` enforces XML documentation on public components, parameters, and services without global `CS1591` suppression.
-**Plans:** TBD
+**Plans:** 3 plans
+
+Plans:
+- [ ] 01-01-PLAN.md — Core JS interop foundation (`TentoJsModule`, `Modal` focus-trap guard, `tentoui.js` ES module + throttled audio + per-instance handles, `AudioPlayer`/`Voiceform`/`CommandPalette`)
+- [ ] 01-02-PLAN.md — Per-instance JS handle lifecycle (`Tour`, `MainLayout`, `TableOfContents` navigation cancellation)
+- [ ] 01-03-PLAN.md — Empty `catch` elimination & structured fallback/logging (`IMessageService`, `INotificationService`, `FileDropzone`, `TentoConfigProvider`, `Text`, `Paragraph`)
 **UI hint:** yes
 
 ### Phase 4: CI & Playwright E2E Testing
@@ -71,7 +86,12 @@ Decimal phases appear between their surrounding integers in numeric order.
   2. Playwright E2E tests verify `Modal` focus trap and Escape dismissal, `Tour` spotlight positioning, `CommandPalette` `Ctrl+K` shortcut, `AudioPlayer` playback events, and `TableOfContents` scroll spy in Chromium with zero `console.error` or `pageerror` events.
   3. `TentoUI.Docs` interactive components (`DesignConverter.razor`, `TableOfContents.razor`, `MainLayout.razor`) have passing bUnit test coverage.
   4. `.github/workflows/deploy-docs.yml` runs `dotnet test` (bUnit + Playwright E2E) as a mandatory gate before deploying to GitHub Pages.
-**Plans:** TBD
+**Plans:** 3 plans
+
+Plans:
+- [ ] 01-01-PLAN.md — Core JS interop foundation (`TentoJsModule`, `Modal` focus-trap guard, `tentoui.js` ES module + throttled audio + per-instance handles, `AudioPlayer`/`Voiceform`/`CommandPalette`)
+- [ ] 01-02-PLAN.md — Per-instance JS handle lifecycle (`Tour`, `MainLayout`, `TableOfContents` navigation cancellation)
+- [ ] 01-03-PLAN.md — Empty `catch` elimination & structured fallback/logging (`IMessageService`, `INotificationService`, `FileDropzone`, `TentoConfigProvider`, `Text`, `Paragraph`)
 **UI hint:** yes
 
 ### Phase 5: Theming & Design Token System
@@ -85,7 +105,12 @@ Decimal phases appear between their surrounding integers in numeric order.
   3. Switching `TentoConfigProvider` `ThemeMode` between `Light`, `Dark`, and `System` updates the active theme dynamically (including responding to OS `prefers-color-scheme` changes), and nested `<TentoConfigProvider>` instances inherit and override parent tokens.
   4. Toggling `DensityMode` between `Default` and `Compact` scales control heights and spacing consistently via CSS variables.
   5. Setting `ComponentTokens` on `TentoTheme` overrides `--tento-{component}-*` variables for `Button`, `Input`, `Table`, `Card`, and `Modal` without affecting unrelated components.
-**Plans:** TBD
+**Plans:** 3 plans
+
+Plans:
+- [ ] 01-01-PLAN.md — Core JS interop foundation (`TentoJsModule`, `Modal` focus-trap guard, `tentoui.js` ES module + throttled audio + per-instance handles, `AudioPlayer`/`Voiceform`/`CommandPalette`)
+- [ ] 01-02-PLAN.md — Per-instance JS handle lifecycle (`Tour`, `MainLayout`, `TableOfContents` navigation cancellation)
+- [ ] 01-03-PLAN.md — Empty `catch` elimination & structured fallback/logging (`IMessageService`, `INotificationService`, `FileDropzone`, `TentoConfigProvider`, `Text`, `Paragraph`)
 **UI hint:** yes
 
 ### Phase 6: Ant Design Parity & Sub-Components
@@ -99,7 +124,12 @@ Decimal phases appear between their surrounding integers in numeric order.
   3. Developers can render `Statistic.Countdown` with live formatted timers and `OnFinish` callbacks, as well as `Card.Meta`, `Badge.Ribbon`, `Tag.CheckableTag`, `PageHeader`, and responsive `Masonry` layouts.
   4. Wrapping sections in `TentoLocale` overrides built-in UI strings across `Table`, `Pagination`, `DatePicker`, `Empty`, `Popconfirm`, and `Modal`.
   5. Every new component ships with passing bUnit tests, `A11yContractTests` coverage, `MarkupComponentRegistry` registration, and interactive `TentoUI.Docs` pages.
-**Plans:** TBD
+**Plans:** 3 plans
+
+Plans:
+- [ ] 01-01-PLAN.md — Core JS interop foundation (`TentoJsModule`, `Modal` focus-trap guard, `tentoui.js` ES module + throttled audio + per-instance handles, `AudioPlayer`/`Voiceform`/`CommandPalette`)
+- [ ] 01-02-PLAN.md — Per-instance JS handle lifecycle (`Tour`, `MainLayout`, `TableOfContents` navigation cancellation)
+- [ ] 01-03-PLAN.md — Empty `catch` elimination & structured fallback/logging (`IMessageService`, `INotificationService`, `FileDropzone`, `TentoConfigProvider`, `Text`, `Paragraph`)
 **UI hint:** yes
 
 ## Progress

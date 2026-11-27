@@ -232,6 +232,7 @@
 @HandleSelect
 @HandleValidSubmit
 @HandleValueChanged
+@HeaderClass
 @HeaderToolbar
 @Height
 @Href
@@ -404,6 +405,7 @@
 @VolumeIcon
 @Width
 @WrapperClass
+@ZIndex
 [animation-delay:150ms]
 [animation-delay:300ms]
 -1
@@ -411,6 +413,7 @@
 -2px
 -3px
 -4px
+absenden
 absolute
 abstract
 accent
@@ -687,6 +690,7 @@ cron
 crosshair
 csharp
 currentColor
+currentModal.Id
 cursor:
 cursor-col-resize
 cursor-crosshair
@@ -953,6 +957,7 @@ format
 format.
 formats:
 formatting
+formulario
 forward
 found.
 frequency
@@ -1301,6 +1306,7 @@ mt-2
 mt-2.5
 mt-3
 mt-4
+mt-5
 mt-6
 -mt-7
 mt-8
@@ -1379,6 +1385,7 @@ page
 pagination
 panels
 paragraph
+paso
 password
 past
 pause
@@ -1437,6 +1444,7 @@ pt-1.5
 pt-2
 pt-24
 pt-3
+pt-4
 pt-5
 public
 purple
@@ -1660,6 +1668,7 @@ submenu-
 submit
 success
 suggestions
+suivante
 sun
 surface
 surface-bg
@@ -2026,6 +2035,7 @@ tento-step-item
 tento-stepper-body
 tento-stepper-footer
 tento-stepper-form
+tento-stepper-form-ghost
 tento-stepper-header
 tento-steps
 tento-submenu
@@ -2354,6 +2364,7 @@ z-40
 z-50
 zap
 z-index
+z-index:
 zoom
 zoom-in
 zoom-in-95

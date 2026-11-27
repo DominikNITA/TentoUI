@@ -94,7 +94,7 @@
         else
         {
             @* Horizontal Layout *@
-            <div class="tento-stepper-header mb-6 pb-6 border-b border-slate-200/80 dark:border-slate-800">
+            <div class="@HeaderClass">
                 <div class="flex items-center justify-between relative">
                     @for (var i = 0; i < _steps.Count; i++)
                     {
@@ -217,19 +217,29 @@
     [Parameter, Since("1.0.3")] public bool ShowNavigation { get; set; } = true;
 
     /// <summary>
-    /// Label for the Next button.
+    /// Label for the Next button. Defaults to the cascaded <c>TentoLocale.StepperForm.NextText</c> or <c>"Next Step"</c>.
     /// </summary>
-    [Parameter, Since("1.0.3")] public string NextText { get; set; } = "Next Step";
+    [Parameter, Since("1.0.3")] public string? NextText { get; set; }
 
     /// <summary>
-    /// Label for the Previous button.
+    /// Label for the Previous button. Defaults to the cascaded <c>TentoLocale.StepperForm.PreviousText</c> or <c>"Previous"</c>.
     /// </summary>
-    [Parameter, Since("1.0.3")] public string PreviousText { get; set; } = "Previous";
+    [Parameter, Since("1.0.3")] public string? PreviousText { get; set; }
 
     /// <summary>
-    /// Label for the Submit button on the final step.
+    /// Label for the Submit button on the final step. Defaults to the cascaded <c>TentoLocale.StepperForm.SubmitText</c> or <c>"Submit Form"</c>.
     /// </summary>
-    [Parameter, Since("1.0.3")] public string SubmitText { get; set; } = "Submit Form";
+    [Parameter, Since("1.0.3")] public string? SubmitText { get; set; }
+
+    private string EffectiveNextText => NextText ?? ConfigContext?.Locale?.StepperForm.NextText ?? "Next Step";
+    private string EffectivePreviousText => PreviousText ?? ConfigContext?.Locale?.StepperForm.PreviousText ?? "Previous";
+    private string EffectiveSubmitText => SubmitText ?? ConfigContext?.Locale?.StepperForm.SubmitText ?? "Submit Form";
+    private bool IsCompactDensity => ConfigContext?.DensityMode == DensityMode.Compact;
+
+    /// <summary>
+    /// Renders the StepperForm with a transparent, borderless container instead of a card surface.
+    /// </summary>
+    [Parameter, Since("1.0.11")] public bool Ghost { get; set; }
 
     /// <summary>
     /// StepperFormStep child components.
@@ -326,7 +336,9 @@
         var isLast = EffectiveCurrent == _steps.Count - 1;
 
         builder.OpenElement(0, "div");
-        builder.AddAttribute(1, "class", "tento-stepper-footer mt-8 pt-5 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between gap-3");
+        builder.AddAttribute(1, "class", IsCompactDensity
+            ? "tento-stepper-footer mt-5 pt-4 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between gap-3"
+            : "tento-stepper-footer mt-8 pt-5 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between gap-3");
 
         builder.OpenElement(2, "div");
         if (!isFirst)
@@ -335,7 +347,7 @@
             builder.AddAttribute(4, "Type", ButtonType.Default);
             builder.AddAttribute(5, "OnClick", EventCallback.Factory.Create<MouseEventArgs>(this, PreviousStepAsync));
             builder.AddAttribute(6, "Disabled", _isValidating);
-            builder.AddAttribute(7, "ChildContent", (RenderFragment)(b => b.AddContent(0, PreviousText)));
+            builder.AddAttribute(7, "ChildContent", (RenderFragment)(b => b.AddContent(0, EffectivePreviousText)));
             builder.CloseComponent();
         }
         builder.CloseElement();
@@ -348,7 +360,7 @@
             builder.AddAttribute(11, "Type", ButtonType.Primary);
             builder.AddAttribute(12, "OnClick", EventCallback.Factory.Create<MouseEventArgs>(this, NextStepAsync));
             builder.AddAttribute(13, "Loading", _isValidating);
-            builder.AddAttribute(14, "ChildContent", (RenderFragment)(b => b.AddContent(0, NextText)));
+            builder.AddAttribute(14, "ChildContent", (RenderFragment)(b => b.AddContent(0, EffectiveNextText)));
             builder.CloseComponent();
         }
         else
@@ -357,7 +369,7 @@
             builder.AddAttribute(16, "Type", ButtonType.Primary);
             builder.AddAttribute(17, "HtmlType", ButtonHtmlType.Submit);
             builder.AddAttribute(18, "Loading", _isValidating);
-            builder.AddAttribute(19, "ChildContent", (RenderFragment)(b => b.AddContent(0, SubmitText)));
+            builder.AddAttribute(19, "ChildContent", (RenderFragment)(b => b.AddContent(0, EffectiveSubmitText)));
             builder.CloseComponent();
         }
         builder.CloseElement();
@@ -372,7 +384,15 @@
             .AddClass("bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400 border border-slate-200 dark:border-slate-700", !isCurrent && !isCompleted)
             .Build();
 
-    private string ComputedRootClass => new CssBuilder("tento-stepper-form w-full rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-6 shadow-xs")
+    private string HeaderClass => IsCompactDensity
+        ? "tento-stepper-header mb-4 pb-4 border-b border-slate-200/80 dark:border-slate-800"
+        : "tento-stepper-header mb-6 pb-6 border-b border-slate-200/80 dark:border-slate-800";
+
+    private string ComputedRootClass => new CssBuilder("tento-stepper-form w-full")
+        .AddClass("tento-stepper-form-ghost bg-transparent border-0 p-0 shadow-none", Ghost)
+        .AddClass("rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-xs", !Ghost)
+        .AddClass("p-4", !Ghost && IsCompactDensity)
+        .AddClass("p-6", !Ghost && !IsCompactDensity)
         .AddClass(Class)
         .Build();
 }

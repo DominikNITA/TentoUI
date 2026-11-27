@@ -167,6 +167,51 @@ public class V103ComponentsTests : BunitContext
     }
 
     [Fact]
+    public void StepperForm_WhenGhost_AppliesTransparentBorderlessClasses()
+    {
+        var model = new TestStepperModel { Name = "Alice", Email = "alice@example.com" };
+
+        var cut = Render<StepperForm<TestStepperModel>>(p => p
+            .Add(x => x.Model, model)
+            .Add(x => x.Ghost, true)
+            .AddChildContent(b =>
+            {
+                b.OpenComponent<StepperFormStep>(0);
+                b.AddAttribute(1, "Title", "Step 1");
+                b.AddAttribute(2, "ChildContent", (RenderFragment)(c => c.AddContent(0, "Body")));
+                b.CloseComponent();
+            }));
+
+        var root = cut.Find(".tento-stepper-form");
+        root.ClassList.Should().Contain("tento-stepper-form-ghost");
+        root.ClassList.Should().Contain("bg-transparent");
+        root.ClassList.Should().Contain("border-0");
+        root.ClassList.Should().NotContain("bg-white");
+    }
+
+    [Fact]
+    public void StepperForm_WithCompactDensity_UsesCompactPadding()
+    {
+        var model = new TestStepperModel { Name = "Alice", Email = "alice@example.com" };
+
+        var cut = Render<TentoConfigProvider>(p => p
+            .Add(x => x.DensityMode, DensityMode.Compact)
+            .AddChildContent<StepperForm<TestStepperModel>>(sf => sf
+                .Add(x => x.Model, model)
+                .AddChildContent(b =>
+                {
+                    b.OpenComponent<StepperFormStep>(0);
+                    b.AddAttribute(1, "Title", "Step 1");
+                    b.AddAttribute(2, "ChildContent", (RenderFragment)(c => c.AddContent(0, "Body")));
+                    b.CloseComponent();
+                })));
+
+        var root = cut.Find(".tento-stepper-form");
+        root.ClassList.Should().Contain("p-4");
+        root.ClassList.Should().NotContain("p-6");
+    }
+
+    [Fact]
     public void AudioPlayer_TogglesPlaybackAndFormatsTime()
     {
         bool playing = false;

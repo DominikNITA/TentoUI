@@ -1,12 +1,20 @@
 @namespace TentoUI
+@using Microsoft.Extensions.DependencyInjection
+@using Microsoft.Extensions.Logging
 @inherits TentoComponentBase
+@inject IJSRuntime JSRuntime
+@implements IAsyncDisposable
 
 @if (Open)
 {
-    <div class="tento-drawer-root fixed inset-0 z-50 overflow-hidden"
+    <div class="tento-drawer-root fixed inset-0 overflow-hidden"
+         style="z-index: @ZIndex"
          role="dialog"
          aria-modal="true"
          aria-labelledby="@($"drawer-title-{_drawerId}")"
+         tabindex="-1"
+         @onkeydown="HandleKeyDownAsync"
+         @ref="_drawerContainerRef"
          @attributes="AdditionalAttributes">
         
         @if (Mask)
@@ -16,6 +24,10 @@
         }
 
         <div class="@ComputedPanelClass" style="@ComputedPanelStyle">
+            @if (Keyboard && !Closable)
+            {
+                <button type="button" class="hidden" data-dismiss-key="Escape" @onclick="CloseAsync" aria-hidden="true" tabindex="-1"></button>
+            }
             @if (Closable || !string.IsNullOrEmpty(Title) || Extra != null)
             {
                 <div class="tento-drawer-header px-6 py-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between shrink-0">
@@ -24,6 +36,7 @@
                         {
                             <button type="button"
                                     aria-label="Close drawer"
+                                    data-dismiss-key="Escape"
                                     class="tento-drawer-close p-1 rounded-md text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors"
                                     @onclick="CloseAsync">
                                 <Icon Name="@IconNames.X" Size="18" />
@@ -69,11 +82,73 @@
     [Parameter] public bool Closable { get; set; } = true;
     [Parameter] public bool Mask { get; set; } = true;
     [Parameter] public bool MaskClosable { get; set; } = true;
+    /// <summary>Gets or sets whether pressing Escape closes the drawer.</summary>
+    [Parameter, Since("1.0.11")] public bool Keyboard { get; set; } = true;
+    /// <summary>Gets or sets the CSS z-index for the drawer overlay.</summary>
+    [Parameter, Since("1.0.11")] public int ZIndex { get; set; } = 50;
     [Parameter] public RenderFragment? Extra { get; set; }
     [Parameter] public RenderFragment? Footer { get; set; }
     [Parameter] public RenderFragment? ChildContent { get; set; }
 
+    [Inject] private IServiceProvider? ServiceProvider { get; set; }
+
     private readonly string _drawerId = Guid.NewGuid().ToString("N");
+    private ElementReference _drawerContainerRef;
+    private bool _prevOpen;
+    private bool _focusTrapActive;
+    private bool _disposed;
+    private TentoJsModule? _jsModule;
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (Open && !_prevOpen)
+        {
+            _prevOpen = true;
+            await InitializeFocusTrapAsync();
+        }
+        else if (!Open && _prevOpen)
+        {
+            _prevOpen = false;
+            await ReleaseFocusTrapAsync();
+        }
+    }
+
+    private TentoJsModule EnsureJsModule() =>
+        _jsModule ??= new TentoJsModule(
+            JSRuntime,
+            logger: ServiceProvider?.GetService<ILoggerFactory>()?.CreateLogger<Drawer>());
+
+    private async Task InitializeFocusTrapAsync()
+    {
+        if (_disposed) return;
+        _focusTrapActive = true;
+        await EnsureJsModule().InvokeVoidAsync("tentoModal.open", _drawerContainerRef);
+    }
+
+    private async Task ReleaseFocusTrapAsync()
+    {
+        if (!_focusTrapActive) return;
+        _focusTrapActive = false;
+        await EnsureJsModule().InvokeVoidAsync("tentoModal.close", _drawerContainerRef);
+    }
+
+    private async Task HandleKeyDownAsync(KeyboardEventArgs e)
+    {
+        if (e.Key == "Escape" && Keyboard && Closable)
+        {
+            await CloseAsync();
+        }
+    }
+
+    public async ValueTask DisposeAsync()
+    {
+        _disposed = true;
+        await ReleaseFocusTrapAsync();
+        if (_jsModule is not null)
+        {
+            await _jsModule.DisposeAsync();
+        }
+    }
 
     private async Task HandleMaskClickAsync()
     {

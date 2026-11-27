@@ -8,6 +8,7 @@
 @if (Visible)
 {
     <div class="fixed inset-0 z-[1000] overflow-y-auto"
+         style="z-index: @ZIndex"
          role="dialog"
          aria-modal="true"
          aria-labelledby="@_titleId"
@@ -51,7 +52,7 @@
                         @if (Closable)
                         {
                             <button type="button"
-                                    class="tento-modal-close text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 p-1 rounded-md transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-500"
+                                    class="tento-modal-close cursor-pointer text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 p-1 rounded-md transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-500"
                                     aria-label="Close dialog"
                                     data-dismiss-key="Escape"
                                     @onclick="HandleCancel">
@@ -149,7 +150,7 @@
         }
     }
 
-    private string WrapperClass => new CssBuilder("min-h-full flex p-4 sm:p-6 text-center")
+    private string WrapperClass => new CssBuilder("relative z-10 min-h-full flex p-4 sm:p-6 text-center")
         .AddClass("items-center justify-center", Centered)
         .AddClass("items-start justify-center pt-24", !Centered)
         .Build();

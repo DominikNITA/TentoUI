@@ -115,6 +115,7 @@ else
                 .AddClass(sizeClass)
                 .AddClass(shapeClass)
                 .AddClass("w-full", Block)
+                .AddClass("cursor-pointer", !Disabled && !Loading)
                 .AddClass("opacity-50 cursor-not-allowed", Disabled || Loading)
                 .AddClass(Class)
                 .Build();

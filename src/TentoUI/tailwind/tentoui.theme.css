@@ -265,3 +265,11 @@
     column-count: var(--tento-masonry-cols-xxl, var(--tento-masonry-cols-xl, var(--tento-masonry-cols-lg, var(--tento-masonry-cols-md, var(--tento-masonry-cols-sm, var(--tento-masonry-cols-xs, var(--tento-masonry-cols, 3)))))));
   }
 }
+
+/* Restore pointer cursor on enabled buttons after Tailwind v4 Preflight */
+@layer base {
+  button:not(:disabled),
+  [role="button"]:not([aria-disabled="true"]) {
+    cursor: pointer;
+  }
+}

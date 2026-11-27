@@ -130,4 +130,15 @@ public class ButtonTests : BunitContext
         icon.Should().NotBeNull();
         cut.Markup.Should().Contain("Delete");
     }
+
+    [Fact]
+    public void Button_WhenEnabled_AppliesCursorPointer()
+    {
+        var cut = Render<Button>(parameters => parameters
+            .AddChildContent("Clickable"));
+
+        var btn = cut.Find("button");
+        btn.ClassList.Should().Contain("cursor-pointer");
+        btn.ClassList.Should().NotContain("cursor-not-allowed");
+    }
 }

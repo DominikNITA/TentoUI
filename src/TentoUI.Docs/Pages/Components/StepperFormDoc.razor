@@ -86,6 +86,25 @@
         </StepperForm>
     </DemoCard>
 
+    @* Example 3: Ghost Mode *@
+    <DemoCard Title="Ghost StepperForm" Description="Transparent, borderless container for embedding inside cards, drawers, or modals." Code="@_ghostCode">
+        <div class="p-4 rounded-xl bg-slate-50 dark:bg-slate-900/50 border border-dashed border-slate-200 dark:border-slate-800">
+            <StepperForm TModel="RegisterModel"
+                         Model="@_verticalModel"
+                         Ghost="true"
+                         OnValidSubmit="@(m => MessageService.Success($"Submitted ghost stepper for {m.CompanyName}!"))">
+                <StepperFormStep Title="Account" SubTitle="Email" Icon="@IconNames.Mail">
+                    <FormItem Label="Email Address">
+                        <Input @bind-Value="_verticalModel.Email" />
+                    </FormItem>
+                </StepperFormStep>
+                <StepperFormStep Title="Confirm" SubTitle="Finish" Icon="@IconNames.CheckCircle">
+                    <p class="text-xs text-slate-600 dark:text-slate-300">Ready to submit without an outer card wrapper.</p>
+                </StepperFormStep>
+            </StepperForm>
+        </div>
+    </DemoCard>
+
     <ApiTable Title="StepperForm Properties" ComponentType="@typeof(StepperForm<RegisterModel>)" />
     <ApiTable Title="StepperFormStep Properties" ComponentType="@typeof(StepperFormStep)" />
 </div>
@@ -94,7 +113,8 @@
     private readonly List<PropsPlayground.PlaygroundControl> _playgroundControls =
     [
         new() { Name = "CurrentStep", Kind = PropsPlayground.PlaygroundControlKind.Number, CurrentValue = "0", DefaultValue = "0" },
-        new() { Name = "Layout", Kind = PropsPlayground.PlaygroundControlKind.Select, CurrentValue = "Horizontal", DefaultValue = "Horizontal", Options = ["Horizontal", "Vertical"] }
+        new() { Name = "Layout", Kind = PropsPlayground.PlaygroundControlKind.Select, CurrentValue = "Horizontal", DefaultValue = "Horizontal", Options = ["Horizontal", "Vertical"] },
+        new() { Name = "Ghost", Kind = PropsPlayground.PlaygroundControlKind.Boolean, CurrentValue = "false", DefaultValue = "false" }
     ];
 
     public class RegisterModel
@@ -149,6 +169,13 @@
         <StepperForm TModel="RegisterModel" Model="@model" Layout="StepperFormLayout.Vertical">
             <StepperFormStep Title="Basic Info" Icon="info">...</StepperFormStep>
             <StepperFormStep Title="Billing & Tax" Icon="credit-card">...</StepperFormStep>
+        </StepperForm>
+        """;
+
+    private const string _ghostCode = """
+        <StepperForm TModel="RegisterModel" Model="@model" Ghost="true">
+            <StepperFormStep Title="Account" Icon="mail">...</StepperFormStep>
+            <StepperFormStep Title="Confirm" Icon="check-circle">...</StepperFormStep>
         </StepperForm>
         """;
 }

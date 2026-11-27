@@ -245,7 +245,7 @@
             await _systemWatchHandle.InvokeVoidAsync("dispose");
             await _systemWatchHandle.DisposeAsync();
         }
-        catch
+        catch (Exception ex) when (ex is JSException or JSDisconnectedException or TaskCanceledException or OperationCanceledException or ObjectDisposedException)
         {
             // Graceful SSR / disconnected circuit / test teardown fallback
         }

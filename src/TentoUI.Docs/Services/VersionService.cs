@@ -16,7 +16,8 @@ public class VersionService
 {
     private List<DocVersion> _versions =
     [
-        new("1.0.10", "v1.0.10", "/", IsLatest: true, ReleaseDate: "November 2026", Notes: "JS interop ES module hardening, Table/MarkupRenderer decomposition, YamlDotNet DesignTokensParser, ThemeMode/DensityMode/ComponentTokens, InputVariant, TentoLocale, SpaceCompact, Masonry, StatisticCountdown, CardMeta, BadgeRibbon, CheckableTag, PageHeader, and Playwright E2E CI gate"),
+        new("1.0.11", "v1.0.11", "/", IsLatest: true, ReleaseDate: "November 2026", Notes: "StepperForm Ghost mode & TentoLocale/Compact density support, Modal/Drawer unmount & focus-trap hardening, nested ModalHost z-index stacking, global pointer cursor fix, and lazy-loaded LucideIcons pack"),
+        new("1.0.10", "v1.0.10", "/v1.0.10/", ReleaseDate: "November 2026", Notes: "JS interop ES module hardening, Table/MarkupRenderer decomposition, YamlDotNet DesignTokensParser, ThemeMode/DensityMode/ComponentTokens, InputVariant, TentoLocale, SpaceCompact, Masonry, StatisticCountdown, CardMeta, BadgeRibbon, CheckableTag, PageHeader, and Playwright E2E CI gate"),
         new("1.0.9", "v1.0.9", "/v1.0.9/", ReleaseDate: "November 2026", Notes: "Default Purple brand theme, tentoui-design-system AI skill, clean design and component extendability refocus"),
         new("1.0.8", "v1.0.8", "/v1.0.8/", ReleaseDate: "November 2026", Notes: "Modal focus trap & Escape direct JSInterop, full WCAG 2.1 AA docs contrast remediation, BadgeStatus tokens, Rate half-stars, Statistic affixes"),
         new("1.0.7", "v1.0.7", "/v1.0.7/", ReleaseDate: "November 2026", Notes: "Quality Hardening & WCAG 2.1 AA: Switch/Progress/Gauge a11y, Carousel/Splitter ARIA fixes, BadgeStatus enum, Rate decimal/half-stars, Statistic PrefixText/SuffixText, AddTentoUI theme overload, NumberInput collision alias"),

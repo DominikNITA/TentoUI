@@ -1,9 +1,19 @@
 [
   {
-    "version": "1.0.10",
-    "label": "v1.0.10",
+    "version": "1.0.11",
+    "label": "v1.0.11",
     "path": "/",
     "isLatest": true,
+    "isPreview": false,
+    "isLegacy": false,
+    "releaseDate": "November 2026",
+    "notes": "StepperForm Ghost mode & TentoLocale/Compact density support, Modal/Drawer unmount & focus-trap hardening, nested ModalHost z-index stacking, global pointer cursor fix, and lazy-loaded LucideIcons pack"
+  },
+  {
+    "version": "1.0.10",
+    "label": "v1.0.10",
+    "path": "/v1.0.10/",
+    "isLatest": false,
     "isPreview": false,
     "isLegacy": false,
     "releaseDate": "November 2026",

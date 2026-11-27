@@ -64,18 +64,33 @@ const tentoModal = {
   },
 
   close(container) {
-    if (!container) return;
+    if (container) {
+      if (container._keyHandler) {
+        container.removeEventListener('keydown', container._keyHandler, true);
+        delete container._keyHandler;
+      }
 
-    if (container._keyHandler) {
-      container.removeEventListener('keydown', container._keyHandler, true);
-      delete container._keyHandler;
+      const index = this.activeModals.findIndex((m) => m.container === container);
+      if (index !== -1) {
+        const entry = this.activeModals.splice(index, 1)[0];
+        if (entry.previousActiveElement && typeof entry.previousActiveElement.focus === 'function') {
+          entry.previousActiveElement.focus();
+        }
+      }
     }
 
-    const index = this.activeModals.findIndex((m) => m.container === container);
-    if (index !== -1) {
-      const entry = this.activeModals.splice(index, 1)[0];
-      if (entry.previousActiveElement && typeof entry.previousActiveElement.focus === 'function') {
-        entry.previousActiveElement.focus();
+    // Prune any modals whose container was unmounted from the DOM before close() ran
+    for (let i = this.activeModals.length - 1; i >= 0; i--) {
+      const entry = this.activeModals[i];
+      if (!entry.container || !document.contains(entry.container)) {
+        if (entry.container && entry.container._keyHandler) {
+          entry.container.removeEventListener('keydown', entry.container._keyHandler, true);
+          delete entry.container._keyHandler;
+        }
+        this.activeModals.splice(i, 1);
+        if (entry.previousActiveElement && document.contains(entry.previousActiveElement) && typeof entry.previousActiveElement.focus === 'function') {
+          entry.previousActiveElement.focus();
+        }
       }
     }
 

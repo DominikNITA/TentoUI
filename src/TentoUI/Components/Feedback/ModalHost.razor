@@ -2,12 +2,14 @@
 @inject IModalService ModalService
 @implements IDisposable
 
-@foreach (var modal in ModalService.ActiveModals)
+@for (var i = 0; i < ModalService.ActiveModals.Count; i++)
 {
-    var currentModal = modal;
-    <Modal Visible="true"
+    var currentModal = ModalService.ActiveModals[i];
+    <Modal @key="currentModal.Id"
+           Visible="true"
            Title="@currentModal.Options.Title"
            Width="@currentModal.Options.Width"
+           ZIndex="@(1000 + i * 10)"
            MaskClosable="@currentModal.Options.MaskClosable"
            OkText="@currentModal.Options.OkText"
            CancelText="@currentModal.Options.CancelText"

@@ -177,7 +177,49 @@ public class TentoLocaleTests : BunitContext
             preset.Popconfirm.CancelText.Should().NotBeNullOrWhiteSpace();
             preset.Modal.OkText.Should().NotBeNullOrWhiteSpace();
             preset.Modal.CancelText.Should().NotBeNullOrWhiteSpace();
+            preset.StepperForm.PreviousText.Should().NotBeNullOrWhiteSpace();
+            preset.StepperForm.NextText.Should().NotBeNullOrWhiteSpace();
+            preset.StepperForm.SubmitText.Should().NotBeNullOrWhiteSpace();
         }
+    }
+
+    [Fact]
+    public void StepperForm_InheritsDeDE_AndExplicitOverrideWins()
+    {
+        var cut = Render<TentoLocale>(p => p
+            .Add(x => x.Value, TentoLocale.DeDE)
+            .AddChildContent<StepperForm<object>>(sf => sf
+                .AddChildContent(b =>
+                {
+                    b.OpenComponent<StepperFormStep>(0);
+                    b.AddAttribute(1, "Title", "Step 1");
+                    b.AddAttribute(2, "ChildContent", (RenderFragment)(c => c.AddContent(0, "One")));
+                    b.CloseComponent();
+                    b.OpenComponent<StepperFormStep>(3);
+                    b.AddAttribute(4, "Title", "Step 2");
+                    b.AddAttribute(5, "ChildContent", (RenderFragment)(c => c.AddContent(0, "Two")));
+                    b.CloseComponent();
+                })));
+
+        cut.Find(".tento-stepper-footer").TextContent.Should().Contain("Nächster Schritt");
+
+        var overrideCut = Render<TentoLocale>(p => p
+            .Add(x => x.Value, TentoLocale.DeDE)
+            .AddChildContent<StepperForm<object>>(sf => sf
+                .Add(x => x.NextText, "Continue")
+                .AddChildContent(b =>
+                {
+                    b.OpenComponent<StepperFormStep>(0);
+                    b.AddAttribute(1, "Title", "Step 1");
+                    b.AddAttribute(2, "ChildContent", (RenderFragment)(c => c.AddContent(0, "One")));
+                    b.CloseComponent();
+                    b.OpenComponent<StepperFormStep>(3);
+                    b.AddAttribute(4, "Title", "Step 2");
+                    b.AddAttribute(5, "ChildContent", (RenderFragment)(c => c.AddContent(0, "Two")));
+                    b.CloseComponent();
+                })));
+
+        overrideCut.Find(".tento-stepper-footer").TextContent.Should().Contain("Continue");
     }
 
     [Fact]

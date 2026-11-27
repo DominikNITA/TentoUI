@@ -23,6 +23,10 @@ public class TentoLocaleOptions
     /// <summary>Gets or sets localized strings for <c>Modal</c> components.</summary>
     public ModalLocale Modal { get; set; } = new();
 
+    /// <summary>Gets or sets localized strings for <c>StepperForm</c> components.</summary>
+    [Since("1.0.11")]
+    public StepperFormLocale StepperForm { get; set; } = new();
+
     /// <summary>Gets or sets custom application-specific localization strings.</summary>
     public Dictionary<string, string> CustomStrings { get; set; } = new(StringComparer.OrdinalIgnoreCase);
 
@@ -42,6 +46,7 @@ public class TentoLocaleOptions
             Empty = Empty.MergeOnto(parent.Empty),
             Popconfirm = Popconfirm.MergeOnto(parent.Popconfirm),
             Modal = Modal.MergeOnto(parent.Modal),
+            StepperForm = StepperForm.MergeOnto(parent.StepperForm),
             CustomStrings = mergedCustom
         };
     }
@@ -168,5 +173,28 @@ public class ModalLocale
     {
         OkText = OkText ?? parent.OkText,
         CancelText = CancelText ?? parent.CancelText
+    };
+}
+
+/// <summary>
+/// Localized strings for <c>StepperForm</c> components.
+/// </summary>
+[Since("1.0.11")]
+public class StepperFormLocale
+{
+    /// <summary>Gets or sets the Previous step button label.</summary>
+    public string? PreviousText { get; set; }
+
+    /// <summary>Gets or sets the Next step button label.</summary>
+    public string? NextText { get; set; }
+
+    /// <summary>Gets or sets the final-step Submit button label.</summary>
+    public string? SubmitText { get; set; }
+
+    internal StepperFormLocale MergeOnto(StepperFormLocale parent) => new()
+    {
+        PreviousText = PreviousText ?? parent.PreviousText,
+        NextText = NextText ?? parent.NextText,
+        SubmitText = SubmitText ?? parent.SubmitText
     };
 }

@@ -1,13 +1,57 @@
+using System.Collections.Concurrent;
 using System.Reflection;
 
 namespace TentoUI;
 
 /// <summary>
-/// Registry of Lucide SVG icon path definitions and name resolution helpers.
+/// Lazy-loaded registry of Lucide SVG icon path definitions, extensible custom icon packs, and name resolution helpers.
 /// </summary>
 public static class LucideIcons
 {
-    private static readonly Dictionary<string, string> SvgPaths = new(StringComparer.OrdinalIgnoreCase)
+    private sealed record VariantIndex(
+        Dictionary<string, string> Variants,
+        Dictionary<string, string> CanonicalNames);
+
+    private static readonly Lazy<IReadOnlyDictionary<string, string>> s_svgPaths =
+        new(BuildSvgPaths, LazyThreadSafetyMode.ExecutionAndPublication);
+
+    private static readonly Lazy<VariantIndex> s_variantIndex =
+        new(BuildVariantIndex, LazyThreadSafetyMode.ExecutionAndPublication);
+
+    private static readonly ConcurrentDictionary<string, string> s_customIcons =
+        new(StringComparer.OrdinalIgnoreCase);
+
+    private static readonly ConcurrentQueue<Lazy<IReadOnlyDictionary<string, string>>> s_lazyPacks = new();
+
+    /// <summary>
+    /// Gets whether the built-in Lucide icon dictionary has been materialized.
+    /// </summary>
+    [Since("1.0.11")]
+    public static bool IsBuiltInPackLoaded => s_svgPaths.IsValueCreated;
+
+    /// <summary>
+    /// Registers a single custom SVG icon by name (inner SVG elements without outer <c>&lt;svg&gt;</c> wrapper).
+    /// </summary>
+    /// <param name="name">Icon identifier (e.g. <c>"my-brand-logo"</c>).</param>
+    /// <param name="svgInnerMarkup">Inner SVG elements.</param>
+    public static void RegisterIcon(string name, string svgInnerMarkup)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(name);
+        ArgumentNullException.ThrowIfNull(svgInnerMarkup);
+        s_customIcons[name.Trim()] = svgInnerMarkup;
+    }
+
+    /// <summary>
+    /// Registers an external icon pack factory that is invoked lazily only when a non-built-in icon is requested.
+    /// </summary>
+    /// <param name="packFactory">Factory returning a dictionary of icon names to inner SVG markup.</param>
+    public static void RegisterPack(Func<IReadOnlyDictionary<string, string>> packFactory)
+    {
+        ArgumentNullException.ThrowIfNull(packFactory);
+        s_lazyPacks.Enqueue(new Lazy<IReadOnlyDictionary<string, string>>(packFactory, LazyThreadSafetyMode.ExecutionAndPublication));
+    }
+
+    private static IReadOnlyDictionary<string, string> BuildSvgPaths() => new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
     {
         [IconNames.Check] = "<polyline points=\"20 6 9 17 4 12\"></polyline>",
         [IconNames.CheckCircle] = "<path d=\"M22 11.08V12a10 10 0 1 1-5.93-9.14\"></path><polyline points=\"22 4 12 14.01 9 11.01\"></polyline>",
@@ -182,18 +226,18 @@ public static class LucideIcons
         [IconNames.Repeat] = "<polyline points=\"17 1 21 5 17 9\"></polyline><path d=\"M3 11V9a4 4 0 0 1 4-4h14\"></path><polyline points=\"7 23 3 19 7 15\"></polyline><path d=\"M21 13v2a4 4 0 0 1-4 4H3\"></path>"
     };
 
-    private static readonly Dictionary<string, string> s_allVariants = new(StringComparer.OrdinalIgnoreCase);
-    private static readonly Dictionary<string, string> s_canonicalNames = new(StringComparer.OrdinalIgnoreCase);
-
-    static LucideIcons()
+    private static VariantIndex BuildVariantIndex()
     {
+        var variants = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+        var canonicalNames = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+
         // 1. Seed base paths
-        foreach (var (k, v) in SvgPaths)
+        foreach (var (k, v) in s_svgPaths.Value)
         {
-            s_allVariants[k] = v;
-            s_allVariants[k.Replace("-", "")] = v;
-            s_canonicalNames[k] = k;
-            s_canonicalNames[k.Replace("-", "")] = k;
+            variants[k] = v;
+            variants[k.Replace("-", "")] = v;
+            canonicalNames[k] = k;
+            canonicalNames[k.Replace("-", "")] = k;
         }
 
         // 2. Discover and register all fields from IconNames (PascalCase, prefixed, etc.)
@@ -206,19 +250,33 @@ public static class LucideIcons
             var fieldName = field.Name;
             var constValue = (string)field.GetRawConstantValue()!;
 
-            if (SvgPaths.TryGetValue(constValue, out var svg))
+            if (s_svgPaths.Value.TryGetValue(constValue, out var svg))
             {
-                s_allVariants[fieldName] = svg;
-                s_allVariants[$"IconNames.{fieldName}"] = svg;
-                s_allVariants[$"@IconNames.{fieldName}"] = svg;
-                s_allVariants[fieldName.ToLowerInvariant()] = svg;
+                variants[fieldName] = svg;
+                variants[$"IconNames.{fieldName}"] = svg;
+                variants[$"@IconNames.{fieldName}"] = svg;
+                variants[fieldName.ToLowerInvariant()] = svg;
 
-                s_canonicalNames[fieldName] = constValue;
-                s_canonicalNames[$"IconNames.{fieldName}"] = constValue;
-                s_canonicalNames[$"@IconNames.{fieldName}"] = constValue;
-                s_canonicalNames[fieldName.ToLowerInvariant()] = constValue;
+                canonicalNames[fieldName] = constValue;
+                canonicalNames[$"IconNames.{fieldName}"] = constValue;
+                canonicalNames[$"@IconNames.{fieldName}"] = constValue;
+                canonicalNames[fieldName.ToLowerInvariant()] = constValue;
             }
         }
+
+        return new VariantIndex(variants, canonicalNames);
+    }
+
+    private static string NormalizeIconKey(string rawName)
+    {
+        var clean = rawName.Trim();
+        if (clean.StartsWith("@IconNames.", StringComparison.OrdinalIgnoreCase))
+            return clean[11..];
+        if (clean.StartsWith("IconNames.", StringComparison.OrdinalIgnoreCase))
+            return clean[10..];
+        if (clean.StartsWith("@", StringComparison.Ordinal))
+            return clean[1..];
+        return clean;
     }
 
     /// <summary>
@@ -230,20 +288,17 @@ public static class LucideIcons
     public static string ResolveIconName(string? rawName)
     {
         if (string.IsNullOrWhiteSpace(rawName)) return string.Empty;
-        var clean = rawName.Trim();
+        var clean = NormalizeIconKey(rawName);
 
-        if (clean.StartsWith("@IconNames.", StringComparison.OrdinalIgnoreCase))
-            clean = clean[11..];
-        else if (clean.StartsWith("IconNames.", StringComparison.OrdinalIgnoreCase))
-            clean = clean[10..];
-        else if (clean.StartsWith("@", StringComparison.Ordinal))
-            clean = clean[1..];
+        if (s_svgPaths.Value.ContainsKey(clean))
+            return clean.ToLowerInvariant();
 
-        if (s_canonicalNames.TryGetValue(clean, out var canonical))
+        var index = s_variantIndex.Value;
+        if (index.CanonicalNames.TryGetValue(clean, out var canonical))
             return canonical;
 
         var noHyphens = clean.Replace("-", "").Replace("_", "");
-        if (s_canonicalNames.TryGetValue(noHyphens, out canonical))
+        if (index.CanonicalNames.TryGetValue(noHyphens, out canonical))
             return canonical;
 
         return clean.ToLowerInvariant();
@@ -251,7 +306,7 @@ public static class LucideIcons
 
     /// <summary>
     /// Returns the SVG inner elements for the given icon name.
-    /// Resilient to prefixed, PascalCase, kebab-case, or un-hyphenated names.
+    /// Resilient to prefixed, PascalCase, kebab-case, or un-hyphenated names, and lazily loads built-in and custom icon packs on demand.
     /// </summary>
     /// <param name="iconName">The icon name or identifier to look up.</param>
     /// <returns>The inner SVG markup for the icon, or a fallback circle if not found.</returns>
@@ -260,20 +315,31 @@ public static class LucideIcons
         if (string.IsNullOrWhiteSpace(iconName))
             return "<circle cx=\"12\" cy=\"12\" r=\"10\"></circle>";
 
-        var clean = iconName.Trim();
-        if (clean.StartsWith("@IconNames.", StringComparison.OrdinalIgnoreCase))
-            clean = clean[11..];
-        else if (clean.StartsWith("IconNames.", StringComparison.OrdinalIgnoreCase))
-            clean = clean[10..];
-        else if (clean.StartsWith("@", StringComparison.Ordinal))
-            clean = clean[1..];
+        var clean = NormalizeIconKey(iconName);
 
-        if (s_allVariants.TryGetValue(clean, out var path))
+        if (s_customIcons.TryGetValue(clean, out var customPath))
+            return customPath;
+
+        if (s_svgPaths.Value.TryGetValue(clean, out var path))
+            return path;
+
+        var index = s_variantIndex.Value;
+        if (index.Variants.TryGetValue(clean, out path))
             return path;
 
         var normalized = clean.Replace("-", "").Replace("_", "");
-        if (s_allVariants.TryGetValue(normalized, out path))
+        if (index.Variants.TryGetValue(normalized, out path))
             return path;
+
+        foreach (var lazyPack in s_lazyPacks)
+        {
+            var pack = lazyPack.Value;
+            if (pack.TryGetValue(clean, out path) || pack.TryGetValue(normalized, out path))
+            {
+                s_customIcons.TryAdd(clean, path);
+                return path;
+            }
+        }
 
         // Fallback placeholder circle
         return $"<path data-name=\"{iconName}\"/><circle cx=\"12\" cy=\"12\" r=\"10\"></circle>";

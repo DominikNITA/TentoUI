@@ -85,4 +85,44 @@ public class IconAndDividerTests : BunitContext
 
         cut.Find(".tento-divider-inner-text").TextContent.Should().Be("OR");
     }
+
+    [Fact]
+    public void LucideIcons_RegisterPack_LoadsLazilyOnlyOnMiss()
+    {
+        var factoryCalls = 0;
+        LucideIcons.RegisterPack(() =>
+        {
+            factoryCalls++;
+            return new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
+            {
+                ["lazy-custom-rocket"] = "<path d=\"M12 2L19 21l-7-4-7 4 7-19z\"></path>"
+            };
+        });
+
+        // Built-in icon lookup should not materialize the lazy external pack
+        var builtIn = LucideIcons.GetPath(IconNames.Check);
+        builtIn.Should().Contain("polyline");
+        factoryCalls.Should().Be(0);
+
+        // Requesting an icon from the lazy pack materializes it once
+        var custom = LucideIcons.GetPath("lazy-custom-rocket");
+        custom.Should().Contain("M12 2L19 21");
+        factoryCalls.Should().Be(1);
+
+        // Subsequent lookups hit the cache without re-invoking the factory
+        var cached = LucideIcons.GetPath("lazy-custom-rocket");
+        cached.Should().Be(custom);
+        factoryCalls.Should().Be(1);
+    }
+
+    [Fact]
+    public void LucideIcons_RegisterIcon_ResolvesInIconComponent()
+    {
+        LucideIcons.RegisterIcon("brand-spark", "<circle cx=\"12\" cy=\"12\" r=\"6\"></circle>");
+
+        var cut = Render<Icon>(parameters => parameters
+            .Add(p => p.Name, "brand-spark"));
+
+        cut.Markup.Should().Contain("r=\"6\"");
+    }
 }

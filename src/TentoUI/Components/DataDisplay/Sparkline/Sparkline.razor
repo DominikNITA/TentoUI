@@ -34,7 +34,7 @@
             }
             else
             {
-                @if (Type == SparklineType.Area || ShowArea)
+                @if (Type == SparklineType.Area)
                 {
                     <polygon points="@AreaPolygonPoints"
                              fill="currentColor"
@@ -101,11 +101,6 @@
     /// Renders data point circles along the line when true.
     /// </summary>
     [Parameter] public bool ShowDots { get; set; }
-
-    /// <summary>
-    /// Fills the area under the line when true.
-    /// </summary>
-    [Parameter] public bool ShowArea { get; set; }
 
     /// <summary>
     /// Accessible label describing the sparkline metric.

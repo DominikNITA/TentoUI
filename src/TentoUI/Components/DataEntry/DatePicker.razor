@@ -1,5 +1,7 @@
 @namespace TentoUI
-@inherits TentoInputBase<DateTime?>
+@typeparam TValue
+@using System.Globalization
+@inherits TentoInputBase<TValue>
 
 <div class="tento-datepicker relative flex items-center w-full"
      @onkeydown="@HandleKeyDown"
@@ -28,7 +30,7 @@
                @attributes="AdditionalAttributes" />
 
         <div class="flex items-center gap-1.5 ml-2 text-slate-400">
-            @if (AllowClear && CurrentValue.HasValue && !IsDisabled)
+            @if (AllowClear && SelectedDate.HasValue && !IsDisabled)
             {
                 <button type="button"
                         class="hover:text-slate-600 dark:hover:text-slate-200 p-0.5"
@@ -48,7 +50,7 @@
         <div class="tento-datepicker-popover absolute left-0 top-full mt-1 z-50 p-4 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-lg shadow-xl w-72"
              role="dialog"
              aria-modal="true"
-             aria-label="Date Picker Calendar">
+             aria-label="@EffectiveCalendarLabel">
             
             @* Header *@
             <div class="flex items-center justify-between mb-3">
@@ -57,39 +59,36 @@
                             class="p-1 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 disabled:opacity-30 disabled:cursor-not-allowed"
                             disabled="@(!CanPrevYear)"
                             @onclick="@PrevYear"
-                            aria-label="Previous year">&laquo;</button>
+                            aria-label="@EffectivePreviousYearText">&laquo;</button>
                     <button type="button"
                             class="p-1 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 disabled:opacity-30 disabled:cursor-not-allowed"
                             disabled="@(!CanPrevMonth)"
                             @onclick="@PrevMonth"
-                            aria-label="Previous month">&lsaquo;</button>
+                            aria-label="@EffectivePreviousMonthText">&lsaquo;</button>
                 </div>
                 <div class="text-sm font-semibold text-slate-800 dark:text-slate-100 select-none">
-                    @_viewDate.ToString("MMMM yyyy")
+                    @_viewDate.ToString("MMMM yyyy", EffectiveCulture)
                 </div>
                 <div class="flex items-center gap-1">
                     <button type="button"
                             class="p-1 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 disabled:opacity-30 disabled:cursor-not-allowed"
                             disabled="@(!CanNextMonth)"
                             @onclick="@NextMonth"
-                            aria-label="Next month">&rsaquo;</button>
+                            aria-label="@EffectiveNextMonthText">&rsaquo;</button>
                     <button type="button"
                             class="p-1 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 disabled:opacity-30 disabled:cursor-not-allowed"
                             disabled="@(!CanNextYear)"
                             @onclick="@NextYear"
-                            aria-label="Next year">&raquo;</button>
+                            aria-label="@EffectiveNextYearText">&raquo;</button>
                 </div>
             </div>
 
             @* Days of Week *@
             <div class="grid grid-cols-7 gap-1 text-center text-xs font-medium text-slate-400 mb-1" role="row">
-                <span role="columnheader">Su</span>
-                <span role="columnheader">Mo</span>
-                <span role="columnheader">Tu</span>
-                <span role="columnheader">We</span>
-                <span role="columnheader">Th</span>
-                <span role="columnheader">Fr</span>
-                <span role="columnheader">Sa</span>
+                @foreach (var weekday in WeekdayHeaders)
+                {
+                    <span role="columnheader">@weekday</span>
+                }
             </div>
 
             @* 42-day Calendar Grid *@
@@ -97,7 +96,7 @@
                 @foreach (var day in CalendarDays)
                 {
                     var isCurrentMonth = day.Month == _viewDate.Month;
-                    var isSelected = CurrentValue.HasValue && day.Date == CurrentValue.Value.Date;
+                    var isSelected = SelectedDate.HasValue && day.Date == SelectedDate.Value.Date;
                     var isToday = day.Date == DateTime.Today;
                     var isDisabled = IsDateDisabled(day);
 
@@ -112,11 +111,28 @@
                 }
             </div>
 
-            @* Footer Today Shortcut *@
-            <div class="mt-3 pt-2 border-t border-slate-100 dark:border-slate-800 text-center">
+            @* Footer actions *@
+            <div class="mt-3 pt-2 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between gap-3">
+                @if (SelectTime && SupportsTime)
+                {
+                    <label class="flex items-center gap-2 text-xs text-slate-600 dark:text-slate-300">
+                        @EffectiveTimeText
+                        <input type="time"
+                               value="@SelectedTime"
+                               aria-label="@EffectiveTimeText"
+                               class="rounded border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800 px-1.5 py-1 text-xs"
+                               @onchange="HandleTimeChange" />
+                    </label>
+                }
                 <button type="button" class="text-xs text-primary-500 hover:underline font-medium" @onclick="@SelectToday">
                     @EffectiveTodayText
                 </button>
+                @if (SelectTime && SupportsTime)
+                {
+                    <button type="button" class="text-xs text-primary-500 hover:underline font-medium" @onclick="@Close">
+                        @EffectiveApplyText
+                    </button>
+                }
             </div>
         </div>
     }
@@ -126,12 +142,29 @@
     [Parameter] public string Format { get; set; } = "yyyy-MM-dd";
     [Parameter] public string? Placeholder { get; set; }
     [Parameter] public bool AllowClear { get; set; }
+    [Parameter, Since("1.0.12")] public bool SelectTime { get; set; }
     [Parameter] public DateTime? MinDate { get; set; }
     [Parameter] public DateTime? MaxDate { get; set; }
 
-    private string EffectivePlaceholder => Placeholder ?? ConfigContext?.Locale?.DatePicker.Placeholder ?? "Select date";
-    private string EffectiveTodayText => ConfigContext?.Locale?.DatePicker.TodayText ?? "Today";
-    private string EffectiveClearText => ConfigContext?.Locale?.DatePicker.ClearText ?? "Clear date";
+    private DatePickerLocale? Locale => ConfigContext?.Locale?.DatePicker;
+    private CultureInfo EffectiveCulture => CultureInfo.GetCultureInfo(Locale?.CultureName ?? CultureInfo.CurrentCulture.Name);
+    private string EffectiveFormat => SelectTime && SupportsTime && !Format.Contains('H') && !Format.Contains('h') ? $"{Format} HH:mm" : Format;
+    private string EffectivePlaceholder => Placeholder ?? Locale?.Placeholder ?? "Select date";
+    private string EffectiveTodayText => Locale?.TodayText ?? "Today";
+    private string EffectiveClearText => Locale?.ClearText ?? "Clear date";
+    private string EffectiveCalendarLabel => Locale?.CalendarLabel ?? "Date Picker Calendar";
+    private string EffectivePreviousYearText => Locale?.PreviousYearText ?? "Previous year";
+    private string EffectivePreviousMonthText => Locale?.PreviousMonthText ?? "Previous month";
+    private string EffectiveNextMonthText => Locale?.NextMonthText ?? "Next month";
+    private string EffectiveNextYearText => Locale?.NextYearText ?? "Next year";
+    private string EffectiveTimeText => Locale?.TimeText ?? "Time";
+    private string EffectiveApplyText => Locale?.ApplyText ?? "Done";
+    private DateTime? SelectedDate => ConvertToDateTime(CurrentValue);
+    private bool SupportsTime => (Nullable.GetUnderlyingType(typeof(TValue)) ?? typeof(TValue)) == typeof(DateTime);
+    private string SelectedTime => SelectedDate?.ToString("HH:mm", CultureInfo.InvariantCulture) ?? "00:00";
+    private IEnumerable<string> WeekdayHeaders => Enumerable.Range(0, 7)
+        .Select(offset => (int)EffectiveCulture.DateTimeFormat.FirstDayOfWeek + offset)
+        .Select(day => EffectiveCulture.DateTimeFormat.GetAbbreviatedDayName((DayOfWeek)(day % 7)).TrimEnd('.'));
 
     private bool _isOpen;
     private DateTime _viewDate = DateTime.Today;
@@ -139,21 +172,21 @@
     protected override void OnInitialized()
     {
         base.OnInitialized();
-        if (CurrentValue.HasValue)
+        if (SelectedDate.HasValue)
         {
-            _viewDate = CurrentValue.Value;
+            _viewDate = SelectedDate.Value;
         }
     }
 
-    private string FormattedDate => CurrentValue.HasValue ? CurrentValue.Value.ToString(Format) : string.Empty;
+    private string FormattedDate => SelectedDate?.ToString(EffectiveFormat, EffectiveCulture) ?? string.Empty;
 
     private void ToggleOpen()
     {
         if (IsDisabled) return;
         _isOpen = !_isOpen;
-        if (_isOpen && CurrentValue.HasValue)
+        if (_isOpen && SelectedDate.HasValue)
         {
-            _viewDate = CurrentValue.Value;
+            _viewDate = SelectedDate.Value;
         }
     }
 
@@ -198,20 +231,33 @@
 
     private void SelectDate(DateTime date)
     {
-        CurrentValue = date;
-        _isOpen = false;
+        var time = SelectTime && SupportsTime ? SelectedDate?.TimeOfDay ?? TimeSpan.Zero : TimeSpan.Zero;
+        CurrentValue = ConvertFromDateTime(date.Date.Add(time));
+        _isOpen = !SelectTime || !SupportsTime;
     }
 
     private void SelectToday()
     {
-        CurrentValue = DateTime.Today;
+        var time = SelectTime && SupportsTime ? SelectedDate?.TimeOfDay ?? TimeSpan.Zero : TimeSpan.Zero;
+        CurrentValue = ConvertFromDateTime(DateTime.Today.Add(time));
         _viewDate = DateTime.Today;
-        _isOpen = false;
+        _isOpen = !SelectTime || !SupportsTime;
     }
 
     private void ClearDate()
     {
-        CurrentValue = null;
+        CurrentValue = default!;
+    }
+
+    private void HandleTimeChange(ChangeEventArgs e)
+    {
+        if (!TimeOnly.TryParse(e.Value?.ToString(), CultureInfo.InvariantCulture, out var time))
+        {
+            return;
+        }
+
+        var date = SelectedDate ?? DateTime.Today;
+        CurrentValue = ConvertFromDateTime(date.Date.Add(time.ToTimeSpan()));
     }
 
     private void HandleManualInput(ChangeEventArgs e)
@@ -219,17 +265,14 @@
         var input = e.Value?.ToString();
         if (string.IsNullOrWhiteSpace(input))
         {
-            CurrentValue = null;
+            CurrentValue = default!;
         }
-        else if (DateTime.TryParseExact(input, Format, System.Globalization.CultureInfo.InvariantCulture, System.Globalization.DateTimeStyles.None, out var parsed))
+        else if (DateTime.TryParseExact(input, EffectiveFormat, EffectiveCulture, DateTimeStyles.None, out var parsed) ||
+                 DateTime.TryParseExact(input, EffectiveFormat, CultureInfo.InvariantCulture, DateTimeStyles.None, out parsed) ||
+                 DateTime.TryParse(input, EffectiveCulture, DateTimeStyles.None, out parsed))
         {
-            CurrentValue = parsed;
+            CurrentValue = ConvertFromDateTime(parsed);
             _viewDate = parsed;
-        }
-        else if (DateTime.TryParse(input, out var fallbackParsed))
-        {
-            CurrentValue = fallbackParsed;
-            _viewDate = fallbackParsed;
         }
     }
 
@@ -245,7 +288,7 @@
         get
         {
             var firstDayOfMonth = new DateTime(_viewDate.Year, _viewDate.Month, 1);
-            int startOffset = (int)firstDayOfMonth.DayOfWeek; // Sunday = 0
+            int startOffset = ((int)firstDayOfMonth.DayOfWeek - (int)EffectiveCulture.DateTimeFormat.FirstDayOfWeek + 7) % 7;
 
             // Clamp startDate to DateTime.MinValue if underflow would occur in Year 1 Month 1
             var startDate = (_viewDate.Year == 1 && _viewDate.Month == 1)
@@ -271,25 +314,49 @@
         }
     }
 
-    protected override bool TryParseValueFromString(string? value, out DateTime? result, out string validationErrorMessage)
+    protected override bool TryParseValueFromString(string? value, out TValue result, out string validationErrorMessage)
     {
         if (string.IsNullOrWhiteSpace(value))
         {
-            result = null;
+            result = default!;
             validationErrorMessage = string.Empty;
             return true;
         }
 
-        if (DateTime.TryParseExact(value, Format, System.Globalization.CultureInfo.InvariantCulture, System.Globalization.DateTimeStyles.None, out var parsed))
+        if (DateTime.TryParseExact(value, EffectiveFormat, EffectiveCulture, DateTimeStyles.None, out var parsed) ||
+            DateTime.TryParseExact(value, EffectiveFormat, CultureInfo.InvariantCulture, DateTimeStyles.None, out parsed))
         {
-            result = parsed;
+            result = ConvertFromDateTime(parsed)!;
             validationErrorMessage = string.Empty;
             return true;
         }
 
-        result = null;
-        validationErrorMessage = $"Date format must be {Format}";
+        result = default!;
+        validationErrorMessage = $"Date format must be {EffectiveFormat}";
         return false;
+    }
+
+    private static DateTime? ConvertToDateTime(TValue? value) => value switch
+    {
+        DateTime dateTime => dateTime,
+        DateOnly dateOnly => dateOnly.ToDateTime(TimeOnly.MinValue),
+        _ => null
+    };
+
+    private static TValue? ConvertFromDateTime(DateTime? value)
+    {
+        if (!value.HasValue)
+        {
+            return default;
+        }
+
+        var targetType = Nullable.GetUnderlyingType(typeof(TValue)) ?? typeof(TValue);
+        object converted = targetType == typeof(DateOnly)
+            ? DateOnly.FromDateTime(value.Value)
+            : targetType == typeof(DateTime)
+                ? value.Value
+                : throw new InvalidOperationException($"DatePicker supports DateTime and DateOnly values, not {typeof(TValue)}.");
+        return (TValue)converted;
     }
 
     private string ComputeWrapperClass() => new CssBuilder("flex items-center w-full px-3 py-1.5 min-h-[38px] cursor-pointer transition-all")

@@ -419,7 +419,7 @@ internal static class MarkupDemoDefaults
             }
         }
         // 21. DateRangePicker OnRangeChange notification
-        else if (compType == typeof(DateRangePicker))
+        else if (compType.IsGenericType && compType.GetGenericTypeDefinition() == typeof(DateRangePicker<>))
         {
             if (!node.Attributes.ContainsKey("OnRangeChange"))
             {

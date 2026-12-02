@@ -1,4 +1,6 @@
 @namespace TentoUI
+@typeparam TValue
+@using System.Globalization
 @inherits TentoComponentBase
 @attribute [Since("1.0.0")]
 
@@ -7,7 +9,7 @@
      style="@Style"
      @attributes="AdditionalAttributes">
     <div role="group"
-         aria-label="Date range selector"
+         aria-label="@EffectiveAriaLabel"
          aria-expanded="@(_isOpen ? "true" : "false")"
          class="@ComputeWrapperClass()"
          @onclick="ToggleOpen">
@@ -17,26 +19,26 @@
 
         <input type="text"
                value="@FormattedStart"
-               placeholder="@PlaceholderStart"
+               placeholder="@EffectivePlaceholderStart"
                disabled="@Disabled"
                readonly="true"
-               aria-label="Start date"
+               aria-label="@EffectiveStartDateLabel"
                class="w-full bg-transparent text-xs sm:text-sm text-slate-900 dark:text-slate-100 placeholder:text-slate-400 focus:outline-none cursor-pointer" />
 
         <span class="mx-2 text-slate-400 text-xs select-none" aria-hidden="true">→</span>
 
         <input type="text"
                value="@FormattedEnd"
-               placeholder="@PlaceholderEnd"
+               placeholder="@EffectivePlaceholderEnd"
                disabled="@Disabled"
                readonly="true"
-               aria-label="End date"
+               aria-label="@EffectiveEndDateLabel"
                class="w-full bg-transparent text-xs sm:text-sm text-slate-900 dark:text-slate-100 placeholder:text-slate-400 focus:outline-none cursor-pointer" />
 
-        @if (AllowClear && (StartDate.HasValue || EndDate.HasValue) && !Disabled)
+        @if (AllowClear && (StartDateTime.HasValue || EndDateTime.HasValue) && !Disabled)
         {
             <button type="button"
-                    aria-label="Clear date range"
+                    aria-label="@EffectiveClearText"
                     class="ml-2 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 p-0.5 shrink-0"
                     @onclick:stopPropagation="true"
                     @onclick="ClearRangeAsync">
@@ -50,13 +52,13 @@
         <div class="fixed inset-0 z-40" @onclick="Close"></div>
         <div role="dialog"
              aria-modal="true"
-             aria-label="Date Range Calendar"
+             aria-label="@EffectiveAriaLabel"
              class="tento-daterangepicker-popover absolute left-0 top-full mt-1 z-50 flex flex-col sm:flex-row bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl shadow-2xl overflow-hidden">
             @if (ShowPresets)
             {
                 <div class="tento-daterangepicker-presets border-b sm:border-b-0 sm:border-r border-slate-100 dark:border-slate-800 p-2.5 flex sm:flex-col gap-1 bg-slate-50/60 dark:bg-slate-950/40 min-w-[130px]">
                     <div class="hidden sm:block px-2 py-1 text-[10px] font-bold uppercase tracking-wider text-slate-400">
-                        Presets
+                        @EffectivePresetsText
                     </div>
                     @foreach (var preset in EffectivePresets)
                     {
@@ -73,16 +75,16 @@
                 @* Month Navigation Header *@
                 <div class="flex items-center justify-between mb-3">
                     <button type="button"
-                            aria-label="Previous month"
+                            aria-label="@EffectivePreviousMonthText"
                             class="p-1 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200"
                             @onclick="PrevMonth">
                         <Icon Name="@IconNames.ChevronLeft" Size="15" />
                     </button>
                     <div class="text-sm font-semibold text-slate-800 dark:text-slate-100 select-none">
-                        @_viewDate.ToString("MMMM yyyy")
+                        @_viewDate.ToString("MMMM yyyy", EffectiveCulture)
                     </div>
                     <button type="button"
-                            aria-label="Next month"
+                            aria-label="@EffectiveNextMonthText"
                             class="p-1 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200"
                             @onclick="NextMonth">
                         <Icon Name="@IconNames.ChevronRight" Size="15" />
@@ -91,13 +93,10 @@
 
                 @* Weekday Header *@
                 <div class="grid grid-cols-7 gap-1 text-center text-xs font-medium text-slate-400 mb-1" role="row">
-                    <span role="columnheader">Su</span>
-                    <span role="columnheader">Mo</span>
-                    <span role="columnheader">Tu</span>
-                    <span role="columnheader">We</span>
-                    <span role="columnheader">Th</span>
-                    <span role="columnheader">Fr</span>
-                    <span role="columnheader">Sa</span>
+                    @foreach (var weekday in WeekdayHeaders)
+                    {
+                        <span role="columnheader">@weekday</span>
+                    }
                 </div>
 
                 @* Calendar Grid *@
@@ -105,10 +104,10 @@
                     @foreach (var day in CalendarDays)
                     {
                         var isCurrentMonth = day.Month == _viewDate.Month;
-                        var isEndpoint = (StartDate.HasValue && day.Date == StartDate.Value.Date) ||
-                                         (EndDate.HasValue && day.Date == EndDate.Value.Date);
-                        var isInRange = StartDate.HasValue && EndDate.HasValue &&
-                                        day.Date > StartDate.Value.Date && day.Date < EndDate.Value.Date;
+                        var isEndpoint = (StartDateTime.HasValue && day.Date == StartDateTime.Value.Date) ||
+                                         (EndDateTime.HasValue && day.Date == EndDateTime.Value.Date);
+                        var isInRange = StartDateTime.HasValue && EndDateTime.HasValue &&
+                                        day.Date > StartDateTime.Value.Date && day.Date < EndDateTime.Value.Date;
                         <button type="button"
                                 role="gridcell"
                                 aria-selected="@(isEndpoint || isInRange ? "true" : "false")"
@@ -127,22 +126,22 @@
     /// <summary>
     /// Selected start date of the range.
     /// </summary>
-    [Parameter] public DateTime? StartDate { get; set; }
+    [Parameter] public TValue? StartDate { get; set; }
 
     /// <summary>
     /// Callback invoked when <see cref="StartDate"/> changes.
     /// </summary>
-    [Parameter] public EventCallback<DateTime?> StartDateChanged { get; set; }
+    [Parameter] public EventCallback<TValue?> StartDateChanged { get; set; }
 
     /// <summary>
     /// Selected end date of the range.
     /// </summary>
-    [Parameter] public DateTime? EndDate { get; set; }
+    [Parameter] public TValue? EndDate { get; set; }
 
     /// <summary>
     /// Callback invoked when <see cref="EndDate"/> changes.
     /// </summary>
-    [Parameter] public EventCallback<DateTime?> EndDateChanged { get; set; }
+    [Parameter] public EventCallback<TValue?> EndDateChanged { get; set; }
 
     /// <summary>
     /// Callback invoked with the complete <see cref="DateRange"/> whenever the range is updated.
@@ -157,12 +156,12 @@
     /// <summary>
     /// Placeholder for the start date input.
     /// </summary>
-    [Parameter] public string PlaceholderStart { get; set; } = "Start date";
+    [Parameter] public string? PlaceholderStart { get; set; }
 
     /// <summary>
     /// Placeholder for the end date input.
     /// </summary>
-    [Parameter] public string PlaceholderEnd { get; set; } = "End date";
+    [Parameter] public string? PlaceholderEnd { get; set; }
 
     /// <summary>
     /// Shows a clear button when a date range is selected.
@@ -184,28 +183,54 @@
     /// </summary>
     [Parameter] public bool Disabled { get; set; }
 
+    /// <summary>
+    /// Callback invoked with the selected range as <see cref="DateOnly"/> values.
+    /// </summary>
+    [Parameter, Since("1.0.12")] public EventCallback<DateOnlyRange> OnDateOnlyRangeChange { get; set; }
+
+    private DateRangePickerLocale? Locale => ConfigContext?.Locale?.DateRangePicker;
+    private CultureInfo EffectiveCulture => CultureInfo.GetCultureInfo(ConfigContext?.Locale?.DatePicker.CultureName ?? CultureInfo.CurrentCulture.Name);
+    private string EffectiveAriaLabel => Locale?.AriaLabel ?? "Date range selector";
+    private string EffectivePlaceholderStart => PlaceholderStart ?? Locale?.StartPlaceholder ?? "Start date";
+    private string EffectivePlaceholderEnd => PlaceholderEnd ?? Locale?.EndPlaceholder ?? "End date";
+    private string EffectiveStartDateLabel => Locale?.StartDateLabel ?? "Start date";
+    private string EffectiveEndDateLabel => Locale?.EndDateLabel ?? "End date";
+    private string EffectiveClearText => Locale?.ClearText ?? "Clear date range";
+    private string EffectivePresetsText => Locale?.PresetsText ?? "Presets";
+    private string EffectivePreviousMonthText => Locale?.PreviousMonthText ?? "Previous month";
+    private string EffectiveNextMonthText => Locale?.NextMonthText ?? "Next month";
+    private string EffectiveTodayText => Locale?.TodayText ?? "Today";
+    private string EffectiveLast7DaysText => Locale?.Last7DaysText ?? "Last 7 Days";
+    private string EffectiveLast30DaysText => Locale?.Last30DaysText ?? "Last 30 Days";
+    private string EffectiveThisMonthText => Locale?.ThisMonthText ?? "This Month";
+    private DateTime? StartDateTime => ConvertToDateTime(StartDate);
+    private DateTime? EndDateTime => ConvertToDateTime(EndDate);
+    private IEnumerable<string> WeekdayHeaders => Enumerable.Range(0, 7)
+        .Select(offset => (int)EffectiveCulture.DateTimeFormat.FirstDayOfWeek + offset)
+        .Select(day => EffectiveCulture.DateTimeFormat.GetAbbreviatedDayName((DayOfWeek)(day % 7)).TrimEnd('.'));
+
     private bool _isOpen;
     private bool _selectingEnd;
     private DateTime _viewDate = DateTime.Today;
 
-    private string FormattedStart => StartDate.HasValue ? StartDate.Value.ToString(Format) : string.Empty;
-    private string FormattedEnd => EndDate.HasValue ? EndDate.Value.ToString(Format) : string.Empty;
+    private string FormattedStart => StartDateTime?.ToString(Format, EffectiveCulture) ?? string.Empty;
+    private string FormattedEnd => EndDateTime?.ToString(Format, EffectiveCulture) ?? string.Empty;
 
     private IReadOnlyList<DateRangePreset> EffectivePresets => Presets?.ToList() ??
     [
-        new("Today", DateTime.Today, DateTime.Today),
-        new("Last 7 Days", DateTime.Today.AddDays(-6), DateTime.Today),
-        new("Last 30 Days", DateTime.Today.AddDays(-29), DateTime.Today),
-        new("This Month", new DateTime(DateTime.Today.Year, DateTime.Today.Month, 1), DateTime.Today)
+        new(EffectiveTodayText, DateTime.Today, DateTime.Today),
+        new(EffectiveLast7DaysText, DateTime.Today.AddDays(-6), DateTime.Today),
+        new(EffectiveLast30DaysText, DateTime.Today.AddDays(-29), DateTime.Today),
+        new(EffectiveThisMonthText, new DateTime(DateTime.Today.Year, DateTime.Today.Month, 1), DateTime.Today)
     ];
 
     private void ToggleOpen()
     {
         if (Disabled) return;
         _isOpen = !_isOpen;
-        if (_isOpen && StartDate.HasValue)
+        if (_isOpen && StartDateTime.HasValue)
         {
-            _viewDate = StartDate.Value;
+            _viewDate = StartDateTime.Value;
         }
     }
 
@@ -225,16 +250,16 @@
 
     private async Task SelectDayAsync(DateTime day)
     {
-        if (!_selectingEnd || !StartDate.HasValue || day.Date < StartDate.Value.Date)
+        if (!_selectingEnd || !StartDateTime.HasValue || day.Date < StartDateTime.Value.Date)
         {
-            StartDate = day.Date;
-            EndDate = null;
+            StartDate = ConvertFromDateTime(day.Date);
+            EndDate = default;
             _selectingEnd = true;
             await NotifyRangeAsync();
         }
         else
         {
-            EndDate = day.Date;
+            EndDate = ConvertFromDateTime(day.Date);
             _selectingEnd = false;
             _isOpen = false;
             await NotifyRangeAsync();
@@ -243,9 +268,9 @@
 
     private async Task ApplyPresetAsync(DateRangePreset preset)
     {
-        StartDate = preset.Start.Date;
-        EndDate = preset.End.Date;
-        _viewDate = StartDate.Value;
+        StartDate = ConvertFromDateTime(preset.Start.Date);
+        EndDate = ConvertFromDateTime(preset.End.Date);
+        _viewDate = preset.Start.Date;
         _selectingEnd = false;
         _isOpen = false;
         await NotifyRangeAsync();
@@ -253,8 +278,8 @@
 
     private async Task ClearRangeAsync()
     {
-        StartDate = null;
-        EndDate = null;
+        StartDate = default;
+        EndDate = default;
         _selectingEnd = false;
         await NotifyRangeAsync();
     }
@@ -263,7 +288,13 @@
     {
         if (StartDateChanged.HasDelegate) await StartDateChanged.InvokeAsync(StartDate);
         if (EndDateChanged.HasDelegate) await EndDateChanged.InvokeAsync(EndDate);
-        if (OnRangeChange.HasDelegate) await OnRangeChange.InvokeAsync(new DateRange(StartDate, EndDate));
+        if (OnRangeChange.HasDelegate) await OnRangeChange.InvokeAsync(new DateRange(StartDateTime, EndDateTime));
+        if (OnDateOnlyRangeChange.HasDelegate)
+        {
+            await OnDateOnlyRangeChange.InvokeAsync(new DateOnlyRange(
+                StartDateTime.HasValue ? DateOnly.FromDateTime(StartDateTime.Value) : null,
+                EndDateTime.HasValue ? DateOnly.FromDateTime(EndDateTime.Value) : null));
+        }
     }
 
     private Task HandleKeyDownAsync(KeyboardEventArgs e)
@@ -277,7 +308,7 @@
         get
         {
             var firstDay = new DateTime(_viewDate.Year, _viewDate.Month, 1);
-            var startOffset = (int)firstDay.DayOfWeek;
+            var startOffset = ((int)firstDay.DayOfWeek - (int)EffectiveCulture.DateTimeFormat.FirstDayOfWeek + 7) % 7;
             var startDate = (_viewDate.Year == 1 && _viewDate.Month == 1)
                 ? DateTime.MinValue
                 : firstDay.AddDays(-startOffset);
@@ -294,6 +325,29 @@
         .AddClass("opacity-60 bg-slate-100 dark:bg-slate-800 cursor-not-allowed", Disabled)
         .AddClass(Class)
         .Build();
+
+    private static DateTime? ConvertToDateTime(TValue? value) => value switch
+    {
+        DateTime dateTime => dateTime,
+        DateOnly dateOnly => dateOnly.ToDateTime(TimeOnly.MinValue),
+        _ => null
+    };
+
+    private static TValue? ConvertFromDateTime(DateTime? value)
+    {
+        if (!value.HasValue)
+        {
+            return default;
+        }
+
+        var targetType = Nullable.GetUnderlyingType(typeof(TValue)) ?? typeof(TValue);
+        object converted = targetType == typeof(DateOnly)
+            ? DateOnly.FromDateTime(value.Value)
+            : targetType == typeof(DateTime)
+                ? value.Value
+                : throw new InvalidOperationException($"DateRangePicker supports DateTime and DateOnly values, not {typeof(TValue)}.");
+        return (TValue)converted;
+    }
 
     private static string ComputeDayClass(bool isCurrentMonth, bool isEndpoint, bool isInRange) => new CssBuilder("h-8 w-8 text-xs rounded-md flex items-center justify-center font-medium transition-colors select-none")
         .AddClass("bg-primary-500 text-white font-bold", isEndpoint)

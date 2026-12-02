@@ -14,6 +14,10 @@ public class TentoLocaleOptions
     /// <summary>Gets or sets localized strings for <c>DatePicker</c> components.</summary>
     public DatePickerLocale DatePicker { get; set; } = new();
 
+    /// <summary>Gets or sets localized strings for <c>DateRangePicker</c> components.</summary>
+    [Since("1.0.12")]
+    public DateRangePickerLocale DateRangePicker { get; set; } = new();
+
     /// <summary>Gets or sets localized strings for <c>Empty</c> components.</summary>
     public EmptyLocale Empty { get; set; } = new();
 
@@ -43,6 +47,7 @@ public class TentoLocaleOptions
             Table = Table.MergeOnto(parent.Table),
             Pagination = Pagination.MergeOnto(parent.Pagination),
             DatePicker = DatePicker.MergeOnto(parent.DatePicker),
+            DateRangePicker = DateRangePicker.MergeOnto(parent.DateRangePicker),
             Empty = Empty.MergeOnto(parent.Empty),
             Popconfirm = Popconfirm.MergeOnto(parent.Popconfirm),
             Modal = Modal.MergeOnto(parent.Modal),
@@ -105,6 +110,9 @@ public class PaginationLocale
 /// </summary>
 public class DatePickerLocale
 {
+    /// <summary>Gets or sets the culture name used for calendar labels and date formatting.</summary>
+    public string? CultureName { get; set; }
+
     /// <summary>Gets or sets the default input placeholder text.</summary>
     public string? Placeholder { get; set; }
 
@@ -114,11 +122,103 @@ public class DatePickerLocale
     /// <summary>Gets or sets the clear button accessible label or text.</summary>
     public string? ClearText { get; set; }
 
+    /// <summary>Gets or sets the accessible calendar label.</summary>
+    public string? CalendarLabel { get; set; }
+
+    /// <summary>Gets or sets the accessible previous-year label.</summary>
+    public string? PreviousYearText { get; set; }
+
+    /// <summary>Gets or sets the accessible previous-month label.</summary>
+    public string? PreviousMonthText { get; set; }
+
+    /// <summary>Gets or sets the accessible next-month label.</summary>
+    public string? NextMonthText { get; set; }
+
+    /// <summary>Gets or sets the accessible next-year label.</summary>
+    public string? NextYearText { get; set; }
+
+    /// <summary>Gets or sets the time input label.</summary>
+    public string? TimeText { get; set; }
+
+    /// <summary>Gets or sets the time selection confirmation label.</summary>
+    public string? ApplyText { get; set; }
+
     internal DatePickerLocale MergeOnto(DatePickerLocale parent) => new()
     {
+        CultureName = CultureName ?? parent.CultureName,
         Placeholder = Placeholder ?? parent.Placeholder,
         TodayText = TodayText ?? parent.TodayText,
-        ClearText = ClearText ?? parent.ClearText
+        ClearText = ClearText ?? parent.ClearText,
+        CalendarLabel = CalendarLabel ?? parent.CalendarLabel,
+        PreviousYearText = PreviousYearText ?? parent.PreviousYearText,
+        PreviousMonthText = PreviousMonthText ?? parent.PreviousMonthText,
+        NextMonthText = NextMonthText ?? parent.NextMonthText,
+        NextYearText = NextYearText ?? parent.NextYearText,
+        TimeText = TimeText ?? parent.TimeText,
+        ApplyText = ApplyText ?? parent.ApplyText
+    };
+}
+
+/// <summary>
+/// Localized strings for <c>DateRangePicker</c> components.
+/// </summary>
+[Since("1.0.12")]
+public class DateRangePickerLocale
+{
+    /// <summary>Gets or sets the accessible date-range selector label.</summary>
+    public string? AriaLabel { get; set; }
+
+    /// <summary>Gets or sets the start-date input placeholder.</summary>
+    public string? StartPlaceholder { get; set; }
+
+    /// <summary>Gets or sets the end-date input placeholder.</summary>
+    public string? EndPlaceholder { get; set; }
+
+    /// <summary>Gets or sets the start-date input accessible label.</summary>
+    public string? StartDateLabel { get; set; }
+
+    /// <summary>Gets or sets the end-date input accessible label.</summary>
+    public string? EndDateLabel { get; set; }
+
+    /// <summary>Gets or sets the accessible clear-range label.</summary>
+    public string? ClearText { get; set; }
+
+    /// <summary>Gets or sets the quick-preset section label.</summary>
+    public string? PresetsText { get; set; }
+
+    /// <summary>Gets or sets the previous-month navigation label.</summary>
+    public string? PreviousMonthText { get; set; }
+
+    /// <summary>Gets or sets the next-month navigation label.</summary>
+    public string? NextMonthText { get; set; }
+
+    /// <summary>Gets or sets the "Today" preset label.</summary>
+    public string? TodayText { get; set; }
+
+    /// <summary>Gets or sets the "Last 7 Days" preset label.</summary>
+    public string? Last7DaysText { get; set; }
+
+    /// <summary>Gets or sets the "Last 30 Days" preset label.</summary>
+    public string? Last30DaysText { get; set; }
+
+    /// <summary>Gets or sets the "This Month" preset label.</summary>
+    public string? ThisMonthText { get; set; }
+
+    internal DateRangePickerLocale MergeOnto(DateRangePickerLocale parent) => new()
+    {
+        AriaLabel = AriaLabel ?? parent.AriaLabel,
+        StartPlaceholder = StartPlaceholder ?? parent.StartPlaceholder,
+        EndPlaceholder = EndPlaceholder ?? parent.EndPlaceholder,
+        StartDateLabel = StartDateLabel ?? parent.StartDateLabel,
+        EndDateLabel = EndDateLabel ?? parent.EndDateLabel,
+        ClearText = ClearText ?? parent.ClearText,
+        PresetsText = PresetsText ?? parent.PresetsText,
+        PreviousMonthText = PreviousMonthText ?? parent.PreviousMonthText,
+        NextMonthText = NextMonthText ?? parent.NextMonthText,
+        TodayText = TodayText ?? parent.TodayText,
+        Last7DaysText = Last7DaysText ?? parent.Last7DaysText,
+        Last30DaysText = Last30DaysText ?? parent.Last30DaysText,
+        ThisMonthText = ThisMonthText ?? parent.ThisMonthText
     };
 }
 

@@ -8,7 +8,7 @@
     <div>
         <h1 class="text-3xl font-extrabold text-slate-900 dark:text-white">Localization (TentoLocale)</h1>
         <p class="text-sm text-slate-600 dark:text-slate-300 mt-2">
-            Cascade built-in language presets (<code class="font-mono text-xs">EnUS</code>, <code class="font-mono text-xs">DeDE</code>, <code class="font-mono text-xs">FrFR</code>, <code class="font-mono text-xs">EsES</code>) or partial custom overrides via <code class="font-mono text-xs">&lt;TentoLocale&gt;</code> and <code class="font-mono text-xs">TentoConfigProvider.Locale</code>.
+            Cascade built-in language presets (<code class="font-mono text-xs">EnUS</code>, <code class="font-mono text-xs">DeDE</code>, <code class="font-mono text-xs">FrFR</code>, <code class="font-mono text-xs">EsES</code>, <code class="font-mono text-xs">PlPL</code>) or partial custom overrides via <code class="font-mono text-xs">&lt;TentoLocale&gt;</code> and <code class="font-mono text-xs">TentoConfigProvider.Locale</code>.
         </p>
     </div>
 
@@ -17,6 +17,7 @@
         <div class="space-y-6 p-2">
             <div class="flex flex-wrap items-center gap-2">
                 <Button Type="@(_selectedLocaleKey == "en-US" ? ButtonType.Primary : ButtonType.Default)" Size="ComponentSize.Small" OnClick="@(() => _selectedLocaleKey = "en-US")">English (EnUS)</Button>
+                <Button Type="@(_selectedLocaleKey == "pl-PL" ? ButtonType.Primary : ButtonType.Default)" Size="ComponentSize.Small" OnClick="@(() => _selectedLocaleKey = "pl-PL")">Polski (PlPL)</Button>
                 <Button Type="@(_selectedLocaleKey == "de-DE" ? ButtonType.Primary : ButtonType.Default)" Size="ComponentSize.Small" OnClick="@(() => _selectedLocaleKey = "de-DE")">Deutsch (DeDE)</Button>
                 <Button Type="@(_selectedLocaleKey == "fr-FR" ? ButtonType.Primary : ButtonType.Default)" Size="ComponentSize.Small" OnClick="@(() => _selectedLocaleKey = "fr-FR")">Français (FrFR)</Button>
                 <Button Type="@(_selectedLocaleKey == "es-ES" ? ButtonType.Primary : ButtonType.Default)" Size="ComponentSize.Small" OnClick="@(() => _selectedLocaleKey = "es-ES")">Español (EsES)</Button>
@@ -82,6 +83,7 @@
 
     private TentoLocaleOptions SelectedLocale => _selectedLocaleKey switch
     {
+        "pl-PL" => TentoLocale.PlPL,
         "de-DE" => TentoLocale.DeDE,
         "fr-FR" => TentoLocale.FrFR,
         "es-ES" => TentoLocale.EsES,
@@ -99,7 +101,7 @@
     };
 
     private const string _presetCode = """
-        <TentoLocale Value="TentoLocale.DeDE">
+        <TentoLocale Value="TentoLocale.PlPL">
             <DatePicker TValue="DateOnly?" AllowClear="true" />
             <Empty />
             <Popconfirm>

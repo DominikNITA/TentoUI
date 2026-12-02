@@ -27,6 +27,13 @@
         </div>
     </DemoCard>
 
+    <DemoCard Title="DateOnly and Time Selection" Description="Bind DatePicker to DateOnly? or opt in to time selection for DateTime? values." Code="@_dateOnlyAndTimeCode">
+        <div class="max-w-xs space-y-4 p-2">
+            <DatePicker TValue="DateOnly?" @bind-Value="_dateOnly" AllowClear="true" />
+            <DatePicker @bind-Value="_dateTimeWithTime" SelectTime="true" Format="yyyy-MM-dd HH:mm" />
+        </div>
+    </DemoCard>
+
     @* Example 2: Custom Date Format *@
     <DemoCard Title="Custom Date Formatting" Description="Format strings such as MM/dd/yyyy or dd.MM.yyyy." Code="@_formatCode">
         <div class="max-w-xs p-2">
@@ -56,17 +63,25 @@
         new() { Name = "Size", Kind = PropsPlayground.PlaygroundControlKind.Select, CurrentValue = "Middle", DefaultValue = "Middle", Options = ["Small", "Middle", "Large"] },
         new() { Name = "Status", Kind = PropsPlayground.PlaygroundControlKind.Select, CurrentValue = "None", DefaultValue = "None", Options = ["None", "Error", "Warning", "Success"] },
         new() { Name = "AllowClear", Kind = PropsPlayground.PlaygroundControlKind.Boolean, CurrentValue = "true", DefaultValue = "false" },
+        new() { Name = "SelectTime", Kind = PropsPlayground.PlaygroundControlKind.Boolean, CurrentValue = "false", DefaultValue = "false" },
         new() { Name = "Disabled", Kind = PropsPlayground.PlaygroundControlKind.Boolean, CurrentValue = "false", DefaultValue = "false" },
         new() { Name = "ReadOnly", Kind = PropsPlayground.PlaygroundControlKind.Boolean, CurrentValue = "false", DefaultValue = "false" }
     ];
 
     private DateTime? _date = DateTime.Today;
+    private DateOnly? _dateOnly = DateOnly.FromDateTime(DateTime.Today);
+    private DateTime? _dateTimeWithTime = DateTime.Now;
 
     private const string _basicCode = """
         <DatePicker @bind-Value="date"
                     Format="yyyy-MM-dd"
                     Placeholder="Select target date"
                     AllowClear="true" />
+        """;
+
+    private const string _dateOnlyAndTimeCode = """
+        <DatePicker TValue="DateOnly?" @bind-Value="dateOnly" AllowClear="true" />
+        <DatePicker @bind-Value="dateTime" SelectTime="true" Format="yyyy-MM-dd HH:mm" />
         """;
 
     private const string _formatCode = """
@@ -81,8 +96,9 @@
 
     private readonly ApiTable.ApiProp[] _props =
     [
-        new("Value", "Current selected date (bindable via @bind-Value).", "DateTime?", "null"),
+        new("Value", "Current selected date (bindable via @bind-Value). Supports DateTime? and DateOnly?.", "DateTime? / DateOnly?", "null"),
         new("Format", "Format string for displaying date.", "string", "yyyy-MM-dd"),
+        new("SelectTime", "Shows a time selector alongside the calendar for DateTime? values.", "bool", "false"),
         new("Placeholder", "Placeholder text when date is empty.", "string?", "Select date"),
         new("AllowClear", "Whether to show clear button.", "bool", "true"),
         new("Disabled", "Whether picker is disabled.", "bool", "false"),

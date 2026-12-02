@@ -29,6 +29,8 @@ public static class MarkupComponentRegistry
         }
 
         // 2. Register closed generic components with standard/sensible default type arguments
+        s_componentMap["DatePicker"] = typeof(DatePicker<DateTime?>);
+        s_componentMap["DateRangePicker"] = typeof(DateRangePicker<DateTime?>);
         s_componentMap["InputNumber"] = typeof(InputNumber<double>);
         s_componentMap["NumberInput"] = typeof(NumberInput<double>);
         s_componentMap["Segmented"] = typeof(Segmented<string>);

@@ -9,6 +9,7 @@ using Microsoft.AspNetCore.Components;
 using Microsoft.AspNetCore.Components.Web;
 using Microsoft.Extensions.DependencyInjection;
 using Xunit;
+using DatePicker = TentoUI.DatePicker<System.DateTime?>;
 
 namespace TentoUI.Tests.Stress;
 

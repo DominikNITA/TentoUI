@@ -1,6 +1,7 @@
 using Microsoft.Extensions.DependencyInjection;
 using TentoUI.Docs.Components;
 using TentoUI.Docs.Services;
+using DateRangePicker = TentoUI.DateRangePicker<System.DateTime?>;
 
 namespace TentoUI.Tests.Components;
 
@@ -372,6 +373,7 @@ public class V11ComponentsAndDocsTests : BunitContext
         props.Should().NotBeEmpty();
         props.Should().Contain(p => p.Property == "Values" && p.Since == "1.0.0");
         props.Should().Contain(p => p.Property == "Type" && p.Default == "SparklineType.Line");
+        props.Should().NotContain(p => p.Property == "ShowArea");
 
         var commandItemProps = ComponentApiRegistry.GetProperties(typeof(CommandItem));
         commandItemProps.Should().Contain(p => p.Property == "Key");

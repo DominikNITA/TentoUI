@@ -8,6 +8,14 @@ namespace TentoUI;
 public record DateRange(DateTime? Start, DateTime? End);
 
 /// <summary>
+/// Represents a date range with optional <see cref="DateOnly"/> start and end dates.
+/// </summary>
+/// <param name="Start">The inclusive start date, or <c>null</c> if unset.</param>
+/// <param name="End">The inclusive end date, or <c>null</c> if unset.</param>
+[Since("1.0.12")]
+public record DateOnlyRange(DateOnly? Start, DateOnly? End);
+
+/// <summary>
 /// Represents a named preset date range for range picker components.
 /// </summary>
 /// <param name="Label">The display label for the preset.</param>

@@ -1,3 +1,5 @@
+using DatePicker = TentoUI.DatePicker<System.DateTime?>;
+
 namespace TentoUI.Tests.DataEntry;
 
 public class InputVariantTests : BunitContext

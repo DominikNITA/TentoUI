@@ -51,9 +51,33 @@
         },
         DatePicker = new()
         {
+            CultureName = "en-US",
             Placeholder = "Select date",
             TodayText = "Today",
-            ClearText = "Clear"
+            ClearText = "Clear",
+            CalendarLabel = "Date picker calendar",
+            PreviousYearText = "Previous year",
+            PreviousMonthText = "Previous month",
+            NextMonthText = "Next month",
+            NextYearText = "Next year",
+            TimeText = "Time",
+            ApplyText = "Done"
+        },
+        DateRangePicker = new()
+        {
+            AriaLabel = "Date range selector",
+            StartPlaceholder = "Start date",
+            EndPlaceholder = "End date",
+            StartDateLabel = "Start date",
+            EndDateLabel = "End date",
+            ClearText = "Clear date range",
+            PresetsText = "Presets",
+            PreviousMonthText = "Previous month",
+            NextMonthText = "Next month",
+            TodayText = "Today",
+            Last7DaysText = "Last 7 Days",
+            Last30DaysText = "Last 30 Days",
+            ThisMonthText = "This Month"
         },
         Empty = new()
         {
@@ -96,6 +120,7 @@
         },
         DatePicker = new()
         {
+            CultureName = "de-DE",
             Placeholder = "Datum auswählen",
             TodayText = "Heute",
             ClearText = "Löschen"
@@ -141,6 +166,7 @@
         },
         DatePicker = new()
         {
+            CultureName = "fr-FR",
             Placeholder = "Sélectionner une date",
             TodayText = "Aujourd'hui",
             ClearText = "Effacer"
@@ -186,6 +212,7 @@
         },
         DatePicker = new()
         {
+            CultureName = "es-ES",
             Placeholder = "Seleccionar fecha",
             TodayText = "Hoy",
             ClearText = "Limpiar"
@@ -210,6 +237,75 @@
             PreviousText = "Anterior",
             NextText = "Siguiente paso",
             SubmitText = "Enviar formulario"
+        }
+    };
+
+    /// <summary>Gets the built-in Polish (Poland) localization preset.</summary>
+    public static TentoLocaleOptions PlPL => new()
+    {
+        Table = new()
+        {
+            EmptyText = "Brak danych",
+            FilterResetText = "Resetuj",
+            FilterConfirmText = "OK",
+            SelectAllText = "Zaznacz wszystko"
+        },
+        Pagination = new()
+        {
+            ItemsPerPageText = "/ str.",
+            TotalText = "Łącznie {0} elementów",
+            JumpToText = "Przejdź do"
+        },
+        DatePicker = new()
+        {
+            CultureName = "pl-PL",
+            Placeholder = "Wybierz datę",
+            TodayText = "Dzisiaj",
+            ClearText = "Wyczyść",
+            CalendarLabel = "Kalendarz wyboru daty",
+            PreviousYearText = "Poprzedni rok",
+            PreviousMonthText = "Poprzedni miesiąc",
+            NextMonthText = "Następny miesiąc",
+            NextYearText = "Następny rok",
+            TimeText = "Godzina",
+            ApplyText = "Gotowe"
+        },
+        DateRangePicker = new()
+        {
+            AriaLabel = "Wybór zakresu dat",
+            StartPlaceholder = "Data początkowa",
+            EndPlaceholder = "Data końcowa",
+            StartDateLabel = "Data początkowa",
+            EndDateLabel = "Data końcowa",
+            ClearText = "Wyczyść zakres dat",
+            PresetsText = "Szybkie zakresy",
+            PreviousMonthText = "Poprzedni miesiąc",
+            NextMonthText = "Następny miesiąc",
+            TodayText = "Dzisiaj",
+            Last7DaysText = "Ostatnie 7 dni",
+            Last30DaysText = "Ostatnie 30 dni",
+            ThisMonthText = "Bieżący miesiąc"
+        },
+        Empty = new()
+        {
+            Description = "Brak danych"
+        },
+        Popconfirm = new()
+        {
+            Title = "Czy na pewno?",
+            OkText = "Tak",
+            CancelText = "Nie"
+        },
+        Modal = new()
+        {
+            OkText = "OK",
+            CancelText = "Anuluj"
+        },
+        StepperForm = new()
+        {
+            PreviousText = "Poprzedni",
+            NextText = "Następny krok",
+            SubmitText = "Wyślij formularz"
         }
     };
 }

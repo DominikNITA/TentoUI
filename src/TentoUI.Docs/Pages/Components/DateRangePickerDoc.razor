@@ -25,7 +25,13 @@
         </div>
     </DemoCard>
 
-    <ApiTable Title="DateRangePicker Properties" ComponentType="@typeof(DateRangePicker)" />
+    <DemoCard Title="DateOnly Range" Description="Bind both endpoints as nullable DateOnly values." Code="@_dateOnlyRangeCode">
+        <div class="max-w-sm">
+            <DateRangePicker TValue="DateOnly?" @bind-StartDate="_dateOnlyStart" @bind-EndDate="_dateOnlyEnd" />
+        </div>
+    </DemoCard>
+
+    <ApiTable Title="DateRangePicker Properties" ComponentType="@typeof(DateRangePicker<DateTime?>)" />
 </div>
 
 @code {
@@ -41,8 +47,14 @@
 
     private DateTime? _start = DateTime.Today.AddDays(-6);
     private DateTime? _end = DateTime.Today;
+    private DateOnly? _dateOnlyStart = DateOnly.FromDateTime(DateTime.Today.AddDays(-6));
+    private DateOnly? _dateOnlyEnd = DateOnly.FromDateTime(DateTime.Today);
 
     private const string _rangeCode = """
         <DateRangePicker ShowPresets="true" AllowClear="true" />
+        """;
+
+    private const string _dateOnlyRangeCode = """
+        <DateRangePicker TValue="DateOnly?" @bind-StartDate="start" @bind-EndDate="end" />
         """;
 }

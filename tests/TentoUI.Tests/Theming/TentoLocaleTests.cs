@@ -1,3 +1,5 @@
+using DatePicker = TentoUI.DatePicker<System.DateTime?>;
+
 namespace TentoUI.Tests.Theming;
 
 public class TentoLocaleTests : BunitContext
@@ -158,9 +160,9 @@ public class TentoLocaleTests : BunitContext
     }
 
     [Fact]
-    public void BuiltInPresets_EnUS_DeDE_FrFR_EsES_AreAllPopulated()
+    public void BuiltInPresets_EnUS_DeDE_FrFR_EsES_PlPL_AreAllPopulated()
     {
-        var presets = new[] { TentoLocale.EnUS, TentoLocale.DeDE, TentoLocale.FrFR, TentoLocale.EsES };
+        var presets = new[] { TentoLocale.EnUS, TentoLocale.DeDE, TentoLocale.FrFR, TentoLocale.EsES, TentoLocale.PlPL };
 
         foreach (var preset in presets)
         {
@@ -171,6 +173,7 @@ public class TentoLocaleTests : BunitContext
             preset.Pagination.JumpToText.Should().NotBeNullOrWhiteSpace();
             preset.DatePicker.Placeholder.Should().NotBeNullOrWhiteSpace();
             preset.DatePicker.TodayText.Should().NotBeNullOrWhiteSpace();
+            preset.DatePicker.CultureName.Should().NotBeNullOrWhiteSpace();
             preset.Empty.Description.Should().NotBeNullOrWhiteSpace();
             preset.Popconfirm.Title.Should().NotBeNullOrWhiteSpace();
             preset.Popconfirm.OkText.Should().NotBeNullOrWhiteSpace();
@@ -181,6 +184,19 @@ public class TentoLocaleTests : BunitContext
             preset.StepperForm.NextText.Should().NotBeNullOrWhiteSpace();
             preset.StepperForm.SubmitText.Should().NotBeNullOrWhiteSpace();
         }
+    }
+
+    [Fact]
+    public void DatePicker_InheritsPolishCultureAndDateRangeStrings()
+    {
+        var cut = Render<TentoLocale>(p => p
+            .Add(x => x.Value, TentoLocale.PlPL)
+            .AddChildContent<DatePicker>());
+
+        cut.Find("input").GetAttribute("placeholder").Should().Be("Wybierz datę");
+        cut.Find(".tento-datepicker > div").Click();
+        cut.Find(".tento-datepicker-popover").TextContent.Should().Contain("Dzisiaj");
+        cut.Find(".tento-datepicker-popover").TextContent.Should().Contain("pon");
     }
 
     [Fact]

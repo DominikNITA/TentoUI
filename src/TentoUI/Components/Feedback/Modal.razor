@@ -160,6 +160,7 @@
         .Build();
 
     private string DialogStyle => new StyleBuilder()
+        .AddStyle("background-color", "var(--tento-modal-bg, var(--tento-bg-surface-elevated, #ffffff))")
         .AddStyle("max-width", FormattedWidth)
         .AddStyle("width", "100%")
         .AddStyle("z-index", ZIndex.ToString())

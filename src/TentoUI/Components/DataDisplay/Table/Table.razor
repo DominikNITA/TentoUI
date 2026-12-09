@@ -49,8 +49,8 @@
     @{
         var isScrollable = !string.IsNullOrWhiteSpace(ScrollHeight) || Virtualize;
     }
-    <div class="overflow-x-auto @(isScrollable ? "overflow-y-auto focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary-500" : "")"
-         tabindex="@(isScrollable ? 0 : (int?)null)"
+    <div class="overflow-x-auto focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary-500 @(isScrollable ? "overflow-y-auto" : "")"
+         tabindex="0"
          role="@(isScrollable ? "region" : null)"
          aria-label="@(isScrollable ? "Scrollable data table" : null)"
          style="@ComputeScrollViewportStyle()">

@@ -326,7 +326,7 @@ public partial class Table<TItem> : TentoComponentBase
         }
     }
 
-    private string ComputedContainerClass => new CssBuilder("tento-table-container relative overflow-x-auto w-full border border-[var(--tento-table-border,var(--tento-border-base,#e2e8f0))] rounded-[var(--tento-table-radius,var(--tento-radius-lg,0.5rem))] bg-[var(--tento-table-bg,var(--tento-bg-surface,#ffffff))] shadow-sm")
+    private string ComputedContainerClass => new CssBuilder("tento-table-container relative overflow-hidden w-full border border-[var(--tento-table-border,var(--tento-border-base,#e2e8f0))] rounded-[var(--tento-table-radius,var(--tento-radius-lg,0.5rem))] bg-[var(--tento-table-bg,var(--tento-bg-surface,#ffffff))] shadow-sm")
         .AddClass(Class)
         .Build();
 

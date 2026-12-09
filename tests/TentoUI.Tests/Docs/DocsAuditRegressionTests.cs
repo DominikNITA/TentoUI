@@ -149,6 +149,7 @@ public class DocsAuditRegressionTests : BunitContext
         var playground = cut.Find(".tento-props-playground");
         playground.TextContent.Should().Contain("Engineer #001");
         playground.TextContent.Should().NotContain("Content");
+        playground.QuerySelector(".tento-table-container > .overflow-x-auto")?.GetAttribute("tabindex").Should().Be("0");
 
         var demoCards = cut.FindAll(".tento-demo-card");
         demoCards.Should().HaveCount(4);

@@ -237,6 +237,7 @@
 @EffectiveTypingLabel
 @EffectiveValuePlaceholder
 @ElementId
+@entry.Value
 @F(barHeight)
 @F(barWidth)
 @F(pt.X)

@@ -2,12 +2,12 @@
 @namespace TentoUI.Docs.Pages.Showcase
 @inject NavigationManager Navigation
 @inject IMessageService MessageService
+@inject INotificationService NotificationService
 
-<PageTitle>CRM &amp; Sales Pipeline - TentoUI Showcase</PageTitle>
+<PageTitle>CRM &amp; Kanban Deal Desk - TentoUI Showcase</PageTitle>
 
 <div class="max-w-7xl mx-auto space-y-6 pb-12">
-    @* Navigation & Top Action Bar *@
-    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-2 border-b border-slate-200 dark:border-slate-800">
+        class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-2 border-b border-slate-200 dark:border-slate-800">
         <div class="flex items-center gap-3">
             <Button Size="ComponentSize.Small" OnClick="@(() => Navigation.NavigateTo("showcase"))">
                 <span class="inline-flex items-center gap-1.5">
@@ -19,11 +19,13 @@
             <div>
                 <h1 class="text-xl font-bold text-slate-900 dark:text-white flex items-center gap-2">
                     <span>Enterprise CRM &amp; Pipeline</span>
-                    <span class="px-2 py-0.5 rounded text-[10px] font-semibold bg-primary-100 text-primary-800 dark:bg-primary-950/80 dark:text-primary-400">
+                    <span
+                        class="px-2 py-0.5 rounded text-[10px] font-semibold bg-primary-100 text-primary-800 dark:bg-primary-950/80 dark:text-primary-400">
                         Q4 Active
                     </span>
                 </h1>
-                <p class="text-xs text-slate-500">Track deal velocity, qualification stages, and account relationships</p>
+                <p class="text-xs text-slate-500">Track deal velocity, qualification stages, and account relationships
+                </p>
             </div>
         </div>
 
@@ -35,255 +37,526 @@
                 </span>
             </Button>
         </div>
-    </div>
-
-    @* Pipeline KPI Strip *@
-    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-        <Card Class="shadow-xs">
-            <Statistic Title="Total Pipeline"
-                       Value="@TotalPipelineValue"
-                       Precision="0">
-                <Prefix>$</Prefix>
-            </Statistic>
-            <div class="mt-2 text-[11px] text-slate-600 dark:text-slate-400 flex items-center gap-1">
-                <span>Across</span>
-                <span class="font-semibold text-slate-700 dark:text-slate-300">@_deals.Count active opportunities</span>
-            </div>
-        </Card>
-
-        <Card Class="shadow-xs">
-            <Statistic Title="Weighted Forecast"
-                       Value="@WeightedForecast"
-                       Precision="0">
-                <Prefix>$</Prefix>
-            </Statistic>
-            <div class="mt-2 text-[11px] text-slate-600 dark:text-slate-400 flex items-center gap-1">
-                <span>Probability-adjusted revenue</span>
-            </div>
-        </Card>
-
-        <Card Class="shadow-xs">
-            <Statistic Title="Win Rate (L90D)"
-                       Value="68.4">
-                <Suffix>%</Suffix>
-            </Statistic>
-            <div class="mt-2 text-[11px] text-emerald-600 dark:text-emerald-400 font-semibold flex items-center gap-1">
-                <span>+5.2% over target benchmark</span>
-            </div>
-        </Card>
-
-        <Card Class="shadow-xs">
-            <Statistic Title="Avg Deal Size"
-                       Value="@AverageDealSize"
-                       Precision="0">
-                <Prefix>$</Prefix>
-            </Statistic>
-            <div class="mt-2 text-[11px] text-slate-600 dark:text-slate-400 flex items-center gap-1">
-                <span>Enterprise ACV contract metric</span>
-            </div>
-        </Card>
-    </div>
-
-    @* Filters Toolbar *@
-    <div class="p-4 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 flex flex-col sm:flex-row items-center justify-between gap-4">
-        <div class="flex flex-1 flex-col sm:flex-row items-center gap-3 w-full sm:w-auto">
-            <div class="w-full sm:w-72">
-                <Input Placeholder="Search deal or company..."
-                       @bind-Value="_searchQuery"
-                       AllowClear="true" />
-            </div>
-
-            <div class="w-full sm:w-48">
-                <Select TItem="string"
-                        TValue="string"
-                        DataSource="@_stageFilters"
-                        @bind-Value="_selectedStageFilter"
-                        Placeholder="Filter by Stage" />
-            </div>
+        @* Structured PageHeader *@
+        <div
+            class="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 overflow-hidden shadow-2xs">
+            <PageHeader Title="CRM &amp; Kanban Deal Desk"
+                        SubTitle="Drag deals across stages, inspect call recordings, and collect e-signatures" Ghost="true"
+                        ShowBack="true" OnBack="@(() => Navigation.NavigateTo("showcase"))">
+                <BreadcrumbTemplate>
+                    <Breadcrumb>
+                        <BreadcrumbItem Href="showcase">Showcases</BreadcrumbItem>
+                        <BreadcrumbItem IsLast="true">CRM &amp; Kanban Deal Desk</BreadcrumbItem>
+                    </Breadcrumb>
+                </BreadcrumbTemplate>
+                <Tags>
+                    <Tag Color="green">Q4 Active</Tag>
+                </Tags>
+                <Extra>
+                    <Segmented TValue="string" @bind-Value="_viewMode" Options="@_viewModes"
+                               Size="ComponentSize.Small" />
+                    <Button Type="ButtonType.Primary" Size="ComponentSize.Small" Icon="@IconNames.Plus"
+                            OnClick="OpenNewDealModal">
+                        New Deal
+                    </Button>
+                </Extra>
+            </PageHeader>
         </div>
 
-        <div class="flex items-center gap-2 text-xs text-slate-500 shrink-0">
-            <span>Showing: <strong class="text-slate-800 dark:text-slate-200">@FilteredDeals.Count()</strong> deals</span>
-        </div>
-    </div>
+        @* Pipeline KPI Strip *@
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            <Card Class="shadow-xs">
+                <Statistic Title="Total Pipeline" Value="@TotalPipelineValue" Precision="0">
+                    <Statistic Title="Total Pipeline" Value="@TotalPipelineValue" Precision="0">
+                        <Prefix>$</Prefix>
+                    </Statistic>
+                    <div class="mt-2 text-[11px] text-slate-600 dark:text-slate-400 flex items-center gap-1">
+                        <span>Across</span>
+                        <span class="font-semibold text-slate-700 dark:text-slate-300">@_deals.Count active
+                            opportunities</span>
+                            <div class="mt-2 text-[11px] text-slate-600 dark:text-slate-400">
+                                Across <strong class="text-slate-900 dark:text-white">@_deals.Count</strong> active
+                                opportunities
+                            </div>
+                        </Card>
 
-    @* Deals Grid *@
-    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-        @foreach (var deal in FilteredDeals)
-        {
-            <div class="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 hover:shadow-md hover:border-primary-400 transition-all flex flex-col justify-between space-y-4">
-                <div class="space-y-2">
-                    <div class="flex items-start justify-between gap-2">
-                        <div>
-                            <span class="text-[11px] font-bold text-slate-600 dark:text-slate-400 uppercase tracking-wider block">@deal.Company</span>
-                            <h3 class="text-base font-bold text-slate-900 dark:text-white leading-snug">@deal.Title</h3>
-                        </div>
-                        @switch (deal.Stage)
-                        {
-                            case "Prospecting":
-                                <Tag Color="default">Prospecting</Tag>
-                                break;
-                            case "Qualified":
-                                <Tag Color="blue">Qualified</Tag>
-                                break;
-                            case "Proposal":
-                                <Tag Color="purple">Proposal</Tag>
-                                break;
-                            case "Negotiation":
-                                <Tag Color="orange">Negotiation</Tag>
-                                break;
-                            case "Closed Won":
-                                <Tag Color="green">Won</Tag>
-                                break;
-                            default:
-                                <Tag>@deal.Stage</Tag>
-                                break;
-                        }
-                    </div>
+                        <Card Class="shadow-xs">
+                            <Statistic Title="Weighted Forecast" Value="@WeightedForecast" Precision="0">
+                                <Statistic Title="Weighted Forecast" Value="@WeightedForecast" Precision="0">
+                                    <Prefix>$</Prefix>
+                                </Statistic>
+                                <div class="mt-2 text-[11px] text-slate-600 dark:text-slate-400 flex items-center gap-1">
+                                    <span>Probability-adjusted revenue</span>
+                                    <div class="mt-2 text-[11px] text-slate-600 dark:text-slate-400">
+                                        Stage-probability adjusted revenue
+                                    </div>
+                                </Card>
 
-                    <div class="text-2xl font-black text-slate-900 dark:text-white tracking-tight">
-                        $@deal.Amount.ToString("N0")
-                    </div>
-                </div>
+                                <Card Class="shadow-xs">
+                                    <Statistic Title="Win Rate (L90D)" Value="68.4">
+                                        <Statistic Title="Win Rate (90D)" Value="68.4">
+                                            <Suffix>%</Suffix>
+                                        </Statistic>
+                                        <div
+                                            class="mt-2 text-[11px] text-emerald-600 dark:text-emerald-400 font-semibold flex items-center gap-1">
+                                            <span>+5.2% over target benchmark</span>
+                                            <div class="mt-2 text-[11px] text-emerald-700 dark:text-emerald-400 font-semibold">
+                                                +5.2% above quarterly target
+                                            </div>
+                                        </Card>
 
-                <div class="space-y-3 pt-2 border-t border-slate-100 dark:border-slate-800 text-xs">
-                    <div class="flex items-center justify-between">
-                        <span class="text-slate-600 dark:text-slate-400">Health Score:</span>
-                        <Rate Value="@deal.HealthScore" ReadOnly="true" />
-                    </div>
+                                        <Card Class="shadow-xs">
+                                            <Statistic Title="Avg Deal Size" Value="@AverageDealSize" Precision="0">
+                                                <Statistic Title="Avg Deal ACV" Value="@AverageDealSize" Precision="0">
+                                                    <Prefix>$</Prefix>
+                                                </Statistic>
+                                                <div class="mt-2 text-[11px] text-slate-600 dark:text-slate-400 flex items-center gap-1">
+                                                    <span>Enterprise ACV contract metric</span>
+                                                    <div class="mt-2 text-[11px] text-slate-600 dark:text-slate-400">
+                                                        Enterprise annual contract average
+                                                    </div>
+                                                </Card>
+                                            </div>
 
-                    <div class="flex items-center justify-between">
-                        <div class="flex items-center gap-2">
-                            <Avatar Text="@deal.Owner[..1]" Size="ComponentSize.Small" />
-                            <span class="text-slate-600 dark:text-slate-300 font-medium">@deal.Owner</span>
-                        </div>
-                        <span class="text-slate-600 dark:text-slate-400 text-[11px]">Est. @deal.CloseDate</span>
-                    </div>
+                                            @* Filters Toolbar *@
+                                            <div
+                                                class="p-4 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 flex flex-col sm:flex-row items-center justify-between gap-4">
+                                                <div class="flex flex-1 flex-col sm:flex-row items-center gap-3 w-full sm:w-auto">
+                                                    <div class="w-full sm:w-72">
+                                                        <Input Placeholder="Search deal or company..." @bind-Value="_searchQuery" AllowClear="true" />
+                                                    </div>
 
-                    <Button Size="ComponentSize.Small" Class="w-full mt-2" OnClick="@(() => OpenDealDrawer(deal))">
-                        Inspect Opportunity
-                    </Button>
-                </div>
-            </div>
-        }
-    </div>
+                                                    <div class="w-full sm:w-48">
+                                                        <Select TItem="string" TValue="string" DataSource="@_stageFilters"
+                                                                @bind-Value="_selectedStageFilter" Placeholder="Filter by Stage" />
+                                                    </div>
+                                                </div>
 
-    @* Slide-over Deal Details Drawer *@
-    <Drawer @bind-Open="_isDrawerOpen"
-            Title="@(_selectedDeal?.Title ?? "Deal Overview")"
-            Width="480px">
-        @if (_selectedDeal != null)
-        {
-            <div class="space-y-6">
-                @* Deal Summary Banner *@
-                <div class="p-4 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 flex items-center justify-between">
-                    <div>
-                        <span class="text-xs text-slate-600 dark:text-slate-400 uppercase tracking-wider block">Contract Value</span>
-                        <span class="text-2xl font-black text-slate-900 dark:text-white">$@_selectedDeal.Amount.ToString("N0")</span>
-                    </div>
-                    <Tag Color="blue" Class="text-xs px-2.5 py-1">@_selectedDeal.Stage</Tag>
-                </div>
+                                                <div class="flex items-center gap-2 text-xs text-slate-500 shrink-0">
+                                                    <span>Showing: <strong class="text-slate-800 dark:text-slate-200">@FilteredDeals.Count()</strong>
+                                                        deals</span>
+                                                        <div class="text-xs text-slate-600 dark:text-slate-400 shrink-0">
+                                                            Showing <strong class="text-slate-900 dark:text-white">@FilteredDeals.Count()</strong> deals
+                                                        </div>
+                                                    </div>
 
-                @* Deal Info Descriptions *@
-                <Descriptions Title="Account Details" Bordered="true" Column="1">
-                    <DescriptionsItem Label="Account">@_selectedDeal.Company</DescriptionsItem>
-                    <DescriptionsItem Label="Primary Contact">@_selectedDeal.ContactName (@_selectedDeal.ContactEmail)</DescriptionsItem>
-                    <DescriptionsItem Label="Deal Health">
-                        <div class="flex items-center gap-2">
-                            <Rate Value="@_selectedDeal.HealthScore" ReadOnly="true" />
-                            <span class="text-xs text-slate-500">(@_selectedDeal.HealthScore / 5)</span>
-                        </div>
-                    </DescriptionsItem>
-                    <DescriptionsItem Label="Account Executive">@_selectedDeal.Owner</DescriptionsItem>
-                    <DescriptionsItem Label="Target Close Date">@_selectedDeal.CloseDate</DescriptionsItem>
-                </Descriptions>
+                                                    @* Deals Grid *@
+                                                    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                                                        @foreach (var deal in FilteredDeals)
+                                                        {
+                                                            <div
+                                                                class="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 hover:shadow-md hover:border-primary-400 transition-all flex flex-col justify-between space-y-4">
+                                                                <div class="space-y-2">
+                                                                    <div class="flex items-start justify-between gap-2">
+                                                                        <div>
+                                                                            <span
+                                                                            class="text-[11px] font-bold text-slate-600 dark:text-slate-400 uppercase tracking-wider block">@deal.Company</span>
+                                                                            <h3 class="text-base font-bold text-slate-900 dark:text-white leading-snug">@deal.Title
+                                                                            </h3>
+                                                                            @* Multi-View Workspace: KanbanBoard / Cards Grid / Close Calendar *@
+                                                                            @if (_viewMode == "kanban")
+                                                                            {
+                                                                                <KanbanBoard TItem="KanbanCardItem" Columns="@_kanbanColumns" Items="@KanbanCards"
+                                                                                             ShowAddButton="true" OnAddCard="@(_ => OpenNewDealModal())"
+                                                                                             OnCardClick="HandleKanbanClick" OnCardMove="HandleKanbanMove" />
+                                                                            }
+                                                                            else if (_viewMode == "cards")
+                                                                            {
+                                                                                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                                                                                    @foreach (var deal in FilteredDeals)
+                                                                                    {
+                                                                                        <div
+                                                                                            class="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 hover:shadow-md hover:border-primary-400 transition-all flex flex-col justify-between space-y-4">
+                                                                                            <div class="space-y-2">
+                                                                                                <div class="flex items-start justify-between gap-2">
+                                                                                                    <div>
+                                                                                                        <span
+                                                                                                        class="text-[11px] font-bold text-slate-600 dark:text-slate-400 uppercase tracking-wider block">@deal.Company</span>
+                                                                                                        <h3
+                                                                                                            class="text-base font-bold text-slate-900 dark:text-white leading-snug">
+                                                                                                            @deal.Title</h3>
+                                                                                                        </div>
+                                                                                                        <Tag Color="@GetStageColor(deal.Stage)">@deal.Stage</Tag>
+                                                                                                    </div>
+                                                                                                    @switch (deal.Stage)
+                                                                                                    {
+                                                                                                        case "Prospecting":
+                                                                                                            <Tag Color="default">Prospecting</Tag>
+                                                                                                            break;
+                                                                                                        case "Qualified":
+                                                                                                            <Tag Color="blue">Qualified</Tag>
+                                                                                                            break;
+                                                                                                        case "Proposal":
+                                                                                                            <Tag Color="purple">Proposal</Tag>
+                                                                                                            break;
+                                                                                                        case "Negotiation":
+                                                                                                            <Tag Color="orange">Negotiation</Tag>
+                                                                                                            break;
+                                                                                                        case "Closed Won":
+                                                                                                            <Tag Color="green">Won</Tag>
+                                                                                                            break;
+                                                                                                        default:
+                                                                                                            <Tag>@deal.Stage</Tag>
+                                                                                                            break;
+                                                                                                    }
+                                                                                                </div>
 
-                @* Activity Timeline *@
-                <div class="space-y-2">
-                    <h4 class="text-xs font-bold text-slate-600 dark:text-slate-400 uppercase tracking-wider">Opportunity Timeline</h4>
-                    <Timeline>
-                        <TimelineItem Color="green" Label="Yesterday">
-                            <span class="font-medium text-xs block text-slate-800 dark:text-slate-200">Security Architecture Review Passed</span>
-                            <span class="text-[11px] text-slate-600 dark:text-slate-400">Infosec compliance checklist signed by VP Engineering.</span>
-                        </TimelineItem>
-                        <TimelineItem Color="blue" Label="Oct 24">
-                            <span class="font-medium text-xs block text-slate-800 dark:text-slate-200">Executive Demo Completed</span>
-                            <span class="text-[11px] text-slate-600 dark:text-slate-400">Presented BentoUI component architecture to lead frontend team.</span>
-                        </TimelineItem>
-                        <TimelineItem Color="gray" Label="Oct 12">
-                            <span class="font-medium text-xs block text-slate-800 dark:text-slate-200">Inbound Lead Qualified</span>
-                            <span class="text-[11px] text-slate-600 dark:text-slate-400">Initial discovery call confirmed $80k+ enterprise budget.</span>
-                        </TimelineItem>
-                    </Timeline>
-                </div>
+                                                                                                <div class="text-2xl font-black text-slate-900 dark:text-white tracking-tight">
+                                                                                                    $@deal.Amount.ToString("N0")
+                                                                                                    <div
+                                                                                                        class="text-2xl font-black text-slate-900 dark:text-white tracking-tight">
+                                                                                                        $@deal.Amount.ToString("N0")
+                                                                                                    </div>
+                                                                                                </div>
+                                                                                            </div>
 
-                @* Drawer Action Buttons *@
-                <div class="pt-4 border-t border-slate-200 dark:border-slate-800 flex flex-col gap-2">
-                    <Button Type="ButtonType.Primary" Class="w-full" OnClick="AdvanceStage">
-                        Advance to Next Stage
-                    </Button>
-                    <Button Class="w-full !bg-emerald-600 hover:!bg-emerald-700 !text-white !border-emerald-600" OnClick="MarkClosedWon">
-                        Mark as Closed Won
-                    </Button>
-                </div>
-            </div>
-        }
-    </Drawer>
+                                                                                            <div class="space-y-3 pt-2 border-t border-slate-100 dark:border-slate-800 text-xs">
+                                                                                                <div class="flex items-center justify-between">
+                                                                                                    <span class="text-slate-600 dark:text-slate-400">Health Score:</span>
+                                                                                                    <Rate Value="@deal.HealthScore" ReadOnly="true" />
+                                                                                                </div>
+                                                                                                <div
+                                                                                                    class="space-y-3 pt-2 border-t border-slate-100 dark:border-slate-800 text-xs">
+                                                                                                    <div class="flex items-center justify-between">
+                                                                                                        <span class="text-slate-600 dark:text-slate-400">Deal Health:</span>
+                                                                                                        <Rate Value="@deal.HealthScore" ReadOnly="true" />
+                                                                                                    </div>
 
-    @* New Deal Modal *@
-    <Modal @bind-Visible="_isNewDealModalOpen"
-           Title="Create New Deal Opportunity"
-           Width="520px"
-           OkText="Create Deal"
-           OnOk="CreateDealAsync">
-        <div class="space-y-4 py-2">
-            <Form Model="@_newDeal" Layout="FormLayout.Vertical">
-                <FormItem Label="Opportunity Title" Required="true">
-                    <Input @bind-Value="_newDeal.Title" Placeholder="e.g. Enterprise License Expansion" />
-                </FormItem>
+                                                                                                    <div class="flex items-center justify-between">
+                                                                                                        <div class="flex items-center gap-2">
+                                                                                                            <Avatar Text="@deal.Owner[..1]" Size="ComponentSize.Small" />
+                                                                                                            <span
+                                                                                                            class="text-slate-600 dark:text-slate-300 font-medium">@deal.Owner</span>
+                                                                                                            <div class="flex items-center justify-between">
+                                                                                                                <div class="flex items-center gap-2">
+                                                                                                                    <Avatar Text="@deal.Owner[..1]"
+                                                                                                                            Size="ComponentSize.Small" />
+                                                                                                                    <span
+                                                                                                                    class="text-slate-700 dark:text-slate-300 font-medium">@deal.Owner</span>
+                                                                                                                </div>
+                                                                                                                <span
+                                                                                                                    class="text-slate-600 dark:text-slate-400 text-[11px]">Close:
+                                                                                                                    @deal.CloseDate.ToString("MMM dd")</span>
+                                                                                                                </div>
+                                                                                                                <span class="text-slate-600 dark:text-slate-400 text-[11px]">Est.
+                                                                                                                    @deal.CloseDate</span>
 
-                <FormItem Label="Account / Company" Required="true">
-                    <Input @bind-Value="_newDeal.Company" Placeholder="e.g. Stripe Inc." />
-                </FormItem>
+                                                                                                                    <Button Size="ComponentSize.Small" Class="w-full mt-2"
+                                                                                                                            OnClick="@(() => OpenDealDrawer(deal))">
+                                                                                                                        Inspect &amp; E-Sign
+                                                                                                                    </Button>
+                                                                                                                </div>
 
-                <div class="grid grid-cols-2 gap-3">
-                    <FormItem Label="Estimated Value ($ USD)" Required="true">
-                        <TentoUI.InputNumber TValue="double" @bind-Value="_newDeal.Amount" Step="5000" />
-                    </FormItem>
+                                                                                                                <Button Size="ComponentSize.Small" Class="w-full mt-2"
+                                                                                                                        OnClick="@(() => OpenDealDrawer(deal))">
+                                                                                                                    Inspect Opportunity
+                                                                                                                </Button>
+                                                                                                            </div>
+                                                                                                        </div>
+                                                                                                        }
+                                                                                                    </div>
+                                                                                                }
+                                                                                            </div>
+                                                                                        }
+    else
+                                                                                        {
+                                                                                            <Card Title="Target Deal Closing Schedule">
+                                                                                                <Calendar Value="@_calendarMonth"
+                                                                                                          OnSelect="@(d => MessageService.Info($"Selected closing date: {d:yyyy-MM-dd}"))">
+                                                                                                    <DateCellTemplate Context="date">
+                                                                                                        @{
+                                                                                                            var dayDeals = _deals.Where(x => x.CloseDate == date).ToList();
+                                                                                                        }
+                                                                                                        @if (dayDeals.Count > 0)
+                                                                                                        {
+                                                                                                            <div class="flex flex-col gap-1 mt-1">
+                                                                                                                @foreach (var d in dayDeals)
+                                                                                                                {
+                                                                                                                    <button type="button"
+                                                                                                                            class="truncate text-left px-1.5 py-0.5 rounded text-[10px] font-semibold bg-primary-100 text-primary-800 dark:bg-primary-950/70 dark:text-primary-300 hover:opacity-80 cursor-pointer"
+                                                                                                                            @onclick:stopPropagation="true"
+                                                                                                                            @onclick="@(() => OpenDealDrawer(d))">
+                                                                                                                        @d.Company ($@((d.Amount / 1000).ToString("0"))k)
+                                                                                                                    </button>
+                                                                                                                }
+                                                                                                            </div>
+                                                                                                        }
+                                                                                                    </DateCellTemplate>
+                                                                                                </Calendar>
+                                                                                            </Card>
+                                                                                        }
 
-                    <FormItem Label="Initial Stage">
-                        <Select TItem="string"
-                                TValue="string"
-                                DataSource="@_stageNames"
-                                @bind-Value="_newDeal.Stage" />
-                    </FormItem>
-                </div>
+                                                                                        @* Slide-over Deal Details Drawer *@
+                                                                                        @* Slide-over Deal Inspection Drawer with Steps, Voiceform & SignaturePad *@
+                                                                                        <Drawer @bind-Open="_isDrawerOpen" Title="@(_selectedDeal?.Title ?? "Deal Overview")"
+                                                                                                Width="480px">
+                                                                                            Width="520px">
+                                                                                            @if (_selectedDeal != null)
+                                                                                            {
+                                                                                                <div class="space-y-6">
+                                                                                                    @* Deal Summary Banner *@
+                                                                                                    <div
+                                                                                                        class="p-4 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 flex items-center justify-between">
+                                                                                                        <div>
+                                                                                                            <span
+                                                                                                                class="text-xs text-slate-600 dark:text-slate-400 uppercase tracking-wider block">Contract
+                                                                                                                Value</span>
+                                                                                                                <span
+                                                                                                                    class="text-xs text-slate-600 dark:text-slate-400 uppercase tracking-wider block">Annual
+                                                                                                                    Contract Value</span>
+                                                                                                                    <span
+                                                                                                                    class="text-2xl font-black text-slate-900 dark:text-white">$@_selectedDeal.Amount.ToString("N0")</span>
+                                                                                                                </div>
+                                                                                                                <Tag Color="blue" Class="text-xs px-2.5 py-1">@_selectedDeal.Stage</Tag>
+                                                                                                                <Tag Color="@GetStageColor(_selectedDeal.Stage)">@_selectedDeal.Stage</Tag>
+                                                                                                            </div>
 
-                <div class="grid grid-cols-2 gap-3">
-                    <FormItem Label="Lead Owner">
-                        <Input @bind-Value="_newDeal.Owner" Placeholder="e.g. Sarah Connor" />
-                    </FormItem>
+                                                                                                            @* Deal Info Descriptions *@
+                                                                                                            @* Stage Progression Steps *@
+                                                                                                            <Steps Current="@GetStageIndex(_selectedDeal.Stage)" Size="ComponentSize.Small">
+                                                                                                                <Step Title="Qualified" />
+                                                                                                                <Step Title="Proposal" />
+                                                                                                                <Step Title="Negotiation" />
+                                                                                                                <Step Title="Won" />
+                                                                                                            </Steps>
 
-                    <FormItem Label="Health Evaluation">
-                        <div class="pt-1">
-                            <Rate @bind-Value="_newDeal.HealthScore" />
-                        </div>
-                    </FormItem>
-                </div>
-            </Form>
-        </div>
-    </Modal>
-</div>
+                                                                                                            <Descriptions Title="Account Details" Bordered="true" Column="1">
+                                                                                                                <DescriptionsItem Label="Account">@_selectedDeal.Company</DescriptionsItem>
+                                                                                                                <DescriptionsItem Label="Primary Contact">@_selectedDeal.ContactName
+                                                                                                                    (@_selectedDeal.ContactEmail)</DescriptionsItem>
+                                                                                                                    <DescriptionsItem Label="Deal Health">
+                                                                                                                        <div class="flex items-center gap-2">
+                                                                                                                            <Rate Value="@_selectedDeal.HealthScore" ReadOnly="true" />
+                                                                                                                            <span class="text-xs text-slate-500">(@_selectedDeal.HealthScore /
+                                                                                                                                5)</span>
+                                                                                                                                <span
+                                                                                                                                    class="text-xs text-slate-600 dark:text-slate-400">(@_selectedDeal.HealthScore
+                                                                                                                                    / 5)</span>
+                                                                                                                                </div>
+                                                                                                                            </DescriptionsItem>
+                                                                                                                            <DescriptionsItem Label="Account Executive">@_selectedDeal.Owner
+                                                                                                                            </DescriptionsItem>
+                                                                                                                            <DescriptionsItem Label="Target Close Date">@_selectedDeal.CloseDate
+                                                                                                                            </DescriptionsItem>
+                                                                                                                            <DescriptionsItem Label="Target Close">
+                                                                                                                                @_selectedDeal.CloseDate.ToString("yyyy-MM-dd")</DescriptionsItem>
+                                                                                                                            </Descriptions>
+
+                                                                                                                            @* Activity Timeline *@
+                                                                                                                            @* Call Recording Voice Memo *@
+                                                                                                                            <div class="space-y-2">
+                                                                                                                                <h4
+                                                                                                                                    class="text-xs font-bold text-slate-600 dark:text-slate-400 uppercase tracking-wider">
+                                                                                                                                    Latest Discovery Call Note</h4>
+                                                                                                                                    <Voiceform Author="@($"{_selectedDeal.Owner} (Call Recap)")" Duration="5.0"
+                                                                                                                                               Src="audio/speech-sample.wav" />
+                                                                                                                                </div>
+
+                                                                                                                                @* Deal Sign-Off SignaturePad *@
+                                                                                                                                <div class="space-y-2">
+                                                                                                                                    <h4
+                                                                                                                                        class="text-xs font-bold text-slate-600 dark:text-slate-400 uppercase tracking-wider">
+                                                                                                                                        Executive Order Sign-Off</h4>
+                                                                                                                                        <SignaturePad @bind-Value="_approvalSignature" Height="120"
+                                                                                                                                                      Placeholder="Sign to approve order terms..." />
+                                                                                                                                    </div>
+
+                                                                                                                                    @* Opportunity Activity Timeline *@
+                                                                                                                                    <div class="space-y-2">
+                                                                                                                                        <h4
+                                                                                                                                            class="text-xs font-bold text-slate-600 dark:text-slate-400 uppercase tracking-wider">
+                                                                                                                                            Opportunity Timeline</h4>
+                                                                                                                                            <Timeline>
+                                                                                                                                                <TimelineItem Color="green" Label="Yesterday">
+                                                                                                                                                    <span
+                                                                                                                                                        class="font-medium text-xs block text-slate-800 dark:text-slate-200">Security
+                                                                                                                                                        Architecture Review Passed</span>
+                                                                                                                                                        <span class="text-[11px] text-slate-600 dark:text-slate-400">Infosec
+                                                                                                                                                            compliance checklist signed by VP Engineering.</span>
+                                                                                                                                                            <span
+                                                                                                                                                                class="font-medium text-xs block text-slate-900 dark:text-white">Security
+                                                                                                                                                                Architecture Review Passed</span>
+                                                                                                                                                                <span
+                                                                                                                                                                    class="text-[11px] text-slate-600 dark:text-slate-400">Compliance
+                                                                                                                                                                    checklist signed by VP Engineering.</span>
+                                                                                                                                                                </TimelineItem>
+                                                                                                                                                                <TimelineItem Color="blue" Label="Oct 24">
+                                                                                                                                                                    <span
+                                                                                                                                                                        class="font-medium text-xs block text-slate-800 dark:text-slate-200">Executive
+                                                                                                                                                                        Demo Completed</span>
+                                                                                                                                                                        <span
+                                                                                                                                                                            class="text-[11px] text-slate-600 dark:text-slate-400">Presented
+                                                                                                                                                                            BentoUI component architecture to lead frontend team.</span>
+                                                                                                                                                                            <TimelineItem Color="blue" Label="Last Week">
+                                                                                                                                                                                <span
+                                                                                                                                                                                    class="font-medium text-xs block text-slate-900 dark:text-white">Executive
+                                                                                                                                                                                    Demo Completed</span>
+                                                                                                                                                                                    <span
+                                                                                                                                                                                        class="text-[11px] text-slate-600 dark:text-slate-400">Presented
+                                                                                                                                                                                        TentoUI component architecture to frontend team.</span>
+                                                                                                                                                                                    </TimelineItem>
+                                                                                                                                                                                    <TimelineItem Color="gray" Label="Oct 12">
+                                                                                                                                                                                        <span
+                                                                                                                                                                                            class="font-medium text-xs block text-slate-800 dark:text-slate-200">Inbound
+                                                                                                                                                                                            Lead Qualified</span>
+                                                                                                                                                                                            <span
+                                                                                                                                                                                                class="text-[11px] text-slate-600 dark:text-slate-400">Initial
+                                                                                                                                                                                                discovery call confirmed $80k+ enterprise budget.</span>
+                                                                                                                                                                                            </TimelineItem>
+                                                                                                                                                                                        </Timeline>
+                                                                                                                                                                                    </div>
+
+                                                                                                                                                                                    @* Drawer Action Buttons *@
+                                                                                                                                                                                    <div
+                                                                                                                                                                                        class="pt-4 border-t border-slate-200 dark:border-slate-800 flex flex-col gap-2">
+                                                                                                                                                                                        <Button Type="ButtonType.Primary" Class="w-full" OnClick="AdvanceStage">
+                                                                                                                                                                                            Advance to Next Stage
+                                                                                                                                                                                            <div
+                                                                                                                                                                                                class="pt-4 border-t border-slate-200 dark:border-slate-800 flex flex-col sm:flex-row gap-2">
+                                                                                                                                                                                                <Button Type="ButtonType.Primary" Class="flex-1"
+                                                                                                                                                                                                        OnClick="AdvanceStage">
+                                                                                                                                                                                                    Advance Stage
+                                                                                                                                                                                                </Button>
+                                                                                                                                                                                                <Button
+                                                                                                                                                                                                    Class="w-full !bg-emerald-600 hover:!bg-emerald-700 !text-white !border-emerald-600"
+                                                                                                                                                                                                    OnClick="MarkClosedWon">
+                                                                                                                                                                                                    Mark as Closed Won
+                                                                                                                                                                                                    <Button
+                                                                                                                                                                                                        Class="flex-1 !bg-emerald-700 hover:!bg-emerald-800 !text-white !border-emerald-700"
+                                                                                                                                                                                                        OnClick="MarkClosedWon">
+                                                                                                                                                                                                        Mark Closed Won
+                                                                                                                                                                                                    </Button>
+                                                                                                                                                                                                </div>
+                                                                                                                                                                                            </div>
+                                                                                                                                                                                            }
+                                                                                                                                                                                        </Drawer>
+
+                                                                                                                                                                                        @* New Deal Modal *@
+                                                                                                                                                                                        @* Guided 2-Step New Deal Modal powered by FormWizard *@
+                                                                                                                                                                                        <Modal @bind-Visible="_isNewDealModalOpen" Title="Create New Deal Opportunity"
+                                                                                                                                                                                               Width="520px" OkText="Create Deal" OnOk="CreateDealAsync">
+                                                                                                                                                                                            <div class="space-y-4 py-2">
+                                                                                                                                                                                                <Form Model="@_newDeal" Layout="FormLayout.Vertical">
+                                                                                                                                                                                                    <FormItem Label="Opportunity Title" Required="true">
+                                                                                                                                                                                                        <Input @bind-Value="_newDeal.Title"
+                                                                                                                                                                                                               Placeholder="e.g. Enterprise License Expansion" />
+                                                                                                                                                                                                    </FormItem>
+
+                                                                                                                                                                                                    <FormItem Label="Account / Company" Required="true">
+                                                                                                                                                                                                        <Input @bind-Value="_newDeal.Company" Placeholder="e.g. Stripe Inc." />
+                                                                                                                                                                                                    </FormItem>
+
+                                                                                                                                                                                                    <div class="grid grid-cols-2 gap-3">
+                                                                                                                                                                                                        <FormItem Label="Estimated Value ($ USD)" Required="true">
+                                                                                                                                                                                                            <TentoUI.InputNumber TValue="double" @bind-Value="_newDeal.Amount"
+                                                                                                                                                                                                                                 Step="5000" />
+                                                                                                                                                                                                            Width="560px"
+                                                                                                                                                                                                            Footer="null">
+                                                                                                                                                                                                            <FormWizard @bind-CurrentStep="_wizardStep"
+                                                                                                                                                                                                                        HeaderType="WizardHeaderType.Pills"
+                                                                                                                                                                                                                        FinishText="Create Opportunity" ShowCancel="true"
+                                                                                                                                                                                                                        OnCancel="@(() => _isNewDealModalOpen = false)"
+                                                                                                                                                                                                                        OnFinish="CreateDealAsync">
+                                                                                                                                                                                                                <WizardStep Title="Account &amp; Value"
+                                                                                                                                                                                                                            Icon="@IconNames.Building">
+                                                                                                                                                                                                                    <Form Model="@_newDeal" Layout="FormLayout.Vertical">
+                                                                                                                                                                                                                        <FormItem Label="Opportunity Title" Required="true">
+                                                                                                                                                                                                                            <Input @bind-Value="_newDeal.Title"
+                                                                                                                                                                                                                                   Placeholder="e.g. Enterprise License Expansion" />
+                                                                                                                                                                                                                        </FormItem>
+
+                                                                                                                                                                                                                        <FormItem Label="Initial Stage">
+                                                                                                                                                                                                                            <Select TItem="string" TValue="string"
+                                                                                                                                                                                                                                    DataSource="@_stageNames"
+                                                                                                                                                                                                                                    @bind-Value="_newDeal.Stage" />
+                                                                                                                                                                                                                            <FormItem Label="Account / Company" Required="true">
+                                                                                                                                                                                                                                <Input @bind-Value="_newDeal.Company"
+                                                                                                                                                                                                                                       Placeholder="e.g. Stripe Inc." />
+                                                                                                                                                                                                                            </FormItem>
+                                                                                                                                                                                                                        </div>
+                                                                                                                                                                                                                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                                                                                                                                                                                                                            <FormItem Label="Estimated Value ($ USD)" Required="true">
+                                                                                                                                                                                                                                <TentoUI.InputNumber TValue="double" @bind-Value="_newDeal.Amount"
+                                                                                                                                                                                                                                                     Step="5000" />
+                                                                                                                                                                                                                            </FormItem>
+                                                                                                                                                                                                                            <FormItem Label="Initial Stage">
+                                                                                                                                                                                                                                <Select TItem="string" TValue="string" DataSource="@_stageNames"
+                                                                                                                                                                                                                                        @bind-Value="_newDeal.Stage" />
+                                                                                                                                                                                                                            </FormItem>
+                                                                                                                                                                                                                        </div>
+                                                                                                                                                                                                                    </Form>
+                                                                                                                                                                                                                </WizardStep>
+
+                                                                                                                                                                                                                <div class="grid grid-cols-2 gap-3">
+                                                                                                                                                                                                                    <FormItem Label="Lead Owner">
+                                                                                                                                                                                                                        <Input @bind-Value="_newDeal.Owner" Placeholder="e.g. Sarah Connor" />
+                                                                                                                                                                                                                        <WizardStep Title="Schedule &amp; Ownership" Icon="@IconNames.Calendar">
+                                                                                                                                                                                                                            <Form Model="@_newDeal" Layout="FormLayout.Vertical">
+                                                                                                                                                                                                                                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                                                                                                                                                                                                                                    <FormItem Label="Account Executive">
+                                                                                                                                                                                                                                        <Input @bind-Value="_newDeal.Owner"
+                                                                                                                                                                                                                                               Placeholder="e.g. Sarah Connor" />
+                                                                                                                                                                                                                                    </FormItem>
+                                                                                                                                                                                                                                    <FormItem Label="Target Close Date">
+                                                                                                                                                                                                                                        <DatePicker TValue="DateOnly?"
+                                                                                                                                                                                                                                                    Value="@_newDealCloseDate"
+                                                                                                                                                                                                                                                    ValueChanged="@(d => _newDealCloseDate = d ?? DateOnly.FromDateTime(DateTime.Today.AddDays(14)))" />
+                                                                                                                                                                                                                                    </FormItem>
+                                                                                                                                                                                                                                </div>
+                                                                                                                                                                                                                                <FormItem Label="Initial Health Score">
+                                                                                                                                                                                                                                    <Rate @bind-Value="_newDeal.HealthScore" />
+                                                                                                                                                                                                                                </FormItem>
+
+                                                                                                                                                                                                                                <FormItem Label="Health Evaluation">
+                                                                                                                                                                                                                                    <div class="pt-1">
+                                                                                                                                                                                                                                        <Rate @bind-Value="_newDeal.HealthScore" />
+                                                                                                                                                                                                                                    </div>
+                                                                                                                                                                                                                                </FormItem>
+                                                                                                                                                                                                                            </div>
+                                                                                                                                                                                                                        </Form>
+                                                                                                                                                                                                                    </div>
+                                                                                                                                                                                                                </Form>
+                                                                                                                                                                                                            </WizardStep>
+                                                                                                                                                                                                        </FormWizard>
+                                                                                                                                                                                                    </Modal>
+                                                                                                                                                                                                </div>
 
 @code {
+    private string _viewMode = "kanban";
     private string _searchQuery = string.Empty;
     private string _selectedStageFilter = "All Stages";
     private bool _isDrawerOpen = false;
     private bool _isNewDealModalOpen = false;
+    private bool _isDrawerOpen;
+    private bool _isNewDealModalOpen;
+    private int _wizardStep;
     private DealRecord? _selectedDeal;
+    private string? _approvalSignature;
+    private DateOnly _calendarMonth = new(DateTime.Today.Year, DateTime.Today.Month, 1);
+    private DateOnly _newDealCloseDate = DateOnly.FromDateTime(DateTime.Today.AddDays(12));
 
-    private readonly string[] _stageFilters = ["All Stages", "Prospecting", "Qualified", "Proposal", "Negotiation", "Closed Won"];
-    private readonly string[] _stageNames = ["Prospecting", "Qualified", "Proposal", "Negotiation", "Closed Won"];
+    private readonly string[] _stageFilters = ["All Stages", "Prospecting", "Qualified",
+        "Proposal", "Negotiation", "Closed Won"];
+    private readonly string[] _stageNames = ["Prospecting", "Qualified", "Proposal",
+                         "Negotiation", "Closed Won"];
+    private readonly SegmentedOption<string>[] _viewModes =
+    [
+        new("kanban", "Kanban Board"),
+        new("cards", "Cards Grid"),
+        new("calendar", "Close Calendar")
+    ];
+
+    private readonly string[] _stageFilters = ["All Stages", "Qualified", "Proposal",
+               "Negotiation", "Closed Won"];
+    private readonly string[] _stageNames = ["Qualified", "Proposal", "Negotiation", "Closed Won"];
+
+    private readonly KanbanColumnDefinition[] _kanbanColumns =
+    [
+        new("Qualified", "Qualified", MaxItems: 4, BadgeColor: TagColor.Primary),
+        new("Proposal", "Proposal", MaxItems: 3, BadgeColor: TagColor.Purple),
+        new("Negotiation", "Negotiation", MaxItems: 3, BadgeColor: TagColor.Warning),
+        new("Closed Won", "Closed Won", BadgeColor: TagColor.Success)
+    ];
 
     public class DealRecord
     {
@@ -295,6 +568,7 @@
         public string Owner { get; set; } = "Dominik K.";
         public double HealthScore { get; set; } = 4;
         public string CloseDate { get; set; } = "Nov 28, 2026";
+        public DateOnly CloseDate { get; set; } = DateOnly.FromDateTime(DateTime.Today.AddDays(5));
         public string ContactName { get; set; } = "Alex Rivera";
         public string ContactEmail { get; set; } = "alex@enterprise.corp";
     }
@@ -308,15 +582,53 @@
         Owner = "Dominik K.",
         HealthScore = 4
     };
+    private DealRecord _newDeal = new();
 
     private readonly System.Collections.Generic.List<DealRecord> _deals =
+    private readonly List<DealRecord> _deals =
     [
-        new() { Title = "Multi-Region Cloud License", Company = "Acme Corp", Amount = 120000, Stage = "Negotiation", Owner = "Dominik K.", HealthScore = 5, CloseDate = "Nov 15, 2026", ContactName = "Elena Rostova", ContactEmail = "elena@acme.com" },
-        new() { Title = "Fintech Core Integration", Company = "NovaPay Financial", Amount = 85000, Stage = "Proposal", Owner = "Sarah Connor", HealthScore = 4, CloseDate = "Nov 22, 2026", ContactName = "Marcus Bell", ContactEmail = "m.bell@novapay.io" },
-        new() { Title = "Healthcare Portal Overhaul", Company = "AuraHealth Care", Amount = 145000, Stage = "Qualified", Owner = "Dominik K.", HealthScore = 4, CloseDate = "Dec 05, 2026", ContactName = "Dr. Linda Gray", ContactEmail = "l.gray@aurahealth.org" },
-        new() { Title = "Design System Standardization", Company = "Apex Media", Amount = 48000, Stage = "Closed Won", Owner = "Sarah Connor", HealthScore = 5, CloseDate = "Oct 28, 2026", ContactName = "Toby Flenderson", ContactEmail = "toby@apexmedia.net" },
-        new() { Title = "Developer Platform Migration", Company = "HyperStack Inc", Amount = 92000, Stage = "Negotiation", Owner = "Dominik K.", HealthScore = 3, CloseDate = "Nov 18, 2026", ContactName = "Chloe Zhao", ContactEmail = "chloe@hyperstack.tech" },
-        new() { Title = "Security Infrastructure Suite", Company = "Krypton Cyber", Amount = 210000, Stage = "Prospecting", Owner = "Sarah Connor", HealthScore = 3, CloseDate = "Dec 20, 2026", ContactName = "Vance Vance", ContactEmail = "vance@kryptoncyber.com" }
+        new() { Title = "Multi-Region Cloud License", Company = "Acme Corp", Amount = 120000, Stage
+                            = "Negotiation", Owner = "Dominik K.", HealthScore = 5, CloseDate = "Nov 15, 2026",
+                            ContactName = "Elena Rostova", ContactEmail = "elena@acme.com" },
+        new() { Title = "Fintech Core Integration", Company = "NovaPay Financial", Amount = 85000,
+                            Stage = "Proposal", Owner = "Sarah Connor", HealthScore = 4, CloseDate = "Nov 22, 2026",
+                            ContactName = "Marcus Bell", ContactEmail = "m.bell@novapay.io" },
+        new() { Title = "Healthcare Portal Overhaul", Company = "AuraHealth Care", Amount = 145000,
+                            Stage = "Qualified", Owner = "Dominik K.", HealthScore = 4, CloseDate = "Dec 05, 2026",
+                            ContactName = "Dr. Linda Gray", ContactEmail = "l.gray@aurahealth.org" },
+        new() { Title = "Design System Standardization", Company = "Apex Media", Amount = 48000,
+                            Stage = "Closed Won", Owner = "Sarah Connor", HealthScore = 5, CloseDate = "Oct 28, 2026",
+                            ContactName = "Toby Flenderson", ContactEmail = "toby@apexmedia.net" },
+        new() { Title = "Developer Platform Migration", Company = "HyperStack Inc", Amount = 92000,
+                            Stage = "Negotiation", Owner = "Dominik K.", HealthScore = 3, CloseDate = "Nov 18, 2026",
+                            ContactName = "Chloe Zhao", ContactEmail = "chloe@hyperstack.tech" },
+        new() { Title = "Security Infrastructure Suite", Company = "Krypton Cyber", Amount = 210000,
+                            Stage = "Prospecting", Owner = "Sarah Connor", HealthScore = 3, CloseDate = "Dec 20, 2026",
+                            ContactName = "Vance Vance", ContactEmail = "vance@kryptoncyber.com" }
+        new() { Id = "d1", Title = "Multi-Region Cloud License", Company = "Acme Corp", Amount =
+                            120000, Stage = "Negotiation", Owner = "Dominik K.", HealthScore = 5, CloseDate =
+                            DateOnly.FromDateTime(DateTime.Today.AddDays(2)), ContactName = "Elena Rostova",
+                            ContactEmail = "elena@acme.com" },
+        new() { Id = "d2", Title = "Fintech Core Integration", Company = "NovaPay Financial", Amount
+                            = 85000, Stage = "Proposal", Owner = "Sarah Connor", HealthScore = 4, CloseDate =
+                            DateOnly.FromDateTime(DateTime.Today.AddDays(5)), ContactName = "Marcus Bell", ContactEmail
+                            = "m.bell@novapay.io" },
+        new() { Id = "d3", Title = "Healthcare Portal Overhaul", Company = "AuraHealth Care", Amount
+                            = 145000, Stage = "Qualified", Owner = "Dominik K.", HealthScore = 4, CloseDate =
+                            DateOnly.FromDateTime(DateTime.Today.AddDays(8)), ContactName = "Dr. Linda Gray",
+                            ContactEmail = "l.gray@aurahealth.org" },
+        new() { Id = "d4", Title = "Design System Standardization", Company = "Apex Media", Amount =
+                            48000, Stage = "Closed Won", Owner = "Sarah Connor", HealthScore = 5, CloseDate =
+                            DateOnly.FromDateTime(DateTime.Today), ContactName = "Toby Flenderson", ContactEmail =
+            "toby@apexmedia.net" },
+        new() { Id = "d5", Title = "Developer Platform Migration", Company = "HyperStack Inc",
+                            Amount = 92000, Stage = "Negotiation", Owner = "Dominik K.", HealthScore = 3, CloseDate =
+                            DateOnly.FromDateTime(DateTime.Today.AddDays(4)), ContactName = "Chloe Zhao", ContactEmail =
+            "chloe@hyperstack.tech" },
+        new() { Id = "d6", Title = "Security Infrastructure Suite", Company = "Krypton Cyber",
+                            Amount = 210000, Stage = "Qualified", Owner = "Sarah Connor", HealthScore = 4, CloseDate =
+                            DateOnly.FromDateTime(DateTime.Today.AddDays(11)), ContactName = "Vance Vance", ContactEmail
+                            = "vance@kryptoncyber.com" }
     ];
 
     private double TotalPipelineValue => _deals.Sum(d => d.Amount);
@@ -327,6 +639,7 @@
         "Proposal" => 0.6,
         "Qualified" => 0.4,
         _ => 0.2
+        _ => 0.4
     }));
     private double AverageDealSize => _deals.Count > 0 ? _deals.Average(d => d.Amount) : 0;
 
@@ -348,10 +661,58 @@
         }
     }
 
+    private List<KanbanCardItem> KanbanCards => FilteredDeals.Select(d => new KanbanCardItem
+    {
+        Id = d.Id,
+        Title = d.Title,
+        Description = $"{d.Company} • ${d.Amount:N0}",
+        ColumnKey = d.Stage,
+        Tag = d.Company,
+        TagColor = d.Stage == "Closed Won" ? TagColor.Success : TagColor.Primary,
+        Priority = d.Amount >= 120000 ? "Enterprise" : "Mid-Market",
+        PriorityColor = d.Amount >= 120000 ? TagColor.Warning : TagColor.Default,
+        Assignee = d.Owner
+    }).ToList();
+
+    private static string GetStageColor(string stage) => stage switch
+    {
+        "Qualified" => "blue",
+        "Proposal" => "purple",
+        "Negotiation" => "orange",
+        "Closed Won" => "green",
+        _ => "default"
+    };
+
+    private int GetStageIndex(string stage) => Math.Max(0, Array.IndexOf(_stageNames, stage));
+
     private void OpenDealDrawer(DealRecord deal)
     {
         _selectedDeal = deal;
+        _approvalSignature = null;
         _isDrawerOpen = true;
+    }
+
+    private void HandleKanbanClick(KanbanCardItem card)
+    {
+        var deal = _deals.FirstOrDefault(d => d.Id == card.Id);
+        if (deal != null) OpenDealDrawer(deal);
+    }
+
+    private void HandleKanbanMove(KanbanCardMoveArgs<KanbanCardItem> args)
+    {
+        var deal = _deals.FirstOrDefault(d => d.Id == args.Item.Id);
+        if (deal != null)
+        {
+            deal.Stage = args.TargetColumnKey;
+            MessageService.Success($"Moved '{deal.Title}' to {args.TargetColumnKey}");
+        }
+    }
+
+    private void OpenNewDealModal()
+    {
+        _wizardStep = 0;
+        _newDeal = new DealRecord { Title = "Global Multi-Tenant Expansion", Company = "Datadog Systems", Amount = 75000, Stage = "Qualified", Owner = "Dominik K.", HealthScore = 4 };
+        _isNewDealModalOpen = true;
     }
 
     private void AdvanceStage()
@@ -360,13 +721,17 @@
         var stages = _stageNames;
         var idx = Array.IndexOf(stages, _selectedDeal.Stage);
         if (idx >= 0 && idx < stages.Length - 1)
+            var idx = Array.IndexOf(_stageNames, _selectedDeal.Stage);
+        if (idx >= 0 && idx < _stageNames.Length - 1)
         {
             _selectedDeal.Stage = stages[idx + 1];
+            _selectedDeal.Stage = _stageNames[idx + 1];
             MessageService.Success($"Deal advanced to {_selectedDeal.Stage}!");
         }
         else
         {
             MessageService.Info("Deal is already at final stage.");
+            MessageService.Info("Deal is already Closed Won.");
         }
     }
 
@@ -375,14 +740,18 @@
         if (_selectedDeal == null) return;
         _selectedDeal.Stage = "Closed Won";
         MessageService.Success($"Congratulations! Deal for {_selectedDeal.Company} marked as Closed Won!");
+        NotificationService.Success("Deal Closed Won!", $"{_selectedDeal.Company} (${_selectedDeal.Amount:N0}) marked as Closed Won.");
     }
 
     private Task CreateDealAsync()
+    private void CreateDealAsync()
     {
-        if (string.IsNullOrWhiteSpace(_newDeal.Title) || string.IsNullOrWhiteSpace(_newDeal.Company))
+        if (string.IsNullOrWhiteSpace(_newDeal.Title) ||
+                            string.IsNullOrWhiteSpace(_newDeal.Company))
         {
             MessageService.Error("Please provide an opportunity title and company name.");
             return Task.CompletedTask;
+            return;
         }
 
         _deals.Insert(0, new DealRecord
@@ -394,8 +763,10 @@
             Owner = string.IsNullOrWhiteSpace(_newDeal.Owner) ? "Dominik K." : _newDeal.Owner,
             HealthScore = _newDeal.HealthScore,
             CloseDate = "Dec 15, 2026",
+            CloseDate = _newDealCloseDate,
             ContactName = "New Contact",
             ContactEmail = "contact@" + _newDeal.Company.ToLower().Replace(" ", "") + ".com"
+            ContactEmail = "contact@" + _newDeal.Company.ToLowerInvariant().Replace(" ", "") + ".com"
         });
 
         _isNewDealModalOpen = false;
@@ -404,5 +775,6 @@
         // Reset form
         _newDeal = new DealRecord { Title = "", Company = "", Amount = 50000, Stage = "Qualified" };
         return Task.CompletedTask;
+        NotificationService.Success("Opportunity Created", $"'{_newDeal.Title}' added to                 {_newDeal.Stage}.");
     }
 }

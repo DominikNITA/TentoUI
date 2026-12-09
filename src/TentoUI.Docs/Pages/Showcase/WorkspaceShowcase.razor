@@ -1,0 +1,359 @@
+@page "/showcase/workspace"
+@namespace TentoUI.Docs.Pages.Showcase
+@inject NavigationManager Navigation
+@inject IMessageService MessageService
+@inject INotificationService NotificationService
+
+<PageTitle>AI Developer Studio - TentoUI Showcase</PageTitle>
+
+<div class="max-w-7xl mx-auto space-y-6 pb-12">
+    @* Structured PageHeader with CommandPalette Shortcut *@
+    <div
+        class="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 overflow-hidden shadow-2xs">
+        <PageHeader Title="AI Developer Studio"
+                    SubTitle="Resizable Splitter workspace, Tree explorer, PR DiffViewer, Markdown specs, Masonry assets &amp; AI Copilot"
+                    Ghost="true" ShowBack="true" OnBack="@(() => Navigation.NavigateTo("showcase"))">
+            <BreadcrumbTemplate>
+                <Breadcrumb>
+                    <BreadcrumbItem Href="showcase">Showcases</BreadcrumbItem>
+                    <BreadcrumbItem IsLast="true">AI Developer Studio</BreadcrumbItem>
+                </Breadcrumb>
+            </BreadcrumbTemplate>
+            <Tags>
+                <Tag Color="blue">v1.0.16</Tag>
+                <Tag Color="purple">Copilot Ready</Tag>
+            </Tags>
+            <Extra>
+                <Button Size="ComponentSize.Small" Icon="@IconNames.Search" OnClick="@(() => _paletteOpen = true)">
+                    <span class="inline-flex items-center gap-2">
+                        <span>Quick Commands</span>
+                        <Kbd Keys="Ctrl+K" />
+                    </span>
+                </Button>
+            </Extra>
+        </PageHeader>
+    </div>
+
+    <CommandPalette @bind-Open="_paletteOpen" EnableShortcut="false" Items="@_workspaceCommands"
+                    Placeholder="Jump to tab, review PR diff, or run studio action..." OnSelect="ExecuteWorkspaceCommand" />
+
+    @* Main Resizable Splitter Workbench *@
+    <div
+        class="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 overflow-hidden shadow-xs">
+        <Splitter Class="min-h-[540px]">
+            @* Left File Explorer Pane *@
+            <SplitterPanel DefaultSize="26" MinSize="18">
+                <div
+                    class="h-full p-4 bg-slate-50/70 dark:bg-slate-950/50 border-r border-slate-200 dark:border-slate-800 space-y-3">
+                    <div class="flex items-center justify-between">
+                        <span
+                            class="text-[11px] font-bold uppercase tracking-wider text-slate-600 dark:text-slate-400">Repository
+                            Tree</span>
+                            <Tag Color="blue">main</Tag>
+                        </div>
+
+                        <Tree Data="@_repoTree" @bind-SelectedKey="_selectedFileKey" ShowSearch="true" ShowLine="true"
+                              SearchPlaceholder="Filter files..." OnSelect="HandleFileSelected" />
+
+                        <div class="pt-3 border-t border-slate-200 dark:border-slate-800 space-y-2 text-xs">
+                            <div class="text-[11px] font-bold uppercase tracking-wider text-slate-600 dark:text-slate-400">
+                                Context Scope</div>
+                                <div class="flex flex-wrap gap-1.5">
+                                    @foreach (var scope in _contextScopes)
+                                    {
+                                        <CheckableTag Checked="@_activeScopes.Contains(scope)"
+                                                      OnChange="@(isChecked => ToggleScope(scope, isChecked))">
+                                            @scope
+                                        </CheckableTag>
+                                    }
+                                </div>
+                            </div>
+                        </div>
+                    </SplitterPanel>
+
+                    @* Right Multi-Tab Engineering Workbench *@
+                    <SplitterPanel DefaultSize="74" MinSize="45">
+                        <div class="p-5">
+                            <Tabs @bind-ActiveKey="_activeWorkbenchTab" Type="TabType.Line">
+                                @* Tab 1: Code & Pull Request Diff *@
+                                <TabPane Key="code" Tab="Code &amp; PR Diff">
+                                    <div class="py-3 space-y-5">
+                                        <div class="flex flex-wrap items-center justify-between gap-2">
+                                            <div
+                                                class="flex items-center gap-2 text-xs font-mono text-slate-700 dark:text-slate-300">
+                                                <Icon Name="@IconNames.FileCode" Size="14"
+                                                      Class="text-primary-600 dark:text-primary-400" />
+                                                <span>@ActiveFile.FileName</span>
+                                            </div>
+                                            <Tag Color="green">@ActiveFile.Language</Tag>
+                                        </div>
+
+                                        <CodeBlock Language="@ActiveFile.Language" FileName="@ActiveFile.FileName"
+                                                   Code="@ActiveFile.Content" />
+
+                                        <div class="space-y-2">
+                                            <div class="flex items-center justify-between">
+                                                <h3
+                                                    class="text-xs font-bold uppercase tracking-wider text-slate-600 dark:text-slate-400">
+                                                    Pending PR #142 Diff Review</h3>
+                                                    <Tag Color="purple">+4 / -1 lines</Tag>
+                                                </div>
+                                                <DiffViewer OldTitle="TentoTheme.cs (v1.0.15)" NewTitle="TentoTheme.cs (v1.0.16)"
+                                                            OldText="@_oldDiff" NewText="@_newDiff" @bind-SplitView="_diffSplit" />
+                                            </div>
+                                        </div>
+                                    </TabPane>
+
+                                    @* Tab 2: Live Markdown Architecture Spec *@
+                                    <TabPane Key="docs" Tab="Markdown Spec">
+                                        <div class="py-3 space-y-3">
+                                            <div class="flex items-center justify-between">
+                                                <span class="text-xs text-slate-600 dark:text-slate-400">Author release notes with
+                                                    live Write / Split / Preview sync.</span>
+                                                    <Button Size="ComponentSize.Small" Type="ButtonType.Primary"
+                                                            OnClick="@(() => NotificationService.Success("RFC Saved", "Saved architecture spec to docs/rfcs/tentoui-v1016.md"))">
+                                                        Save RFC
+                                                    </Button>
+                                                </div>
+                                                <MarkdownEditor @bind-Value="_rfcMarkdown" @bind-Mode="_mdMode" Rows="10" />
+                                            </div>
+                                        </TabPane>
+
+                                        @* Tab 3: Design System Masonry & Lightbox Gallery *@
+                                        <TabPane Key="assets" Tab="Design Gallery">
+                                            <div class="py-3 space-y-6">
+                                                <div class="space-y-2">
+                                                    <h3
+                                                        class="text-xs font-bold uppercase tracking-wider text-slate-600 dark:text-slate-400">
+                                                        Multi-Image Lightbox (ImagePreviewGroup)</h3>
+                                                        <ImagePreviewGroup>
+                                                            <Image
+                                                            Src="https://images.unsplash.com/photo-1506744038136-46273834b3fb?w=400&q=80"
+                                                            Alt="Design Moodboard 1" Width="160px" Height="100px" />
+                                                            <Image
+                                                            Src="https://images.unsplash.com/photo-1469474968028-56623f02e42e?w=400&q=80"
+                                                            Alt="Design Moodboard 2" Width="160px" Height="100px" />
+                                                            <Image
+                                                            Src="https://images.unsplash.com/photo-1501785888041-af3ef285b470?w=400&q=80"
+                                                            Alt="Design Moodboard 3" Width="160px" Height="100px" />
+                                                        </ImagePreviewGroup>
+                                                    </div>
+
+                                                    <div class="space-y-2">
+                                                        <h3
+                                                            class="text-xs font-bold uppercase tracking-wider text-slate-600 dark:text-slate-400">
+                                                            Token Spec Cards (Masonry + BadgeRibbon)</h3>
+                                                            <Masonry Columns="1" Sm="2" Md="3" Gutter="16">
+                                                                <BadgeRibbon Text="v1.0.16" Placement="RibbonPlacement.End">
+                                                                    <div
+                                                                        class="tento-masonry-item p-4 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-950/60 space-y-1.5">
+                                                                        <div class="text-xs font-bold text-slate-900 dark:text-white">24-Column
+                                                                            Grid</div>
+                                                                            <p class="text-[11px] text-slate-600 dark:text-slate-400">Exact
+                                                                                CSS-variable pixel gutters with responsive Xs–Xxl spans and GridCol
+                                                                                alias.</p>
+                                                                            </div>
+                                                                        </BadgeRibbon>
+                                                                        <div
+                                                                            class="tento-masonry-item p-4 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-950/60 space-y-1.5">
+                                                                            <div class="text-xs font-bold text-slate-900 dark:text-white">2,506 Lucide
+                                                                                Icons</div>
+                                                                                <p class="text-[11px] text-slate-600 dark:text-slate-400">Zero-latency
+                                                                                    inline core icons paired with a lazy ~102 KB gzipped full Lucide pack.
+                                                                                </p>
+                                                                            </div>
+                                                                            <div
+                                                                                class="tento-masonry-item p-4 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-950/60 space-y-1.5">
+                                                                                <div class="text-xs font-bold text-slate-900 dark:text-white">WCAG
+                                                                                    Auto-Contrast</div>
+                                                                                    <p class="text-[11px] text-slate-600 dark:text-slate-400">Automatic
+                                                                                        dark-mode --tento-on-primary text color calculation for bright brand
+                                                                                        primaries.</p>
+                                                                                    </div>
+                                                                                </Masonry>
+                                                                            </div>
+                                                                        </div>
+                                                                    </TabPane>
+
+                                                                    @* Tab 4: Release Briefing (AudioPlayer + Watermark) *@
+                                                                    <TabPane Key="briefing" Tab="Audio Briefing">
+                                                                        <div class="py-3 space-y-5">
+                                                                            <AudioPlayer Variant="AudioPlayerVariant.Card"
+                                                                                         Title="TentoUI v1.0.16 Architecture Walkthrough"
+                                                                                         Artist="Engineering Podcast • Episode 16"
+                                                                                         CoverUrl="https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?w=240&auto=format&fit=crop&q=80"
+                                                                                         Src="audio/synthwave.wav" Duration="8.0" />
+
+                                                                            <Watermark Content="TentoUI Internal Spec" FontColor="rgba(100, 116, 139, 0.14)">
+                                                                                <div
+                                                                                    class="p-5 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-950/50 space-y-2">
+                                                                                    <h4 class="text-sm font-bold text-slate-900 dark:text-white">Protected Release
+                                                                                        Checklist</h4>
+                                                                                        <p class="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
+                                                                                            Wrapped in <code class="font-mono">&lt;Watermark&gt;</code>: All 537 bUnit
+                                                                                            tests and 39 Playwright + axe-core WCAG 2.1 AA audits verified green prior
+                                                                                            to NuGet packaging.
+                                                                                        </p>
+                                                                                    </div>
+                                                                                </Watermark>
+                                                                            </div>
+                                                                        </TabPane>
+                                                                    </Tabs>
+                                                                </div>
+                                                            </SplitterPanel>
+                                                        </Splitter>
+                                                    </div>
+
+                                                    @* Interactive AI Copilot Panel *@
+                                                    <Card Title="AI Architecture Copilot">
+                                                        <Extra>
+                                                            <Tag Color="purple">@_activeScopes.Count Context Scope(s)</Tag>
+                                                        </Extra>
+                                                        <ChildContent>
+                                                            <div class="space-y-4">
+                                                                <div class="p-4 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/60 dark:bg-slate-950/50 space-y-4 max-h-80 overflow-y-auto"
+                                                                     tabindex="0">
+                                                                    @foreach (var msg in _chatMessages)
+                                                                    {
+                                                                        <ChatBubble Author="@msg.Author" Timestamp="@msg.Time" Placement="@msg.Placement"
+                                                                                    Message="@msg.Text" ReasoningSteps="@msg.Steps"
+                                                                                    ShowActions="@(msg.Placement == ChatPlacement.Start)" />
+                                                                    }
+                                                                </div>
+
+                                                                <PromptInput
+                                                                SuggestionsString="Explain dark-mode auto-contrast,Review PR #142 diff,Generate PlPL locale snippet"
+                                                                OnSubmit="HandleCopilotPrompt" />
+                                                            </div>
+                                                        </ChildContent>
+                                                    </Card>
+                                                </div>
+
+@code {
+    private bool _paletteOpen;
+    private string _activeWorkbenchTab = "code";
+    private string? _selectedFileKey = "src/TentoTheme.cs";
+    private bool _diffSplit = true;
+    private MarkdownEditorMode _mdMode = MarkdownEditorMode.Split;
+
+    private readonly string[] _contextScopes = ["Components", "Tailwind v4", "WCAG AA", "i18n"];
+    private readonly HashSet<string> _activeScopes = ["Components", "WCAG AA"];
+
+    private sealed record RepoFile(string FileName, string Language, string Content);
+    private sealed record CopilotEntry(string Author, string Time, ChatPlacement Placement, string Text,
+IReadOnlyList<string>? Steps = null);
+
+    private readonly TreeDataNode[] _repoTree =
+    [
+        new("src", "src",
+        [
+            new("src/TentoTheme.cs", "TentoTheme.cs", isLeaf: true),
+            new("src/Row.razor", "Row.razor", isLeaf: true),
+            new("src/LucideIcons.cs", "LucideIcons.cs", isLeaf: true)
+        ]),
+        new("docs", "docs",
+        [
+            new("docs/Design.md", "Design.md", isLeaf: true)
+        ])
+    ];
+
+    private readonly Dictionary<string, RepoFile> _files = new()
+    {
+        ["src/TentoTheme.cs"] = new("src/TentoUI/Configuration/TentoTheme.cs", "csharp",
+            "public sealed class TentoTheme\n{\n    public string PrimaryColor { get; set; } = \"#6366f1\";\n    public string? OnPrimaryColor { get; set; }\n    public DarkThemeOptions Dark { get; set; } = new();\n}"),
+        ["src/Row.razor"] = new("src/TentoUI/Components/Layout/Grid/Row.razor", "razor",
+            "<Row Gutter=\"@(new object[] { 24, 16 })\">\n    <GridCol Xs=\"24\" Md=\"12\" Lg=\"8\">Card A</GridCol>\n    <GridCol Xs=\"24\" Md=\"12\" Lg=\"8\">Card B</GridCol>\n    <GridCol Xs=\"24\" Md=\"24\" Lg=\"8\">Card C</GridCol>\n</Row>"),
+        ["src/LucideIcons.cs"] = new("src/TentoUI/Components/General/Icon/LucideIcons.cs", "csharp",
+            "// 2,506 official Lucide icons: inline core + lazy ~102 KB gzipped pack\nvar svg = LucideIcons.GetSvgBody(IconNames.Sparkles);"),
+        ["docs/Design.md"] = new("Design.md", "yaml",
+            "---\nprimary: \"#0f766e\"\ndarkPrimary: \"#2dd4bf\"\nborderRadius: \"0.75rem\"\n---")
+    };
+
+    private RepoFile ActiveFile =>
+        _selectedFileKey != null && _files.TryGetValue(_selectedFileKey, out var f)
+            ? f
+            : _files["src/TentoTheme.cs"];
+
+    private const string _oldDiff = """
+        public class DarkThemeOptions
+        {
+            public string? PrimaryColor { get; set; }
+            public string SurfaceColor { get; set; } = "#0f172a";
+        }
+        """;
+
+    private const string _newDiff = """
+        public class DarkThemeOptions
+        {
+            public string? PrimaryColor { get; set; }
+            public string? OnPrimaryColor { get; set; }
+            public string SurfaceColor { get; set; } = "#0f172a";
+            public bool AutoContrastOnPrimary { get; set; } = true;
+        }
+        """;
+
+    private string? _rfcMarkdown = """
+        # TentoUI v1.0.16 Architecture Notes
+
+        - **CSS-Variable 24-Column Grid**: Exact pixel gutters via `--tento-row-gx` and `--tento-row-gy`.
+        - **RZ1042-Safe Aliases**: Use `<GridCol>` and `<TypographyLink>` seamlessly on .NET 10/11.
+        - **WCAG Auto-Contrast**: Computes dark-mode `--tento-on-primary` luminance automatically.
+
+        > Verified with 537 bUnit tests and 39 Playwright + axe-core checks.
+        """;
+
+    private readonly CommandItem[] _workspaceCommands =
+    [
+        new("tab-code", "Open Code & PR Diff", "Workbench", "Inspect repository files and PR #142 diff", IconNames.FileCode,
+"1"),
+        new("tab-docs", "Open Markdown Spec", "Workbench", "Edit live split-view release RFC", IconNames.Edit2, "2"),
+        new("tab-assets", "Open Design Gallery", "Workbench", "Browse Masonry cards and ImagePreviewGroup", IconNames.Image,
+"3"),
+        new("tab-briefing", "Play Audio Briefing", "Media", "Listen to the v1.0.16 architecture walkthrough", IconNames.Play,
+"4")
+    ];
+
+    private readonly List<CopilotEntry> _chatMessages =
+    [
+        new("You", "10:12 AM", ChatPlacement.End, "How does TentoUI handle light primary colors in dark mode?"),
+        new("Tento Copilot", "10:12 AM", ChatPlacement.Start,
+            "TentoConfigProvider computes relative WCAG luminance of Dark.PrimaryColor and automatically sets --tento-on-primary to #0f172a or #ffffff when Dark.OnPrimaryColor isn't explicitly overridden.",
+            ["Scanned TentoConfigProvider.razor", "Verified WCAG 2.1 AA contrast threshold (>= 4.5:1)"])
+    ];
+
+    private void HandleFileSelected(string key)
+    {
+        if (_files.ContainsKey(key))
+        {
+            _selectedFileKey = key;
+            _activeWorkbenchTab = "code";
+        }
+    }
+
+    private void ToggleScope(string scope, bool isChecked)
+    {
+        if (isChecked) _activeScopes.Add(scope);
+        else _activeScopes.Remove(scope);
+    }
+
+    private void ExecuteWorkspaceCommand(CommandItem item)
+    {
+        _activeWorkbenchTab = item.Key switch
+        {
+            "tab-docs" => "docs",
+            "tab-assets" => "assets",
+            "tab-briefing" => "briefing",
+            _ => "code"
+        };
+        MessageService.Info($"Switched workspace to: {item.Title}");
+    }
+
+    private void HandleCopilotPrompt(string prompt)
+    {
+        var scopes = _activeScopes.Count > 0 ? string.Join(", ", _activeScopes) : "Workspace";
+        _chatMessages.Add(new("You", DateTime.Now.ToString("hh:mm tt"), ChatPlacement.End, prompt));
+        _chatMessages.Add(new("Tento Copilot", DateTime.Now.ToString("hh:mm tt"), ChatPlacement.Start,
+            $"Analyzed \"{prompt}\" with active scopes [{scopes}] on {ActiveFile.FileName}. Ready to apply using zero-hex --tento-* tokens.",
+            [$"Loaded {ActiveFile.FileName}", $"Scoped context: {scopes}"]));
+    }
+}

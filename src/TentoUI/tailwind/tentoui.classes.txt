@@ -1958,7 +1958,6 @@ switch
 szukaj...
 tab
 table
-table-fixed
 tablist
 tabpanel
 tabular-nums

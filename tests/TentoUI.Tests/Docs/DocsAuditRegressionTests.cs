@@ -2,7 +2,9 @@ using Bunit;
 using FluentAssertions;
 using Microsoft.Extensions.DependencyInjection;
 using TentoUI.Docs.Components;
+using TentoUI.Docs.Pages;
 using TentoUI.Docs.Pages.Components;
+using TentoUI.Docs.Pages.Showcase;
 using Xunit;
 
 namespace TentoUI.Tests.Docs;
@@ -154,6 +156,38 @@ public class DocsAuditRegressionTests : BunitContext
         var demoCards = cut.FindAll(".tento-demo-card");
         demoCards.Should().HaveCount(4);
         demoCards.Should().OnlyContain(card => !card.TextContent.Contains("Modify Code") && card.TextContent.Contains("Show Code"));
+    }
+
+    [Fact]
+    public void IntroductionAndShowcasePages_RenderUpdatedMetricsAndAllFourApps()
+    {
+        var homeCut = Render<TentoUI.Docs.Pages.Index>();
+        homeCut.Markup.Should().Contain("140 accessible Blazor components");
+        homeCut.Markup.Should().Contain("Interactive Component Studio");
+        homeCut.FindAll(".tento-segmented-item").Should().HaveCount(4);
+
+        var hubCut = Render<ShowcaseHub>();
+        hubCut.Markup.Should().Contain("2,506");
+        hubCut.Markup.Should().Contain("0 External JS");
+        hubCut.Markup.Should().NotContain("0 JS Bloat");
+        hubCut.Markup.Should().NotContain("65+");
+        hubCut.Markup.Should().Contain("AI Developer Studio");
+
+        var dashCut = Render<DashboardShowcase>();
+        dashCut.Markup.Should().Contain("Cloud Operations Dashboard");
+        dashCut.Markup.Should().Contain("NVMe Cluster Storage");
+
+        var crmCut = Render<CrmShowcase>();
+        crmCut.Markup.Should().Contain("CRM");
+        crmCut.Markup.Should().NotContain("BentoUI");
+
+        var settingsCut = Render<SettingsShowcase>();
+        settingsCut.Markup.Should().Contain("Settings");
+        settingsCut.Markup.Should().Contain("Security");
+
+        var workspaceCut = Render<WorkspaceShowcase>();
+        workspaceCut.Markup.Should().Contain("AI Developer Studio");
+        workspaceCut.Markup.Should().Contain("Repository Tree");
     }
 }
 

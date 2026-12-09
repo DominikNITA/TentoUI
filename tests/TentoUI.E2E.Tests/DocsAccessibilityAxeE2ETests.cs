@@ -48,7 +48,12 @@ public sealed class DocsAccessibilityAxeE2ETests(DocsE2EFixture fixture)
         ["components/code-block"],
         ["components/audio-player"],
         ["components/voiceform"],
-        ["components/modal"]
+        ["components/modal"],
+        ["showcase"],
+        ["showcase/dashboard"],
+        ["showcase/crm"],
+        ["showcase/settings"],
+        ["showcase/workspace"]
     ];
 
     [Fact]

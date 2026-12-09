@@ -8,46 +8,46 @@
     <div>
         <h1 class="text-3xl font-extrabold text-slate-900 dark:text-white">PageHeader</h1>
         <p class="text-sm text-slate-600 dark:text-slate-300 mt-2">
-            A header block with title, subtitle, back navigation button, breadcrumbs, status tags, action controls, and footer tabs.
+            A header block with title, subtitle, back navigation button, breadcrumbs, status tags, action controls, and
+            footer tabs.
         </p>
     </div>
 
     @* Interactive Props Playground *@
-    <PropsPlayground Title="PageHeader Interactive Playground"
-                     ComponentTag="PageHeader"
+    <PropsPlayground Title="PageHeader Interactive Playground" ComponentTag="PageHeader"
                      Controls="@_playgroundControls" />
 
     @* Example 1: Basic PageHeader with Back Button *@
-    <DemoCard Title="Basic PageHeader" Description="Includes an accessible back button (OnBack / ShowBack), title, and subtitle." Code="@_basicCode">
+    <DemoCard Title="Basic PageHeader"
+              Description="Includes an accessible back button (OnBack / ShowBack), title, and subtitle." Code="@_basicCode">
         <div class="border border-slate-200 dark:border-slate-800 rounded-lg overflow-hidden">
-            <PageHeader Title="Team Settings"
-                        SubTitle="Manage workspace members and permissions"
+            <PageHeader Title="Team Settings" SubTitle="Manage workspace members and permissions"
                         OnBack="@(() => MessageService.Info("Navigated back"))" />
         </div>
     </DemoCard>
 
     @* Example 2: Full Slots (Breadcrumb, Tags, Extra, Footer, Ghost=false) *@
-    <DemoCard Title="Breadcrumbs, Tags, Extra &amp; Footer (Opaque Surface)" Description="Full page header with Ghost='false' surface background and all content slots." Code="@_fullCode">
-        <div class="border border-slate-200 dark:border-slate-800 rounded-lg overflow-hidden bg-slate-50 dark:bg-slate-950 p-4">
-            <PageHeader Title="Release v2.4.0"
-                        SubTitle="Production deployment pipeline"
-                        Ghost="false"
-                        ShowBack="true"
+    <DemoCard Title="Breadcrumbs, Tags, Extra &amp; Footer (Opaque Surface)"
+              Description="Full page header with Ghost='false' surface background and all content slots." Code="@_fullCode">
+        <div
+            class="border border-slate-200 dark:border-slate-800 rounded-lg overflow-hidden bg-slate-50 dark:bg-slate-950 p-4">
+            <PageHeader Title="Release v2.4.0" SubTitle="Production deployment pipeline" Ghost="false" ShowBack="true"
                         OnBack="@(() => MessageService.Info("Back to releases"))">
-                <Breadcrumb>
-                    <Breadcrumb>
-                        <BreadcrumbItem Title="Home" Href="/" />
-                        <BreadcrumbItem Title="Deployments" Href="/components/page-header" />
-                        <BreadcrumbItem Title="Release v2.4.0" />
-                    </Breadcrumb>
-                </Breadcrumb>
+                    <BreadcrumbTemplate>
+                        <Breadcrumb>
+                            <BreadcrumbItem Href="/">Home</BreadcrumbItem>
+                            <BreadcrumbItem Href="/components/page-header">Deployments</BreadcrumbItem>
+                            <BreadcrumbItem IsLast="true">Release v2.4.0</BreadcrumbItem>
+                        </Breadcrumb>
+                </BreadcrumbTemplate>
                 <Tags>
                     <Tag Color="green">Healthy</Tag>
                     <Tag Color="purple">Production</Tag>
                 </Tags>
                 <Extra>
                     <Button Type="ButtonType.Default" Size="ComponentSize.Small">View Logs</Button>
-                    <Button Type="ButtonType.Primary" Size="ComponentSize.Small" OnClick="@(() => MessageService.Success("Deployment triggered"))">Deploy Now</Button>
+                    <Button Type="ButtonType.Primary" Size="ComponentSize.Small"
+                            OnClick="@(() => MessageService.Success("Deployment triggered"))">Deploy Now</Button>
                 </Extra>
                 <ChildContent>
                     <p class="text-xs text-slate-600 dark:text-slate-400">
@@ -56,7 +56,8 @@
                 </ChildContent>
                 <Footer>
                     <div class="flex items-center gap-4 text-xs font-medium text-slate-600 dark:text-slate-300">
-                        <span class="text-primary-600 dark:text-primary-400 border-b-2 border-primary-500 pb-1">Overview</span>
+                        <span
+                        class="text-primary-600 dark:text-primary-400 border-b-2 border-primary-500 pb-1">Overview</span>
                         <span>Artifacts</span>
                         <span>Audit Log</span>
                     </div>
@@ -71,10 +72,13 @@
 @code {
     private readonly List<PropsPlayground.PlaygroundControl> _playgroundControls =
     [
-        new() { Name = "Title", Kind = PropsPlayground.PlaygroundControlKind.Text, CurrentValue = "Team Settings", DefaultValue = "" },
+        new() { Name = "Title", Kind = PropsPlayground.PlaygroundControlKind.Text, CurrentValue = "Team Settings", DefaultValue
+= "" },
         new() { Name = "SubTitle", Kind = PropsPlayground.PlaygroundControlKind.Text, CurrentValue = "Manage workspace members and permissions", DefaultValue = "" },
-        new() { Name = "Ghost", Kind = PropsPlayground.PlaygroundControlKind.Boolean, CurrentValue = "true", DefaultValue = "true" },
-        new() { Name = "ShowBack", Kind = PropsPlayground.PlaygroundControlKind.Boolean, CurrentValue = "true", DefaultValue = "false" }
+        new() { Name = "Ghost", Kind = PropsPlayground.PlaygroundControlKind.Boolean, CurrentValue = "true", DefaultValue =
+"true" },
+        new() { Name = "ShowBack", Kind = PropsPlayground.PlaygroundControlKind.Boolean, CurrentValue = "true", DefaultValue =
+"false" }
     ];
 
     private const string _basicCode = """
@@ -88,12 +92,12 @@
                     SubTitle="Production deployment pipeline"
                     Ghost="false"
                     OnBack="@HandleBack">
-            <Breadcrumb>
+            <BreadcrumbTemplate>
                 <Breadcrumb>
-                    <BreadcrumbItem Title="Home" Href="/" />
-                    <BreadcrumbItem Title="Deployments" />
+                    <BreadcrumbItem Href="/">Home</BreadcrumbItem>
+                    <BreadcrumbItem IsLast="true">Deployments</BreadcrumbItem>
                 </Breadcrumb>
-            </Breadcrumb>
+            </BreadcrumbTemplate>
             <Tags>
                 <Tag Color="green">Healthy</Tag>
             </Tags>

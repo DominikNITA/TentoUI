@@ -16,7 +16,7 @@
                      ComponentTag="DiffViewer"
                      Controls="@_playgroundControls" />
 
-    <DemoCard Title="Split &amp; Unified Diff Comparison" Description="Switch interactively between side-by-side and unified diff modes with automatic +N / -M line statistics." Code="@_diffDemo">
+    <DemoCard Title="Split &amp; Unified Diff Comparison" Description="Switch interactively between side-by-side and unified diff modes with automatic +N / -M line statistics." AllowLiveEdit="false" Code="@_diffDemo">
         <DiffViewer OldTitle="appsettings.Production.json (v1.0)"
                     NewTitle="appsettings.Production.json (v1.1)"
                     OldText="@_oldConfig"
@@ -63,6 +63,10 @@
         """;
 
     private const string _diffDemo = """
-        <DiffViewer OldTitle="v1.0" NewTitle="v1.1" SplitView="true" />
+        <DiffViewer OldTitle="appsettings.Production.json (v1.0)"
+                    NewTitle="appsettings.Production.json (v1.1)"
+                    OldText="@_oldConfig"
+                    NewText="@_newConfig"
+                    @bind-SplitView="_split" />
         """;
 }

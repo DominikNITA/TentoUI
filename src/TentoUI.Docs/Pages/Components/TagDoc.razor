@@ -51,7 +51,7 @@
     </DemoCard>
 
     @* Example 4: CheckableTag *@
-    <DemoCard Title="CheckableTag (Interactive Filter Pills)" Description="Accessible checkbox-role toggle tags supporting two-way Checked binding and keyboard Enter/Space." Code="@_checkableCode">
+    <DemoCard Title="CheckableTag (Interactive Filter Pills)" Description="Accessible checkbox-role toggle tags supporting two-way Checked binding and keyboard Enter/Space." AllowLiveEdit="false" Code="@_checkableCode">
         <div class="flex flex-wrap items-center gap-2 p-2">
             @foreach (var topic in _topics)
             {
@@ -88,24 +88,16 @@
         <Tag Color="gold">gold</Tag>
         <Tag Color="red">red</Tag>
         <Tag Color="purple">purple</Tag>
+        <Tag Color="cyan">cyan</Tag>
+        <Tag Color="magenta">magenta</Tag>
         """;
 
     private const string _hexCode = """
         <Tag Color="#c2410c">#c2410c</Tag>
         <Tag Color="#0369a1">#0369a1</Tag>
         <Tag Color="#15803d">#15803d</Tag>
+        <Tag Color="#1d4ed8">#1d4ed8</Tag>
         """;
-
-    private readonly ApiTable.ApiProp[] _props =
-    [
-        new("Color", "Preset color string (e.g. 'blue', 'green', 'red') or custom hex code.", "string?", "null"),
-        new("TagColor", "Strongly-typed TagColor enum value.", "TagColor?", "null"),
-        new("Closable", "Whether the tag can be closed via an 'x' icon.", "bool", "false"),
-        new("Checkable", "Whether the tag functions as a toggle pill.", "bool", "false"),
-        new("Checked", "Checked state when Checkable is true.", "bool", "false"),
-        new("OnClose", "Callback executed when close icon is clicked.", "EventCallback", "null"),
-        new("ChildContent", "Tag content.", "RenderFragment?", "null")
-    ];
 
     private readonly string[] _topics = ["Movies", "Books", "Music", "Sports"];
     private readonly HashSet<string> _selectedTopics = ["Books"];

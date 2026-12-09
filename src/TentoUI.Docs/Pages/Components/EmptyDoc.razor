@@ -11,11 +11,6 @@
         </p>
     </div>
 
-    @* Interactive Props Playground *@
-    <PropsPlayground Title="Empty Interactive Playground"
-                     ComponentTag="Empty"
-                     Controls="@_playgroundControls" />
-
     @* Example 1: Basic Empty *@
     <DemoCard Title="Basic Empty State" Description="Default placeholder icon and message." Code="@_basicCode">
         <div class="p-4">
@@ -24,7 +19,9 @@
     </DemoCard>
 
     @* Example 2: Empty with Action *@
-    <DemoCard Title="Empty with Action Button" Description="Provides a call-to-action button to guide the user to create their first item." Code="@_actionCode">
+    <DemoCard Title="Empty with Action Button"
+              Description="Provides a call-to-action button to guide the user to create their first item."
+              Code="@_actionCode">
         <div class="p-4">
             <Empty Description="No projects created yet">
                 <Button Type="ButtonType.Primary" Size="ComponentSize.Small">
@@ -35,7 +32,8 @@
     </DemoCard>
 
     @* Example 3: Search Results Empty *@
-    <DemoCard Title="Search Not Found" Description="Contextual message when a filter or search produces zero results." Code="@_searchCode">
+    <DemoCard Title="Search Not Found" Description="Contextual message when a filter or search produces zero results."
+              Code="@_searchCode">
         <div class="p-4">
             <Empty Description="No records matched your search filters. Try adjusting query terms." />
         </div>
@@ -45,12 +43,6 @@
 </div>
 
 @code {
-    private readonly List<PropsPlayground.PlaygroundControl> _playgroundControls =
-    [
-        new() { Name = "Description", Kind = PropsPlayground.PlaygroundControlKind.Text, CurrentValue = "No records found in this view", DefaultValue = "No Data" },
-        new() { Name = "Content", Kind = PropsPlayground.PlaygroundControlKind.Text, CurrentValue = "<Button Type=\"ButtonType.Primary\" Size=\"ComponentSize.Small\">Create Project</Button>", DefaultValue = "", IsChildContent = true }
-    ];
-
     private const string _basicCode = """
         <Empty Description="No Data" />
         """;

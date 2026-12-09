@@ -19,7 +19,7 @@
     @* Example 1: Basic Pagination *@
     <DemoCard Title="Basic Pagination" Description="Standard page numbering with previous and next arrow buttons." Code="@_basicCode">
         <div class="flex flex-col items-center gap-3 p-4">
-            <Pagination Total="50" @bind-Current="_basicPage" />
+            <Pagination TotalItems="50" @bind-PageIndex="_basicPage" />
             <span class="text-xs text-slate-600 dark:text-slate-400">Current page: @_basicPage</span>
         </div>
     </DemoCard>
@@ -27,8 +27,8 @@
     @* Example 2: Full Controls *@
     <DemoCard Title="Size Changer &amp; Quick Jumper" Description="Includes dropdown selector for page sizes and numeric input to jump directly to target page." Code="@_fullCode">
         <div class="flex flex-col items-center gap-3 p-4">
-            <Pagination Total="480"
-                        @bind-Current="_page"
+            <Pagination TotalItems="480"
+                        @bind-PageIndex="_page"
                         @bind-PageSize="_pageSize"
                         ShowSizeChanger="true"
                         ShowQuickJumper="true" />
@@ -39,7 +39,7 @@
     @* Example 3: Simple Compact Mode *@
     <DemoCard Title="Simple Compact Mode" Description="Compact indicator for constrained sidebars or mobile footers." Code="@_simpleCode">
         <div class="flex items-center justify-center p-4">
-            <Pagination Total="100" @bind-Current="_simplePage" Simple="true" />
+            <Pagination TotalItems="100" @bind-PageIndex="_simplePage" Simple="true" />
         </div>
     </DemoCard>
 
@@ -49,11 +49,13 @@
 @code {
     private readonly List<PropsPlayground.PlaygroundControl> _playgroundControls =
     [
-        new() { Name = "Total", Kind = PropsPlayground.PlaygroundControlKind.Number, CurrentValue = "120", DefaultValue = "0" },
-        new() { Name = "Current", Kind = PropsPlayground.PlaygroundControlKind.Number, CurrentValue = "1", DefaultValue = "1" },
+        new() { Name = "TotalItems", Kind = PropsPlayground.PlaygroundControlKind.Number, CurrentValue = "120", DefaultValue = "0" },
+        new() { Name = "PageIndex", Kind = PropsPlayground.PlaygroundControlKind.Number, CurrentValue = "1", DefaultValue = "1" },
         new() { Name = "PageSize", Kind = PropsPlayground.PlaygroundControlKind.Number, CurrentValue = "10", DefaultValue = "10" },
         new() { Name = "Simple", Kind = PropsPlayground.PlaygroundControlKind.Boolean, CurrentValue = "false", DefaultValue = "false" },
         new() { Name = "ShowSizeChanger", Kind = PropsPlayground.PlaygroundControlKind.Boolean, CurrentValue = "true", DefaultValue = "false" },
+        new() { Name = "ShowQuickJumper", Kind = PropsPlayground.PlaygroundControlKind.Boolean, CurrentValue = "false", DefaultValue = "false" },
+        new() { Name = "ShowTotal", Kind = PropsPlayground.PlaygroundControlKind.Boolean, CurrentValue = "true", DefaultValue = "true" },
         new() { Name = "Disabled", Kind = PropsPlayground.PlaygroundControlKind.Boolean, CurrentValue = "false", DefaultValue = "false" }
     ];
 
@@ -63,30 +65,31 @@
     private int _simplePage = 1;
 
     private const string _basicCode = """
-        <Pagination Total="50" @bind-Current="basicPage" />
+        <Pagination TotalItems="50" @bind-PageIndex="basicPage" />
         """;
 
     private const string _fullCode = """
-        <Pagination Total="480"
-                    @bind-Current="page"
+        <Pagination TotalItems="480"
+                    @bind-PageIndex="page"
                     @bind-PageSize="pageSize"
                     ShowSizeChanger="true"
                     ShowQuickJumper="true" />
         """;
 
     private const string _simpleCode = """
-        <Pagination Total="100" @bind-Current="simplePage" Simple="true" />
+        <Pagination TotalItems="100" @bind-PageIndex="simplePage" Simple="true" />
         """;
 
     private readonly ApiTable.ApiProp[] _props =
     [
-        new("Current", "Current page number (1-based, bindable via @bind-Current).", "int", "1"),
+        new("PageIndex", "Current page number (1-based, bindable via @bind-PageIndex).", "int", "1"),
         new("PageSize", "Number of data items per page (bindable via @bind-PageSize).", "int", "10"),
-        new("Total", "Total count of data items.", "int", "0"),
+        new("TotalItems", "Total count of data items.", "int", "0"),
+        new("ShowTotal", "Display the item range and total summary.", "bool", "true"),
         new("ShowSizeChanger", "Display page size changer dropdown.", "bool", "false"),
         new("ShowQuickJumper", "Display input field to jump directly to page.", "bool", "false"),
         new("Simple", "Render compact mini pagination.", "bool", "false"),
         new("Disabled", "Whether pagination interaction is disabled.", "bool", "false"),
-        new("OnChange", "Callback triggered when page changes.", "EventCallback<int>", "null")
+        new("OnChange", "Callback triggered when page or page size changes.", "EventCallback<(int PageIndex, int PageSize)>", "default")
     ];
 }

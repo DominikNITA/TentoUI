@@ -35,7 +35,7 @@
     </div>
 
     @* Form Modal Demo *@
-    <DemoCard Title="Form Modal with Initial Data" Description="Open a modal containing a validated Form, passing initial record data." Code="@_formModalCode">
+    <DemoCard Title="Form Modal with Initial Data" Description="Open a modal containing a validated Form, passing initial record data." AllowLiveEdit="false" Code="@_formModalCode">
         <div class="flex items-center gap-3">
             <Button Type="ButtonType.Primary" OnClick="OpenEditModal">Edit Member Details</Button>
         </div>
@@ -65,6 +65,7 @@
     @* Confirmation Modal Demo *@
     <DemoCard Title="Programmatic Confirm &amp; Alert Dialogs"
               Description="Open confirmation dialogs and alert popups dynamically from C# code via IModalService without declaring markup modals."
+              AllowLiveEdit="false"
               Code="@_confirmCode">
         <div class="flex flex-wrap items-center gap-3">
             <Button Type="ButtonType.Default" Danger="true" OnClick="ConfirmDeleteAsync">

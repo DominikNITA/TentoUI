@@ -63,7 +63,7 @@
     </DemoCard>
 
     @* Example 3: Live Audio Recording Workflow *@
-    <DemoCard Title="Live Voice Recording Mode" Description="Press 'Start Recording' to begin live audio capture with dynamic waveform bars and timer. Press 'Stop Recording' (or the red button on the waveform) to finish and review the voice note." Code="@_recordingCode">
+    <DemoCard Title="Live Voice Recording Mode" Description="Press 'Start Recording' to begin live audio capture with dynamic waveform bars and timer. Press 'Stop Recording' (or the red button on the waveform) to finish and review the voice note." AllowLiveEdit="false" Code="@_recordingCode">
         <div class="flex flex-col sm:flex-row items-start sm:items-center gap-4">
             <Voiceform Variant="@(_isRecording ? VoiceformVariant.Recording : VoiceformVariant.Default)"
                        IsRecording="@_isRecording"
@@ -171,17 +171,36 @@
     }
 
     private const string _basicVoiceCode = """
-        <Voiceform Author="Dominik (Lead Engineer)"
-                   Duration="5.0"
-                   Src="audio/speech-sample.wav"
-                   @bind-CurrentTime="currentTime"
-                   @bind-IsPlaying="isPlaying" />
+        <div class="flex flex-col sm:flex-row items-center gap-4">
+            <Voiceform Author="Dominik (Lead Engineer)"
+                       Duration="5.0"
+                       Src="audio/speech-sample.wav"
+                       @bind-CurrentTime="currentTime1"
+                       @bind-IsPlaying="isPlaying1" />
+            <Voiceform Author="Sarah (Product Designer)"
+                       Duration="5.0"
+                       Src="audio/speech-sample.wav"
+                       @bind-CurrentTime="currentTime2"
+                       @bind-IsPlaying="isPlaying2" />
+        </div>
         """;
 
     private const string _chatVoiceCode = """
-        <div class="flex items-start gap-3">
-            <Avatar Text="AI" Class="bg-indigo-600 text-white" />
-            <Voiceform Duration="5.0" Speed="1.5" Src="audio/speech-sample.wav" />
+        <div class="space-y-4 max-w-lg p-4 rounded-2xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800">
+            <div class="flex items-start gap-3">
+                <Avatar Text="AI" Class="bg-indigo-600 text-white" />
+                <div class="space-y-1">
+                    <div class="text-[11px] font-semibold text-slate-600 dark:text-slate-300">Claude Assistant • 10:24 AM</div>
+                    <Voiceform Duration="5.0" Speed="1.5" Src="audio/speech-sample.wav" />
+                </div>
+            </div>
+            <div class="flex items-start gap-3 justify-end">
+                <div class="space-y-1 text-right">
+                    <div class="text-[11px] font-semibold text-slate-600 dark:text-slate-300">You • 10:25 AM</div>
+                    <Voiceform Duration="5.0" Author="You" Src="audio/speech-sample.wav" />
+                </div>
+                <Avatar Text="ME" Class="bg-primary-600 text-white" />
+            </div>
         </div>
         """;
 

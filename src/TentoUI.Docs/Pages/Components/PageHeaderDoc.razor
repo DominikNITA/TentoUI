@@ -12,6 +12,11 @@
         </p>
     </div>
 
+    @* Interactive Props Playground *@
+    <PropsPlayground Title="PageHeader Interactive Playground"
+                     ComponentTag="PageHeader"
+                     Controls="@_playgroundControls" />
+
     @* Example 1: Basic PageHeader with Back Button *@
     <DemoCard Title="Basic PageHeader" Description="Includes an accessible back button (OnBack / ShowBack), title, and subtitle." Code="@_basicCode">
         <div class="border border-slate-200 dark:border-slate-800 rounded-lg overflow-hidden">
@@ -64,6 +69,14 @@
 </div>
 
 @code {
+    private readonly List<PropsPlayground.PlaygroundControl> _playgroundControls =
+    [
+        new() { Name = "Title", Kind = PropsPlayground.PlaygroundControlKind.Text, CurrentValue = "Team Settings", DefaultValue = "" },
+        new() { Name = "SubTitle", Kind = PropsPlayground.PlaygroundControlKind.Text, CurrentValue = "Manage workspace members and permissions", DefaultValue = "" },
+        new() { Name = "Ghost", Kind = PropsPlayground.PlaygroundControlKind.Boolean, CurrentValue = "true", DefaultValue = "true" },
+        new() { Name = "ShowBack", Kind = PropsPlayground.PlaygroundControlKind.Boolean, CurrentValue = "true", DefaultValue = "false" }
+    ];
+
     private const string _basicCode = """
         <PageHeader Title="Team Settings"
                     SubTitle="Manage workspace members and permissions"

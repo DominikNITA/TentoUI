@@ -20,6 +20,7 @@
     @* Demo 1: Full-featured customizable table *@
     <DemoCard Title="Custom Columns, Sorting, Filtering &amp; Pagination"
               Description="Define custom column layouts using TableColumn, custom cell markup with avatars, formatted values, dropdown and text filters, and pagination controls."
+              AllowLiveEdit="false"
               Code="@_customTableCode">
         <div class="w-full">
             <Table TItem="EmployeeRecord"
@@ -84,6 +85,7 @@
     @* Demo 2: Async Backend Data Fetching Simulation *@
     <DemoCard Title="Simulated Backend Data Fetching &amp; Loading"
               Description="Demonstrates spinner overlay while asynchronously fetching data from a remote endpoint with simulated latency."
+              AllowLiveEdit="false"
               Code="@_asyncCode">
         <div class="w-full space-y-3">
             <div class="flex items-center justify-between">
@@ -131,6 +133,7 @@
     @* Demo 3: Multi-Row Selection *@
     <DemoCard Title="Checkbox Multi-Row Selection"
               Description="Select multiple table rows using checkbox controls with batch actions."
+              AllowLiveEdit="false"
               Code="@_selectionCode">
         <div class="w-full space-y-3">
             <div class="flex items-center justify-between p-2 rounded-lg bg-slate-50 dark:bg-slate-800 text-xs">
@@ -170,6 +173,7 @@
     @* Demo 4: Simple Minimalist Table *@
     <DemoCard Title="Simple Table"
               Description="Compact table layout with auto-generated headers, striped rows, and default alignment."
+              AllowLiveEdit="false"
               Code="@_simpleTableCode">
         <div class="w-full">
             <Table TItem="EmployeeRecord"
@@ -194,8 +198,7 @@
         new() { Name = "Striped", Kind = PropsPlayground.PlaygroundControlKind.Boolean, CurrentValue = "true", DefaultValue = "false" },
         new() { Name = "Compact", Kind = PropsPlayground.PlaygroundControlKind.Boolean, CurrentValue = "false", DefaultValue = "false" },
         new() { Name = "Loading", Kind = PropsPlayground.PlaygroundControlKind.Boolean, CurrentValue = "false", DefaultValue = "false" },
-        new() { Name = "ShowPagination", Kind = PropsPlayground.PlaygroundControlKind.Boolean, CurrentValue = "true", DefaultValue = "false" },
-        new() { Name = "Content", Kind = PropsPlayground.PlaygroundControlKind.Text, CurrentValue = "<TableColumn Title=\"ID\" Property=\"Id\" Width=\"80px\" />\n<TableColumn Title=\"Name\" Property=\"Name\" />\n<TableColumn Title=\"Department\" Property=\"Department\" />\n<TableColumn Title=\"Salary\" Property=\"Salary\" />", DefaultValue = "", IsChildContent = true }
+        new() { Name = "ShowPagination", Kind = PropsPlayground.PlaygroundControlKind.Boolean, CurrentValue = "true", DefaultValue = "false" }
     ];
 
     private int _pageIndex = 1;

@@ -12,8 +12,25 @@
         </p>
     </div>
 
+    @* Interactive Locale Playground *@
+    <PropsPlayground Title="TentoLocale Interactive Playground"
+                     ComponentTag="TentoLocale"
+                     Controls="@_playgroundControls"
+                     CodeGenerator="@GenerateLocaleCode"
+                     OnControlChanged="@StateHasChanged">
+        <PreviewContent>
+            <TentoLocale Value="@PlaygroundLocale">
+                <div class="w-full space-y-4">
+                    <DatePicker TValue="DateOnly?" AllowClear="true" />
+                    <Pagination TotalItems="120" PageIndex="1" PageSize="10" ShowSizeChanger="true" ShowTotal="true" />
+                    <Empty />
+                </div>
+            </TentoLocale>
+        </PreviewContent>
+    </PropsPlayground>
+
     @* Example 1: Interactive Locale Switcher across Empty, DatePicker, Pagination, Popconfirm, Modal, Table *@
-    <DemoCard Title="Interactive Locale Presets" Description="Switch between EnUS, DeDE, FrFR, and EsES to localize Empty, DatePicker, Pagination, Popconfirm, Modal, and Table." Code="@_presetCode">
+    <DemoCard Title="Interactive Locale Presets" Description="Switch between EnUS, PlPL, DeDE, FrFR, and EsES to localize Empty, DatePicker, Pagination, Popconfirm, Modal, and Table." AllowLiveEdit="false" Code="@_presetCode">
         <div class="space-y-6 p-2">
             <div class="flex flex-wrap items-center gap-2">
                 <Button Type="@(_selectedLocaleKey == "en-US" ? ButtonType.Primary : ButtonType.Default)" Size="ComponentSize.Small" OnClick="@(() => _selectedLocaleKey = "en-US")">English (EnUS)</Button>
@@ -48,7 +65,7 @@
                 </div>
 
                 <div class="mt-4 space-y-4">
-                    <Pagination Total="120" Current="1" PageSize="10" ShowQuickJumper="true" ShowSizeChanger="true" ShowTotal="true" />
+                    <Pagination TotalItems="120" PageIndex="1" PageSize="10" ShowQuickJumper="true" ShowSizeChanger="true" ShowTotal="true" />
                     <Table TItem="LocaleRow" DataSource="@(Array.Empty<LocaleRow>())">
                         <TableColumn TItem="LocaleRow" Title="Name" Field="Name" />
                         <TableColumn TItem="LocaleRow" Title="Role" Field="Role" />
@@ -59,7 +76,7 @@
     </DemoCard>
 
     @* Example 2: Partial Overrides & CustomStrings via TentoConfigProvider *@
-    <DemoCard Title="Partial Overrides &amp; CustomStrings" Description="Override individual keys on TentoConfigProvider.Locale or nested TentoLocale while inheriting remaining parent strings." Code="@_overrideCode">
+    <DemoCard Title="Partial Overrides &amp; CustomStrings" Description="Override individual keys on TentoConfigProvider.Locale or nested TentoLocale while inheriting remaining parent strings." AllowLiveEdit="false" Code="@_overrideCode">
         <div class="p-2">
             <TentoConfigProvider Locale="@_customLocale">
                 <div class="flex flex-wrap items-center gap-4">
@@ -76,6 +93,26 @@
 </div>
 
 @code {
+    private readonly List<PropsPlayground.PlaygroundControl> _playgroundControls =
+    [
+        new() { Name = "Value", Kind = PropsPlayground.PlaygroundControlKind.Select, CurrentValue = "PlPL", DefaultValue = "EnUS", Options = ["EnUS", "PlPL", "DeDE", "FrFR", "EsES"] }
+    ];
+
+    private TentoLocaleOptions PlaygroundLocale => (_playgroundControls[0].CurrentValue) switch
+    {
+        "PlPL" => TentoLocale.PlPL,
+        "DeDE" => TentoLocale.DeDE,
+        "FrFR" => TentoLocale.FrFR,
+        "EsES" => TentoLocale.EsES,
+        _ => TentoLocale.EnUS
+    };
+
+    private string GenerateLocaleCode(List<PropsPlayground.PlaygroundControl> controls)
+    {
+        var preset = _playgroundControls[0].CurrentValue;
+        return $"<TentoLocale Value=\"TentoLocale.{preset}\"><DatePicker TValue=\"DateOnly?\" /><Pagination TotalItems=\"120\" /><Empty /></TentoLocale>";
+    }
+
     private record LocaleRow(string Name, string Role);
 
     private string _selectedLocaleKey = "de-DE";
@@ -107,7 +144,7 @@
             <Popconfirm>
                 <Button Danger="true">Delete Item</Button>
             </Popconfirm>
-            <Pagination Total="120" ShowQuickJumper="true" ShowSizeChanger="true" ShowTotal="true" />
+            <Pagination TotalItems="120" ShowQuickJumper="true" ShowSizeChanger="true" ShowTotal="true" />
         </TentoLocale>
         """;
 

@@ -1,4 +1,4 @@
-﻿@page "/components/autocomplete"
+@page "/components/autocomplete"
 @namespace TentoUI.Docs.Pages.Components
 @inject IMessageService MessageService
 
@@ -21,6 +21,7 @@
     @* Example 1: Email Domain Suggestions *@
     <DemoCard Title="Email AutoComplete"
               Description="Generates email address suggestions in real-time as you type your prefix."
+              AllowLiveEdit="false"
               Code="@_emailCode">
         <div class="max-w-xs p-2 space-y-2">
             <AutoComplete @bind-Value="_emailValue"
@@ -34,6 +35,7 @@
     @* Example 2: Complex Class with OptionTemplate *@
     <DemoCard Title="Complex Objects &amp; OptionTemplate"
               Description="Renders rich suggestion items containing avatars, roles, and formatted descriptions using OptionTemplate."
+              AllowLiveEdit="false"
               Code="@_complexCode">
         <div class="max-w-md p-2 space-y-2">
             <AutoComplete @bind-Value="_selectedUser"
@@ -70,6 +72,7 @@
     @* Example 3: Debounced Remote Backend Search *@
     <DemoCard Title="Debounced Search"
               Description="Invokes an async search callback with a customizable debounce interval (default 300ms) to prevent excessive server requests."
+              AllowLiveEdit="false"
               Code="@_debounceCode">
         <div class="max-w-xs p-2 space-y-2">
             <AutoComplete @bind-Value="_searchValue"
@@ -94,6 +97,7 @@
     @* Example 4: Asynchronous Remote Search Provider *@
     <DemoCard Title="Asynchronous Remote Search Provider"
               Description="Native async SearchProvider with cancellation token support, animated spinner, and automatic cancellation of stale requests."
+              AllowLiveEdit="false"
               Code="@_asyncCode">
         <div class="max-w-md p-2 space-y-2">
             <AutoComplete @bind-Value="_asyncRepoValue"

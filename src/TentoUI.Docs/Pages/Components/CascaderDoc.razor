@@ -1,4 +1,4 @@
-﻿@page "/components/cascader"
+@page "/components/cascader"
 @namespace TentoUI.Docs.Pages.Components
 
 <PageTitle>Cascader - TentoUI</PageTitle>
@@ -17,7 +17,7 @@
                      Controls="@_playgroundControls" />
 
     @* Example 1: Basic Cascader *@
-    <DemoCard Title="Geographic Cascade" Description="Navigate continent, country, and city in adjacent dropdown panels." Code="@_geoCode">
+    <DemoCard Title="Geographic Cascade" Description="Navigate continent, country, and city in adjacent dropdown panels." AllowLiveEdit="false" Code="@_geoCode">
         <div class="max-w-xs p-2 space-y-2">
             <Cascader Options="@_options"
                       @bind-Values="_selectedValues"
@@ -28,7 +28,7 @@
     </DemoCard>
 
     @* Example 2: Category Selector *@
-    <DemoCard Title="Category Hierarchy" Description="Classify items by departmental and subdepartmental categories." Code="@_catCode">
+    <DemoCard Title="Category Hierarchy" Description="Classify items by departmental and subdepartmental categories." AllowLiveEdit="false" Code="@_catCode">
         <div class="max-w-xs p-2 space-y-2">
             <Cascader Options="@_categoryOptions"
                       @bind-Values="_selectedCategory"

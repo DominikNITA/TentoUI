@@ -16,7 +16,7 @@
                      ComponentTag="MarkdownEditor"
                      Controls="@_playgroundControls" />
 
-    <DemoCard Title="Interactive Split-View Markdown Editor" Description="@("Supports two-way @bind-Value and EditForm validation via TentoInputBase.")" Code="@_mdCode">
+    <DemoCard Title="Interactive Split-View Markdown Editor" Description="@("Supports two-way @bind-Value and EditForm validation via TentoInputBase.")" AllowLiveEdit="false" Code="@_mdCode">
         <MarkdownEditor @bind-Value="_content" @bind-Mode="_mode" Rows="7" />
     </DemoCard>
 
@@ -40,6 +40,6 @@
         """;
 
     private const string _mdCode = """
-        <MarkdownEditor Mode="MarkdownEditorMode.Split" Rows="6" Value="# Hello TentoUI" />
+        <MarkdownEditor @bind-Value="_content" @bind-Mode="_mode" Rows="7" />
         """;
 }

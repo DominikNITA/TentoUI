@@ -12,10 +12,23 @@
         </p>
     </div>
 
-    @* Interactive Props Playground *@
-    <PropsPlayground Title="Notification Interactive Playground"
-                     ComponentTag="Button"
-                     Controls="@_playgroundControls" />
+    @* Interactive Service Playground *@
+    <PropsPlayground Title="NotificationOptions Interactive Playground"
+                     ComponentTag="NotificationOptions"
+                     Controls="@_playgroundControls"
+                     CodeGenerator="@GenerateNotificationCode"
+                     OnControlChanged="@StateHasChanged">
+        <PreviewContent>
+            <div class="flex flex-col items-center gap-3">
+                <Button Type="ButtonType.Primary" OnClick="TriggerPlaygroundNotification">
+                    Show @GetControl("Type") Notification (@GetControl("Placement"))
+                </Button>
+                <span class="text-xs text-slate-600 dark:text-slate-400">
+                    Click to dispatch a live notification card via <code class="font-mono">INotificationService.Open</code>
+                </span>
+            </div>
+        </PreviewContent>
+    </PropsPlayground>
 
     @* Example 1: Notification Types *@
     <DemoCard Title="Notification Types" Description="Trigger corner notifications for Success, Info, Warning, and Error events." Code="@_typesCode">
@@ -51,33 +64,70 @@
 @code {
     private readonly List<PropsPlayground.PlaygroundControl> _playgroundControls =
     [
-        new() { Name = "Type", Kind = PropsPlayground.PlaygroundControlKind.Select, CurrentValue = "Primary", DefaultValue = "Primary", Options = ["Primary", "Default", "Dashed"] },
-        new() { Name = "OnClick", Kind = PropsPlayground.PlaygroundControlKind.Text, CurrentValue = "@(() => NotificationService.Success(\"Deployment Finished\", \"All services were verified.\"))", DefaultValue = "" }
+        new() { Name = "Type", Kind = PropsPlayground.PlaygroundControlKind.Select, CurrentValue = "Success", DefaultValue = "Info", Options = ["Success", "Info", "Warning", "Error", "None"] },
+        new() { Name = "Title", Kind = PropsPlayground.PlaygroundControlKind.Text, CurrentValue = "Deployment Finished", DefaultValue = "" },
+        new() { Name = "Description", Kind = PropsPlayground.PlaygroundControlKind.Text, CurrentValue = "All services were verified and deployed.", DefaultValue = "" },
+        new() { Name = "Placement", Kind = PropsPlayground.PlaygroundControlKind.Select, CurrentValue = "TopRight", DefaultValue = "TopRight", Options = ["TopRight", "TopLeft", "BottomRight", "BottomLeft"] },
+        new() { Name = "DurationSeconds", Kind = PropsPlayground.PlaygroundControlKind.Number, CurrentValue = "4.5", DefaultValue = "4.5" }
     ];
+
+    private string GetControl(string name) =>
+        _playgroundControls.FirstOrDefault(c => c.Name == name)?.CurrentValue ?? string.Empty;
+
+    private void TriggerPlaygroundNotification()
+    {
+        var type = Enum.TryParse<NotificationType>(GetControl("Type"), out var t) ? t : NotificationType.Success;
+        var placement = Enum.TryParse<NotificationPlacement>(GetControl("Placement"), out var p) ? p : NotificationPlacement.TopRight;
+        var duration = double.TryParse(GetControl("DurationSeconds"), System.Globalization.NumberStyles.Any, System.Globalization.CultureInfo.InvariantCulture, out var d) ? d : 4.5;
+        NotificationService.Open(new NotificationOptions
+        {
+            Type = type,
+            Title = string.IsNullOrWhiteSpace(GetControl("Title")) ? "Deployment Finished" : GetControl("Title"),
+            Description = GetControl("Description"),
+            Placement = placement,
+            DurationSeconds = duration
+        });
+    }
+
+    private string GenerateNotificationCode(List<PropsPlayground.PlaygroundControl> controls)
+    {
+        var type = GetControl("Type");
+        var title = GetControl("Title").Replace("\"", "\\\"");
+        var desc = GetControl("Description").Replace("\"", "\\\"");
+        var placement = GetControl("Placement");
+        var duration = string.IsNullOrWhiteSpace(GetControl("DurationSeconds")) ? "4.5" : GetControl("DurationSeconds");
+        return $"NotificationService.Open(new NotificationOptions {{ Type = NotificationType.{type}, Title = \"{title}\", Description = \"{desc}\", Placement = NotificationPlacement.{placement}, DurationSeconds = {duration} }});";
+    }
 
     private const string _typesCode = """
         <Button Type="ButtonType.Primary" OnClick="@(() => NotificationService.Success("Deployment Finished", "All services were verified and deployed successfully."))">
             Success Notice
         </Button>
-        <Button Type="ButtonType.Default" OnClick="@(() => NotificationService.Info("New Updates Available", "A new version is available."))">
+        <Button Type="ButtonType.Default" OnClick="@(() => NotificationService.Info("New Updates Available", "A new version of the client library is available."))">
             Info Notice
         </Button>
-        <Button Danger="true" OnClick="@(() => NotificationService.Error("Build Failed", "Compilation timed out."))">
+        <Button Type="ButtonType.Default" OnClick="@(() => NotificationService.Warning("Quota Threshold", "You have used 85% of your storage limit."))">
+            Warning Notice
+        </Button>
+        <Button Danger="true" OnClick="@(() => NotificationService.Error("Build Failed", "Compilation timed out after 300 seconds."))">
             Error Notice
         </Button>
         """;
 
     private const string _durationCode = """
-        <Button OnClick="@(() => NotificationService.Info("Security Alert", "A new device logged in.", 10))">
+        <Button OnClick="@(() => NotificationService.Info("Security Alert", "A new device logged in from Frankfurt, Germany.", 10))">
             10-Second Notice
         </Button>
         """;
 
     private readonly ApiProp[] _serviceProps =
     [
-        new("Success", "Opens green success notification card with title and body.", "void (string title, string description, double? duration = 4.5)", "-"),
-        new("Info", "Opens blue informational notification card.", "void (string title, string description, double? duration = 4.5)", "-"),
-        new("Warning", "Opens amber warning notification card.", "void (string title, string description, double? duration = 4.5)", "-"),
-        new("Error", "Opens red error notification card.", "void (string title, string description, double? duration = 4.5)", "-")
+        new("Success", "Opens green success notification card with title and body.", "NotificationItem (string title, string? description = null, double duration = 4.5, NotificationPlacement placement = TopRight, Action? onClose = null)", "-"),
+        new("Info", "Opens blue informational notification card.", "NotificationItem (string title, string? description = null, double duration = 4.5, NotificationPlacement placement = TopRight, Action? onClose = null)", "-"),
+        new("Warning", "Opens amber warning notification card.", "NotificationItem (string title, string? description = null, double duration = 4.5, NotificationPlacement placement = TopRight, Action? onClose = null)", "-"),
+        new("Error", "Opens red error notification card.", "NotificationItem (string title, string? description = null, double duration = 4.5, NotificationPlacement placement = TopRight, Action? onClose = null)", "-"),
+        new("Open", "Opens a notification configured via NotificationOptions.", "NotificationItem (NotificationOptions options)", "-"),
+        new("Close", "Closes an active notification by its key.", "void (string key)", "-"),
+        new("Destroy", "Dismisses all active notifications.", "void ()", "-")
     ];
 }

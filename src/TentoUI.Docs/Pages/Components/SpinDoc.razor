@@ -33,7 +33,7 @@
     </DemoCard>
 
     @* Example 3: Container Loading Overlay *@
-    <DemoCard Title="Container Overlay" Description="Wrap cards, forms, or data views to display a blurred loading backdrop." Code="@_containerCode">
+    <DemoCard Title="Container Overlay" Description="Wrap cards, forms, or data views to display a blurred loading backdrop." AllowLiveEdit="false" Code="@_containerCode">
         <div class="space-y-4 max-w-lg">
             <Button Type="ButtonType.Default" OnClick="() => _spinning = !_spinning">
                 Toggle Loading (@(_spinning ? "Stop" : "Start"))

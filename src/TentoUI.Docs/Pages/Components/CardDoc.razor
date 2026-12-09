@@ -1,4 +1,4 @@
-﻿@page "/components/card"
+@page "/components/card"
 @namespace TentoUI.Docs.Pages.Components
 @inject IMessageService MessageService
 
@@ -219,36 +219,72 @@
         """;
 
     private const string _kpiCode = """
-        <Card Hoverable="true">
-            <div class="flex items-start justify-between">
-                <div>
-                    <span class="text-xs text-slate-600 dark:text-slate-400 uppercase">Total Revenue</span>
-                    <div class="text-2xl font-bold mt-1">$142,850</div>
-                    <span class="text-xs font-semibold text-emerald-600">+14.2% from last month</span>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 max-w-2xl">
+            <Card Hoverable="true">
+                <div class="flex items-start justify-between">
+                    <div>
+                        <span class="text-xs font-medium text-slate-600 dark:text-slate-400 uppercase tracking-wider">Total Revenue</span>
+                        <div class="text-2xl font-bold text-slate-900 dark:text-white mt-1">$142,850</div>
+                        <div class="flex items-center gap-1.5 mt-2 text-xs font-semibold text-emerald-600 dark:text-emerald-400">
+                            <Icon Name="@IconNames.ArrowUp" Size="12" />
+                            <span>+14.2% from last month</span>
+                        </div>
+                    </div>
+                    <div class="w-10 h-10 rounded-xl bg-primary-50 dark:bg-primary-950/60 text-primary-600 dark:text-primary-400 flex items-center justify-center shrink-0">
+                        <Icon Name="@IconNames.Sparkles" Size="20" />
+                    </div>
                 </div>
-                <div class="w-10 h-10 rounded-xl bg-primary-50 text-primary-600 flex items-center justify-center">
-                    <Icon Name="@IconNames.Sparkles" Size="20" />
+            </Card>
+            <Card Hoverable="true">
+                <div class="flex items-start justify-between">
+                    <div>
+                        <span class="text-xs font-medium text-slate-600 dark:text-slate-400 uppercase tracking-wider">Active Deployments</span>
+                        <div class="text-2xl font-bold text-slate-900 dark:text-white mt-1">1,429</div>
+                        <div class="flex items-center gap-1.5 mt-2 text-xs font-semibold text-emerald-600 dark:text-emerald-400">
+                            <Icon Name="@IconNames.CheckCircle" Size="12" />
+                            <span>99.98% uptime SLA</span>
+                        </div>
+                    </div>
+                    <div class="w-10 h-10 rounded-xl bg-emerald-50 dark:bg-emerald-950/60 text-emerald-600 dark:text-emerald-400 flex items-center justify-center shrink-0">
+                        <Icon Name="@IconNames.Settings" Size="20" />
+                    </div>
                 </div>
-            </div>
-        </Card>
+            </Card>
+        </div>
         """;
 
     private const string _coverCode = """
-        <Card Hoverable="true">
-            <Cover>
-                <div class="h-36 bg-gradient-to-br from-indigo-500 to-pink-500 flex items-center justify-center text-white font-bold">
-                    Design Assets
-                </div>
-            </Cover>
-            <ChildContent>
-                <h4 class="font-bold text-sm">TentoUI Component Kit</h4>
-                <p class="text-xs text-slate-500 mt-1">Vector icons and design tokens.</p>
-            </ChildContent>
-            <Actions>
-                <button class="flex-1 py-2.5 text-xs text-primary-600 font-medium">Collect</button>
-                <button class="flex-1 py-2.5 text-xs text-slate-600 font-medium">Preview</button>
-            </Actions>
-        </Card>
+        <div class="max-w-xs">
+            <Card Hoverable="true">
+                <Cover>
+                    <div class="h-36 bg-linear-to-br from-indigo-500 via-purple-500 to-pink-500 flex items-center justify-center text-white">
+                        <div class="text-center">
+                            <Icon Name="@IconNames.Folder" Size="36" Class="mx-auto opacity-90 mb-1" />
+                            <span class="text-xs font-semibold tracking-wide uppercase">Design Assets</span>
+                        </div>
+                    </div>
+                </Cover>
+                <ChildContent>
+                    <div class="flex items-center justify-between mb-1.5">
+                        <h4 class="font-bold text-slate-900 dark:text-white text-sm">TentoUI Component Kit</h4>
+                        <span class="text-xs font-semibold text-primary-600">$49</span>
+                    </div>
+                    <p class="text-xs text-slate-500 dark:text-slate-400 leading-relaxed">
+                        Vector icons, token palettes, and production-ready Blazor WebAssembly components.
+                    </p>
+                </ChildContent>
+                <Actions>
+                    <button type="button" class="flex-1 py-2.5 flex items-center justify-center gap-1.5 text-xs font-medium text-primary-600 hover:bg-primary-50 dark:hover:bg-primary-950/40 transition-colors">
+                        <Icon Name="@IconNames.Check" Size="14" />
+                        <span>Collect</span>
+                    </button>
+                    <button type="button" class="flex-1 py-2.5 flex items-center justify-center gap-1.5 text-xs font-medium text-slate-600 dark:text-slate-300 hover:bg-slate-100/50 dark:hover:bg-slate-800/50 transition-colors">
+                        <Icon Name="@IconNames.ExternalLink" Size="14" />
+                        <span>Preview</span>
+                    </button>
+                </Actions>
+            </Card>
+        </div>
         """;
 
     private const string _metaCode = """

@@ -1,4 +1,4 @@
-﻿@page "/components/calendar"
+@page "/components/calendar"
 @namespace TentoUI.Docs.Pages.Components
 @inject IMessageService MessageService
 
@@ -11,11 +11,6 @@
             Container displaying date data in month grid form, supporting month navigation, day selection, event markers, custom cell templates, and ContextMenu integration.
         </p>
     </div>
-
-    @* Interactive Props Playground *@
-    <PropsPlayground Title="Calendar Interactive Playground"
-                     ComponentTag="Calendar"
-                     Controls="@_playgroundControls" />
 
     @* Example 1: Basic Calendar *@
     <DemoCard Title="Basic Calendar" Description="Full month grid view with two-way date binding and date click notification." Code="@_basicCode">
@@ -34,6 +29,7 @@
     @* Example 2: Event Schedule with Custom Cell Template *@
     <DemoCard Title="Schedule &amp; Event Badges"
               Description="Render event badges, meetings, and deadlines inside date cells using DateCellTemplate."
+              AllowLiveEdit="false"
               Code="@_eventsCode">
         <div class="max-w-2xl mx-auto space-y-3">
             <div class="bg-white dark:bg-slate-900 rounded-lg border border-slate-200 dark:border-slate-800 overflow-hidden shadow-sm">
@@ -60,6 +56,7 @@
     @* Example 3: ContextMenu Integration *@
     <DemoCard Title="ContextMenu Integration"
               Description="Right-click anywhere on the calendar container to trigger contextual date actions."
+              AllowLiveEdit="false"
               Code="@_contextCode">
         <div class="max-w-xl mx-auto space-y-3">
             <p class="text-xs text-slate-600 dark:text-slate-400">Right-click on the calendar below to open the contextual action menu.</p>
@@ -76,11 +73,6 @@
 </div>
 
 @code {
-    private readonly List<PropsPlayground.PlaygroundControl> _playgroundControls =
-    [
-        new() { Name = "Mode", Kind = PropsPlayground.PlaygroundControlKind.Select, CurrentValue = "Month", DefaultValue = "Month", Options = ["Month", "Year"] }
-    ];
-
     private DateOnly _selectedDate = DateOnly.FromDateTime(DateTime.Today);
     private DateOnly _contextDate = DateOnly.FromDateTime(DateTime.Today);
     private DateOnly _scheduleMonth = new(DateTime.Today.Year, DateTime.Today.Month, 1);

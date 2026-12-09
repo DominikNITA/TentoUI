@@ -20,6 +20,7 @@
     @* Example 1: Standard Button Upload *@
     <DemoCard Title="Basic Button Upload"
               Description="Standard file picker button with file list display and remove actions."
+              AllowLiveEdit="false"
               Code="@_buttonCode">
         <div class="max-w-md p-2 space-y-3">
             <Upload ButtonText="Select Documentation Files"
@@ -32,6 +33,7 @@
     @* Example 2: Drag & Drop DropZone *@
     <DemoCard Title="Drag and Drop (DropZone)"
               Description="Full-width interactive drop area supporting click to browse or drag-and-drop file attachment."
+              AllowLiveEdit="false"
               Code="@_dropzoneCode">
         <div class="max-w-lg p-2 space-y-3">
             <Upload DragDrop="true"
@@ -46,6 +48,7 @@
     @* Example 3: File Type & Size Constraints *@
     <DemoCard Title="Restricted Formats &amp; Size Limit"
               Description="Restricts selection to specific MIME types or extensions and enforces a maximum file size threshold."
+              AllowLiveEdit="false"
               Code="@_restrictedCode">
         <div class="max-w-md p-2 space-y-3">
             <Upload Accept="image/png,image/jpeg,.pdf"
@@ -58,6 +61,7 @@
     @* Example 4: Advanced FileDropzone with Image Thumbnails & Progress *@
     <DemoCard Title="Advanced FileDropzone with Thumbnails"
               Description="Full-featured dropzone with client-side image thumbnail previews, file size formatting, and upload progress visualization."
+              AllowLiveEdit="false"
               Code="@_fileDropzoneCode">
         <div class="max-w-xl p-2">
             <FileDropzone Multiple="true"

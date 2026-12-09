@@ -1,4 +1,4 @@
-﻿@page "/components/anchor"
+@page "/components/anchor"
 @page "/v1.0/components/anchor"
 @page "/v0.9/components/anchor"
 @page "/next/components/anchor"
@@ -13,11 +13,6 @@
             In-page table-of-contents navigation with active indicator bar and hierarchical <code class="font-mono text-primary-600 dark:text-primary-400">AnchorLink</code> items for jumping between document sections.
         </p>
     </div>
-
-    @* Interactive Props Playground *@
-    <PropsPlayground Title="Anchor Interactive Playground"
-                     ComponentTag="Anchor"
-                     Controls="@_playgroundControls" />
 
     <!-- Interactive Split-Pane Document + Anchor Sidebar -->
     <DemoCard Title="Document Navigation with Nested AnchorLinks"
@@ -87,11 +82,6 @@
 </div>
 
 @code {
-    private readonly List<PropsPlayground.PlaygroundControl> _playgroundControls =
-    [
-        new() { Name = "ActiveHref", Kind = PropsPlayground.PlaygroundControlKind.Select, CurrentValue = "#basic", DefaultValue = "", Options = ["#basic", "#api", "#examples"] }
-    ];
-
     private const string _anchorCode = """
         <div class="grid grid-cols-1 md:grid-cols-12 gap-6 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-950/50 p-4">
             <div class="md:col-span-4 border-b md:border-b-0 md:border-r border-slate-200 dark:border-slate-800 pr-4">

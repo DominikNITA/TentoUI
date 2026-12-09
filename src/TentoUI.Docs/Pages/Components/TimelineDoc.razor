@@ -11,11 +11,6 @@
         </p>
     </div>
 
-    @* Interactive Props Playground *@
-    <PropsPlayground Title="Timeline Interactive Playground"
-                     ComponentTag="Timeline"
-                     Controls="@_playgroundControls" />
-
     @* Example 1: Basic Timeline *@
     <DemoCard Title="Basic Timeline" Description="Sequential list of operational milestones with date labels." Code="@_basicCode">
         <div class="p-4">
@@ -40,16 +35,11 @@
         </div>
     </DemoCard>
 
-    <ApiTable Title="Timeline Properties" Properties="@_timelineProps" />
+    <ApiTable Title="Timeline Properties" ComponentType="@typeof(Timeline)" />
     <ApiTable Title="TimelineItem Properties" Properties="@_itemProps" />
 </div>
 
 @code {
-    private readonly List<PropsPlayground.PlaygroundControl> _playgroundControls =
-    [
-        new() { Name = "Content", Kind = PropsPlayground.PlaygroundControlKind.Text, CurrentValue = "<TimelineItem Color=\"green\" Label=\"2026-10-28\">Released TentoUI v1.0.0 on NuGet</TimelineItem>\n<TimelineItem Color=\"purple\" Label=\"2026-10-20\">Completed 40+ accessible UI components</TimelineItem>\n<TimelineItem Color=\"gray\" Label=\"2026-10-01\">Extracted standalone repository</TimelineItem>", DefaultValue = "", IsChildContent = true }
-    ];
-
     private const string _basicCode = """
         <Timeline>
             <TimelineItem Color="green" Label="2026-10-28">Released TentoUI v1.0.0 on NuGet</TimelineItem>
@@ -61,18 +51,12 @@
     private const string _coloredCode = """
         <Timeline>
             <TimelineItem Color="green">Production deployment verified and active</TimelineItem>
-            <TimelineItem Color="green">Database migration executed</TimelineItem>
+            <TimelineItem Color="green">Database migration script executed (0 errors)</TimelineItem>
             <TimelineItem Color="amber">Integration tests finished with 1 warning</TimelineItem>
             <TimelineItem Color="red">Initial SSL handshake timeout (resolved)</TimelineItem>
+            <TimelineItem Color="blue">GitHub Actions runner triggered</TimelineItem>
         </Timeline>
         """;
-
-    private readonly ApiTable.ApiProp[] _timelineProps =
-    [
-        new("Mode", "Node alignment mode (Left, Alternate, Right).", "TimelineMode", "TimelineMode.Left"),
-        new("Reverse", "Whether to reverse chronological order of events.", "bool", "false"),
-        new("ChildContent", "TimelineItem children.", "RenderFragment?", "null")
-    ];
 
     private readonly ApiTable.ApiProp[] _itemProps =
     [

@@ -111,6 +111,17 @@ public static class MarkupComponentRegistry
             return false;
         }
 
+        if (targetType == typeof(float))
+        {
+            if (float.TryParse(rawVal, NumberStyles.Any, CultureInfo.InvariantCulture, out var fVal))
+            {
+                value = fVal;
+                return true;
+            }
+            value = null;
+            return false;
+        }
+
         if (targetType == typeof(decimal))
         {
             if (decimal.TryParse(rawVal, NumberStyles.Any, CultureInfo.InvariantCulture, out var mVal))
@@ -201,6 +212,24 @@ public static class MarkupComponentRegistry
 
         if (targetType == typeof(object))
         {
+            // Support numeric and (int, int) tuple literals (e.g. Masonry Gutter="16" or Gutter="@((24, 12))")
+            var trimmed = rawVal.Trim();
+            if (int.TryParse(trimmed, NumberStyles.Integer, CultureInfo.InvariantCulture, out var intObj))
+            {
+                value = intObj;
+                return true;
+            }
+
+            var tupleCandidate = trimmed.TrimStart('@').Trim('(', ')').Trim();
+            var parts = tupleCandidate.Split(',', StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries);
+            if (parts.Length == 2 &&
+                int.TryParse(parts[0], NumberStyles.Integer, CultureInfo.InvariantCulture, out var first) &&
+                int.TryParse(parts[1], NumberStyles.Integer, CultureInfo.InvariantCulture, out var second))
+            {
+                value = (first, second);
+                return true;
+            }
+
             value = (object)rawVal;
             return true;
         }

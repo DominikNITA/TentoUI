@@ -12,13 +12,8 @@
         </p>
     </div>
 
-    @* Interactive Props Playground *@
-    <PropsPlayground Title="Tour Interactive Playground"
-                     ComponentTag="Tour"
-                     Controls="@_playgroundControls" />
-
     @* Example 1: Targeted Guided Tour *@
-    <DemoCard Title="Targeted Interface Walkthrough" Description="Guide users across concrete DOM targets using CSS selectors (#tour-search, #tour-action, #tour-settings)." Code="@_tourCode">
+    <DemoCard Title="Targeted Interface Walkthrough" Description="Guide users across concrete DOM targets using CSS selectors (#tour-search, #tour-action, #tour-settings)." AllowLiveEdit="false" Code="@_tourCode">
         <div class="p-6 flex flex-col items-center gap-6 w-full">
             <div class="w-full max-w-xl p-4 rounded-xl border border-dashed border-slate-300 dark:border-slate-700 bg-slate-50/50 dark:bg-slate-900/50">
                 <div class="text-xs font-semibold text-slate-500 uppercase tracking-wider mb-3">Mock Application Header</div>
@@ -78,11 +73,6 @@
 </div>
 
 @code {
-    private readonly List<PropsPlayground.PlaygroundControl> _playgroundControls =
-    [
-        new() { Name = "Mask", Kind = PropsPlayground.PlaygroundControlKind.Boolean, CurrentValue = "true", DefaultValue = "true" }
-    ];
-
     private bool _open = false;
     private int _current = 0;
     private bool _openNoMask = false;

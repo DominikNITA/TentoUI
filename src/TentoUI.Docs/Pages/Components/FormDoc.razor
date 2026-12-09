@@ -18,7 +18,7 @@
                      Controls="@_playgroundControls" />
 
     @* Example 1: Vertical Form *@
-    <DemoCard Title="Vertical Form" Description="Standard stacked form layout where labels appear above inputs." Code="@_verticalCode">
+    <DemoCard Title="Vertical Form" Description="Standard stacked form layout where labels appear above inputs." AllowLiveEdit="false" Code="@_verticalCode">
         <div class="max-w-md p-2">
             <Form Model="@_model" Layout="FormLayout.Vertical" OnFinish="HandleFinish">
                 <FormItem Label="Username" Required="true" Help="Unique identity handle">
@@ -42,7 +42,7 @@
     </DemoCard>
 
     @* Example 2: Horizontal Form *@
-    <DemoCard Title="Horizontal Form" Description="Labels and fields aligned side-by-side in columns." Code="@_horizontalCode">
+    <DemoCard Title="Horizontal Form" Description="Labels and fields aligned side-by-side in columns." AllowLiveEdit="false" Code="@_horizontalCode">
         <div class="max-w-lg p-2">
             <Form Model="@_model" Layout="FormLayout.Horizontal" OnFinish="HandleFinish">
                 <FormItem Label="Full Name" Required="true">
@@ -59,7 +59,7 @@
     </DemoCard>
 
     @* Example 3: DataAnnotations Validation *@
-    <DemoCard Title="Validation with DataAnnotations" Description="Automatic integration with EditContext. FormItem displays animated validation alerts directly under fields when invalid." Code="@_validationCode">
+    <DemoCard Title="Validation with DataAnnotations" Description="Automatic integration with EditContext. FormItem displays animated validation alerts directly under fields when invalid." AllowLiveEdit="false" Code="@_validationCode">
         <div class="max-w-md p-2">
             <Form Model="@_validationModel" Layout="FormLayout.Vertical" OnFinish="HandleValidationFinish" OnFinishFailed="HandleValidationFailed">
                 <FormItem Label="Account Handle" For="@(() => _validationModel.Username)" Help="Allowed 3-20 characters">

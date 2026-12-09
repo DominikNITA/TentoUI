@@ -17,7 +17,7 @@
                      Controls="@_playgroundControls" />
 
     @* Example 1: Basic TreeSelect *@
-    <DemoCard Title="Basic TreeSelect" Description="Dropdown picker with nested folder and file tree navigation." Code="@_basicCode">
+    <DemoCard Title="Basic TreeSelect" Description="Dropdown picker with nested folder and file tree navigation." AllowLiveEdit="false" Code="@_basicCode">
         <div class="max-w-xs p-2 space-y-2">
             <TreeSelect TreeData="@_treeData"
                         @bind-Value="_selectedKey"
@@ -28,7 +28,7 @@
     </DemoCard>
 
     @* Example 2: Searchable TreeSelect *@
-    <DemoCard Title="Searchable Tree Nodes" Description="Type keywords to filter matching branch and leaf nodes directly." Code="@_searchCode">
+    <DemoCard Title="Searchable Tree Nodes" Description="Type keywords to filter matching branch and leaf nodes directly." AllowLiveEdit="false" Code="@_searchCode">
         <div class="max-w-xs p-2 space-y-2">
             <TreeSelect TreeData="@_treeData"
                         @bind-Value="_searchKey"

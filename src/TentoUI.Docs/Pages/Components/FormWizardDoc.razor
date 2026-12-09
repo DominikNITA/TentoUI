@@ -21,7 +21,7 @@
                      Controls="@_playgroundControls" />
 
     @* Example 1: Standard Multi-Step Onboarding *@
-    <DemoCard Title="Onboarding Workflow with Async Validation" Description="Navigates through interconnected steps. Advancing from Step 1 validates that the Workspace Name is filled." Code="@_basicWizardCode">
+    <DemoCard Title="Onboarding Workflow with Async Validation" Description="Navigates through interconnected steps. Advancing from Step 1 validates that the Workspace Name is filled." AllowLiveEdit="false" Code="@_basicWizardCode">
         <FormWizard @bind-CurrentStep="_currentStep"
                     BeforeStepChange="HandleBeforeStepChange"
                     OnFinish="HandleFinish">
@@ -95,7 +95,11 @@
 @code {
     private readonly List<PropsPlayground.PlaygroundControl> _playgroundControls =
     [
-        new() { Name = "CurrentStep", Kind = PropsPlayground.PlaygroundControlKind.Number, CurrentValue = "0", DefaultValue = "0" }
+        new() { Name = "HeaderType", Kind = PropsPlayground.PlaygroundControlKind.Select, CurrentValue = "Steps", DefaultValue = "Steps", Options = ["Steps", "Pills", "Progress"] },
+        new() { Name = "ShowNavigation", Kind = PropsPlayground.PlaygroundControlKind.Boolean, CurrentValue = "true", DefaultValue = "true" },
+        new() { Name = "ShowCancel", Kind = PropsPlayground.PlaygroundControlKind.Boolean, CurrentValue = "false", DefaultValue = "false" },
+        new() { Name = "NextText", Kind = PropsPlayground.PlaygroundControlKind.Text, CurrentValue = "Next", DefaultValue = "Next" },
+        new() { Name = "FinishText", Kind = PropsPlayground.PlaygroundControlKind.Text, CurrentValue = "Finish", DefaultValue = "Finish" }
     ];
 
     private int _currentStep = 0;
@@ -142,9 +146,15 @@
 
     private const string _progressWizardCode = """
         <FormWizard HeaderType="WizardHeaderType.Progress" FinishText="Complete Survey">
-            <WizardStep Title="Profile Details">...</WizardStep>
-            <WizardStep Title="Tech Stack Selection">...</WizardStep>
-            <WizardStep Title="Final Feedback">...</WizardStep>
+            <WizardStep Title="Profile Details">
+                <p class="text-xs text-slate-600 dark:text-slate-300">Enter your developer experience and role preferences.</p>
+            </WizardStep>
+            <WizardStep Title="Tech Stack Selection">
+                <p class="text-xs text-slate-600 dark:text-slate-300">Select your preferred backends: .NET 10, PostgreSQL, Tailwind v4.</p>
+            </WizardStep>
+            <WizardStep Title="Final Feedback">
+                <p class="text-xs text-slate-600 dark:text-slate-300">Rate your experience using TentoUI components.</p>
+            </WizardStep>
         </FormWizard>
         """;
 

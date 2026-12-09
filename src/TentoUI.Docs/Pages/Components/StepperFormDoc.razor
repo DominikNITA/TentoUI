@@ -21,7 +21,7 @@
                      Controls="@_playgroundControls" />
 
     @* Example 1: Horizontal Enterprise Onboarding Form *@
-    <DemoCard Title="Horizontal Multi-Step Form with Model Binding" Description="Validates model fields progressively and submits the entire entity on the final step." Code="@_horizontalCode">
+    <DemoCard Title="Horizontal Multi-Step Form with Model Binding" Description="Validates model fields progressively and submits the entire entity on the final step." AllowLiveEdit="false" Code="@_horizontalCode">
         <StepperForm TModel="RegisterModel"
                      Model="@_registerModel"
                      OnValidateStep="ValidateStepAsync"
@@ -167,15 +167,32 @@
 
     private const string _verticalCode = """
         <StepperForm TModel="RegisterModel" Model="@model" Layout="StepperFormLayout.Vertical">
-            <StepperFormStep Title="Basic Info" Icon="info">...</StepperFormStep>
-            <StepperFormStep Title="Billing & Tax" Icon="credit-card">...</StepperFormStep>
+            <StepperFormStep Title="Basic Info" SubTitle="Company identity" Icon="info">
+                <FormItem Label="Legal Entity Name">
+                    <Input Placeholder="Tento Global" />
+                </FormItem>
+            </StepperFormStep>
+            <StepperFormStep Title="Billing & Tax" SubTitle="Payment terms" Icon="credit-card">
+                <FormItem Label="Tax ID (VAT)">
+                    <Input Placeholder="EU-94810294" />
+                </FormItem>
+            </StepperFormStep>
+            <StepperFormStep Title="Review" SubTitle="Submit application" Icon="check-circle">
+                <p class="text-xs text-slate-600 dark:text-slate-300">Ready to complete setup.</p>
+            </StepperFormStep>
         </StepperForm>
         """;
 
     private const string _ghostCode = """
         <StepperForm TModel="RegisterModel" Model="@model" Ghost="true">
-            <StepperFormStep Title="Account" Icon="mail">...</StepperFormStep>
-            <StepperFormStep Title="Confirm" Icon="check-circle">...</StepperFormStep>
+            <StepperFormStep Title="Account" SubTitle="Email" Icon="mail">
+                <FormItem Label="Email Address">
+                    <Input Placeholder="lead@tentoui.com" />
+                </FormItem>
+            </StepperFormStep>
+            <StepperFormStep Title="Confirm" SubTitle="Finish" Icon="check-circle">
+                <p class="text-xs text-slate-600 dark:text-slate-300">Ready to submit without an outer card wrapper.</p>
+            </StepperFormStep>
         </StepperForm>
         """;
 }

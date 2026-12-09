@@ -134,15 +134,17 @@ internal static class MarkupDemoDefaults
         // 6. Rate default score if bound to a variable
         else if (compType == typeof(Rate))
         {
-            if (!node.Attributes.ContainsKey("Value") || !int.TryParse(node.Attributes["Value"], out _))
+            if (!node.Attributes.ContainsKey("Value") ||
+                !double.TryParse(node.Attributes["Value"], System.Globalization.NumberStyles.Any, System.Globalization.CultureInfo.InvariantCulture, out _))
             {
-                builder.AddAttribute(seq++, "Value", 4);
+                builder.AddAttribute(seq++, "Value", 4.0);
             }
         }
         // 7. Slider default value
         else if (compType == typeof(Slider))
         {
-            if (!node.Attributes.ContainsKey("Value") || !double.TryParse(node.Attributes["Value"], out _))
+            if (!node.Attributes.ContainsKey("Value") ||
+                !double.TryParse(node.Attributes["Value"], System.Globalization.NumberStyles.Any, System.Globalization.CultureInfo.InvariantCulture, out _))
             {
                 builder.AddAttribute(seq++, "Value", 35.0);
             }
@@ -179,6 +181,14 @@ internal static class MarkupDemoDefaults
                         Active = i % 5 != 0
                     }).ToList();
                 builder.AddAttribute(seq++, "DataSource", (IEnumerable<object>)dummyData);
+            }
+
+            if (!node.Children.Any(c => c.TagName.Equals("TableColumn", StringComparison.OrdinalIgnoreCase)))
+            {
+                node.Children.Add(new MarkupNode { TagName = "TableColumn", Attributes = new() { ["Title"] = "ID", ["Field"] = "Id", ["Width"] = "80px" } });
+                node.Children.Add(new MarkupNode { TagName = "TableColumn", Attributes = new() { ["Title"] = "Name", ["Field"] = "Name" } });
+                node.Children.Add(new MarkupNode { TagName = "TableColumn", Attributes = new() { ["Title"] = "Department", ["Field"] = "Department" } });
+                node.Children.Add(new MarkupNode { TagName = "TableColumn", Attributes = new() { ["Title"] = "Salary", ["Field"] = "Salary", ["Format"] = "C0", ["Align"] = "Right" } });
             }
         }
         // 10b. CodeBlock default code snippet
@@ -909,6 +919,31 @@ internal static class MarkupDemoDefaults
                     new CommandItem("theme", "Toggle Theme", "Appearance", "Switch dark/light", IconNames.Moon, "Ctrl+J")
                 };
                 builder.AddAttribute(seq++, "Items", (IEnumerable<CommandItem>)cmds);
+            }
+        }
+        // 55. Masonry sample cards fallback
+        else if (compType == typeof(Masonry))
+        {
+            if (node.Children.Count == 0 && string.IsNullOrEmpty(node.TextContent))
+            {
+                var heights = new[] { ("h-24", "Design Tokens"), ("h-36", "Adaptive Grid"), ("h-28", "Dark Mode"), ("h-32", "Zero Hex"), ("h-20", "Fluid Flow"), ("h-28", "WCAG 2.1 AA") };
+                foreach (var (hClass, label) in heights)
+                {
+                    node.Children.Add(new MarkupNode
+                    {
+                        TagName = "div",
+                        Attributes = new() { ["Class"] = $"{hClass} rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 p-3 flex items-center justify-center text-xs font-semibold text-slate-700 dark:text-slate-200 shadow-2xs" },
+                        TextContent = label
+                    });
+                }
+            }
+        }
+        // 56. PageHeader sample defaults
+        else if (compType == typeof(PageHeader))
+        {
+            if (!node.Attributes.ContainsKey("Title"))
+            {
+                builder.AddAttribute(seq++, "Title", "Order #1042");
             }
         }
     }

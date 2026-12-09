@@ -146,4 +146,64 @@ public sealed class DocsInteractivityE2ETests(DocsE2EFixture fixture)
 
         session.AssertNoErrors();
     }
+
+    [Fact]
+    public async Task RateDoc_LiveModifyCode_EditsDecimalValueWithoutErrors()
+    {
+        await using var session = await fixture.CreatePageContextAsync();
+        var page = session.Page;
+
+        await NavigateAndWaitReadyAsync(page, "components/rate");
+
+        var thirdDemo = page.Locator(".tento-demo-card").Nth(2);
+        await thirdDemo.Locator("button:has-text('Modify Code')").ClickAsync();
+        var editor = thirdDemo.Locator("textarea");
+        await Assertions.Expect(editor).ToBeVisibleAsync();
+
+        await editor.FillAsync("<Rate Value=\"3.5\" AllowHalf=\"true\" ReadOnly=\"true\" />");
+        await Assertions.Expect(thirdDemo.Locator(".tento-rate-star")).ToHaveCountAsync(5);
+
+        session.AssertNoErrors();
+    }
+
+    [Fact]
+    public async Task PaginationAndPlaygroundSwitches_RenderRealTotalsAndAccessibleNames()
+    {
+        await using var session = await fixture.CreatePageContextAsync();
+        var page = session.Page;
+
+        await NavigateAndWaitReadyAsync(page, "components/pagination");
+
+        await Assertions.Expect(page.Locator(".tento-props-playground")).ToContainTextAsync("Showing 1 to 10 of 120");
+        await Assertions.Expect(page.Locator(".tento-demo-card").First).ToContainTextAsync("Showing 1 to 10 of 50");
+
+        var switches = page.Locator(".tento-props-playground button[role='switch']");
+        var count = await switches.CountAsync();
+        count.Should().BeGreaterThan(0);
+        for (var i = 0; i < count; i++)
+        {
+            var label = await switches.Nth(i).GetAttributeAsync("aria-label");
+            label.Should().NotBeNullOrWhiteSpace();
+            label.Should().NotBe("Toggle switch");
+        }
+
+        session.AssertNoErrors();
+    }
+
+    [Fact]
+    public async Task MessageAndNotificationPlaygrounds_DispatchLiveFeedbackWithoutErrors()
+    {
+        await using var session = await fixture.CreatePageContextAsync();
+        var page = session.Page;
+
+        await NavigateAndWaitReadyAsync(page, "components/message");
+        await page.Locator(".tento-props-playground button:has-text('Show Success Message')").ClickAsync();
+        await Assertions.Expect(page.Locator("body")).ToContainTextAsync("Operation completed successfully!");
+
+        await NavigateAndWaitReadyAsync(page, "components/notification");
+        await page.Locator(".tento-props-playground button:has-text('Show Success Notification')").ClickAsync();
+        await Assertions.Expect(page.Locator("body")).ToContainTextAsync("Deployment Finished");
+
+        session.AssertNoErrors();
+    }
 }

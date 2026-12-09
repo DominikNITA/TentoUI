@@ -11,6 +11,11 @@
         </p>
     </div>
 
+    @* Interactive Props Playground *@
+    <PropsPlayground Title="Masonry Interactive Playground"
+                     ComponentTag="Masonry"
+                     Controls="@_playgroundControls" />
+
     @* Example 1: Default 3-Column Masonry with Variable-Height Cards *@
     <DemoCard Title="Basic 3-Column Masonry" Description="Variable-height cards flow naturally across three CSS columns without vertical gaps." Code="@_basicCode">
         <div class="p-2">
@@ -62,6 +67,15 @@
 </div>
 
 @code {
+    private readonly List<PropsPlayground.PlaygroundControl> _playgroundControls =
+    [
+        new() { Name = "Columns", Kind = PropsPlayground.PlaygroundControlKind.Number, CurrentValue = "3", DefaultValue = "3" },
+        new() { Name = "Gutter", Kind = PropsPlayground.PlaygroundControlKind.Number, CurrentValue = "16", DefaultValue = "16" },
+        new() { Name = "Sm", Kind = PropsPlayground.PlaygroundControlKind.Number, CurrentValue = "", DefaultValue = "" },
+        new() { Name = "Md", Kind = PropsPlayground.PlaygroundControlKind.Number, CurrentValue = "", DefaultValue = "" },
+        new() { Name = "Lg", Kind = PropsPlayground.PlaygroundControlKind.Number, CurrentValue = "", DefaultValue = "" }
+    ];
+
     private record MasonrySample(string Title, string Category, string Summary, int Height);
 
     private readonly MasonrySample[] _items =
@@ -79,24 +93,49 @@
 
     private const string _basicCode = """
         <Masonry Columns="3">
-            <div class="tento-masonry-item p-4 rounded-xl border bg-white" style="min-height: 110px;">Card 1</div>
-            <div class="tento-masonry-item p-4 rounded-xl border bg-white" style="min-height: 160px;">Card 2</div>
-            <div class="tento-masonry-item p-4 rounded-xl border bg-white" style="min-height: 95px;">Card 3</div>
+            <div class="tento-masonry-item p-4 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-xs" style="min-height: 110px;">
+                <div class="text-sm font-semibold text-slate-900 dark:text-white">Design Tokens</div>
+                <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">Zero-hex CSS variables mapped to Tailwind v4.</p>
+            </div>
+            <div class="tento-masonry-item p-4 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-xs" style="min-height: 150px;">
+                <div class="text-sm font-semibold text-slate-900 dark:text-white">Compact Groups</div>
+                <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">Seamless -1px border overlap for attached inputs and buttons.</p>
+            </div>
+            <div class="tento-masonry-item p-4 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-xs" style="min-height: 95px;">
+                <div class="text-sm font-semibold text-slate-900 dark:text-white">Countdown Timer</div>
+                <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">Tabular numeric ticks powered by PeriodicTimer.</p>
+            </div>
         </Masonry>
         """;
 
     private const string _gutterCode = """
         <Masonry Columns="3" Gutter="@((24, 12))">
-            <div class="tento-masonry-item p-3 rounded-lg bg-slate-50">Item A</div>
-            <div class="tento-masonry-item p-3 rounded-lg bg-slate-50">Item B</div>
-            <div class="tento-masonry-item p-3 rounded-lg bg-slate-50">Item C</div>
+            <div class="tento-masonry-item p-3 rounded-lg bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700" style="min-height: 90px;">
+                <span class="text-xs font-medium text-slate-800 dark:text-slate-200">Design Tokens</span>
+            </div>
+            <div class="tento-masonry-item p-3 rounded-lg bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700" style="min-height: 130px;">
+                <span class="text-xs font-medium text-slate-800 dark:text-slate-200">Compact Groups</span>
+            </div>
+            <div class="tento-masonry-item p-3 rounded-lg bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700" style="min-height: 75px;">
+                <span class="text-xs font-medium text-slate-800 dark:text-slate-200">Countdown Timer</span>
+            </div>
         </Masonry>
         """;
 
     private const string _responsiveCode = """
         <Masonry Columns="1" Sm="2" Md="3" Lg="4" Gutter="16">
-            <div class="tento-masonry-item p-4 rounded-xl border">Responsive Item 1</div>
-            <div class="tento-masonry-item p-4 rounded-xl border">Responsive Item 2</div>
+            <div class="tento-masonry-item p-4 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900" style="min-height: 110px;">
+                <Tag Color="purple">System</Tag>
+                <div class="text-sm font-semibold text-slate-900 dark:text-white mt-2">Design Tokens</div>
+            </div>
+            <div class="tento-masonry-item p-4 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900" style="min-height: 150px;">
+                <Tag Color="purple">Layout</Tag>
+                <div class="text-sm font-semibold text-slate-900 dark:text-white mt-2">Compact Groups</div>
+            </div>
+            <div class="tento-masonry-item p-4 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900" style="min-height: 95px;">
+                <Tag Color="purple">Data Display</Tag>
+                <div class="text-sm font-semibold text-slate-900 dark:text-white mt-2">Countdown Timer</div>
+            </div>
         </Masonry>
         """;
 }

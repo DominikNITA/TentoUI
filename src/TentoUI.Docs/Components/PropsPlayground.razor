@@ -22,7 +22,14 @@
     <div class="grid grid-cols-1 lg:grid-cols-12 divide-y lg:divide-y-0 lg:divide-x divide-slate-100 dark:divide-slate-800">
         @* Live Preview Stage *@
         <div class="lg:col-span-7 p-8 flex flex-col items-center justify-center min-h-[180px] bg-slate-50/40 dark:bg-slate-950/40">
-            <TentoMarkupRenderer @key="GeneratedMarkup" Markup="@GeneratedMarkup" />
+            @if (PreviewContent != null)
+            {
+                @PreviewContent
+            }
+            else
+            {
+                <TentoMarkupRenderer @key="GeneratedMarkup" Markup="@GeneratedMarkup" />
+            }
         </div>
 
         @* Controls Panel *@
@@ -40,7 +47,8 @@
                         </label>
                         @if (ctrl.Kind == PlaygroundControlKind.Boolean)
                         {
-                            <Switch Checked="@(string.Equals(ctrl.CurrentValue, "true", StringComparison.OrdinalIgnoreCase))"
+                            <Switch AriaLabel="@ctrl.Name"
+                                    Checked="@(string.Equals(ctrl.CurrentValue, "true", StringComparison.OrdinalIgnoreCase))"
                                     CheckedChanged="@(val => UpdateControl(ctrl, val ? "true" : "false"))" />
                         }
                         else if (ctrl.Kind == PlaygroundControlKind.Select && ctrl.Options != null)
@@ -97,11 +105,19 @@
     [Parameter] public string Title { get; set; } = "Interactive Props Playground";
     [Parameter] public string ComponentTag { get; set; } = "Button";
     [Parameter] public System.Collections.Generic.List<PlaygroundControl>? Controls { get; set; }
+    [Parameter] public RenderFragment? PreviewContent { get; set; }
+    [Parameter] public Func<System.Collections.Generic.List<PlaygroundControl>, string>? CodeGenerator { get; set; }
+    [Parameter] public EventCallback OnControlChanged { get; set; }
 
     public string GeneratedMarkup
     {
         get
         {
+            if (CodeGenerator != null)
+            {
+                return CodeGenerator(Controls ?? new System.Collections.Generic.List<PlaygroundControl>());
+            }
+
             if (Controls == null || Controls.Count == 0)
             {
                 return $"<{ComponentTag} />";
@@ -137,9 +153,13 @@
         }
     }
 
-    private void UpdateControl(PlaygroundControl ctrl, string val)
+    private async Task UpdateControl(PlaygroundControl ctrl, string val)
     {
         ctrl.CurrentValue = val;
+        if (OnControlChanged.HasDelegate)
+        {
+            await OnControlChanged.InvokeAsync();
+        }
         StateHasChanged();
     }
 

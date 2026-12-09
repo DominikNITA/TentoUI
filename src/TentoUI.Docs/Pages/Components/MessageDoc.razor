@@ -12,10 +12,23 @@
         </p>
     </div>
 
-    @* Interactive Props Playground *@
-    <PropsPlayground Title="Message Interactive Playground"
-                     ComponentTag="Button"
-                     Controls="@_playgroundControls" />
+    @* Interactive Service Playground *@
+    <PropsPlayground Title="MessageOptions Interactive Playground"
+                     ComponentTag="MessageOptions"
+                     Controls="@_playgroundControls"
+                     CodeGenerator="@GenerateMessageCode"
+                     OnControlChanged="@StateHasChanged">
+        <PreviewContent>
+            <div class="flex flex-col items-center gap-3">
+                <Button Type="ButtonType.Primary" OnClick="TriggerPlaygroundMessage">
+                    Show @GetControl("Type") Message
+                </Button>
+                <span class="text-xs text-slate-600 dark:text-slate-400">
+                    Click to dispatch a live toast via <code class="font-mono">IMessageService.Open</code>
+                </span>
+            </div>
+        </PreviewContent>
+    </PropsPlayground>
 
     @* Example 1: Message Types *@
     <DemoCard Title="Message Types" Description="Trigger toasts for Success, Info, Warning, and Error outcomes." Code="@_typesCode">
@@ -51,9 +64,34 @@
 @code {
     private readonly List<PropsPlayground.PlaygroundControl> _playgroundControls =
     [
-        new() { Name = "Type", Kind = PropsPlayground.PlaygroundControlKind.Select, CurrentValue = "Primary", DefaultValue = "Primary", Options = ["Primary", "Default", "Dashed"] },
-        new() { Name = "OnClick", Kind = PropsPlayground.PlaygroundControlKind.Text, CurrentValue = "@(() => MessageService.Success(\"Operation completed successfully!\"))", DefaultValue = "" }
+        new() { Name = "Type", Kind = PropsPlayground.PlaygroundControlKind.Select, CurrentValue = "Success", DefaultValue = "Info", Options = ["Success", "Info", "Warning", "Error", "Loading"] },
+        new() { Name = "Content", Kind = PropsPlayground.PlaygroundControlKind.Text, CurrentValue = "Operation completed successfully!", DefaultValue = "" },
+        new() { Name = "DurationSeconds", Kind = PropsPlayground.PlaygroundControlKind.Number, CurrentValue = "3", DefaultValue = "3" }
     ];
+
+    private string GetControl(string name) =>
+        _playgroundControls.FirstOrDefault(c => c.Name == name)?.CurrentValue ?? string.Empty;
+
+    private void TriggerPlaygroundMessage()
+    {
+        var type = Enum.TryParse<MessageType>(GetControl("Type"), out var parsed) ? parsed : MessageType.Success;
+        var content = GetControl("Content");
+        var duration = double.TryParse(GetControl("DurationSeconds"), System.Globalization.NumberStyles.Any, System.Globalization.CultureInfo.InvariantCulture, out var d) ? d : 3.0;
+        MessageService.Open(new MessageOptions
+        {
+            Type = type,
+            Content = string.IsNullOrWhiteSpace(content) ? "Operation completed successfully!" : content,
+            DurationSeconds = duration
+        });
+    }
+
+    private string GenerateMessageCode(List<PropsPlayground.PlaygroundControl> controls)
+    {
+        var type = GetControl("Type");
+        var content = GetControl("Content").Replace("\"", "\\\"");
+        var duration = GetControl("DurationSeconds");
+        return $"MessageService.Open(new MessageOptions {{ Type = MessageType.{type}, Content = \"{content}\", DurationSeconds = {(string.IsNullOrWhiteSpace(duration) ? "3" : duration)} }});";
+    }
 
     private const string _typesCode = """
         <Button Type="ButtonType.Primary" OnClick="@(() => MessageService.Success("Operation completed successfully!"))">
@@ -78,9 +116,12 @@
 
     private readonly ApiProp[] _props =
     [
-        new("Success", "Displays a green success toast icon and message.", "void (string content, double? duration = 3)", "-"),
-        new("Info", "Displays a blue informational toast.", "void (string content, double? duration = 3)", "-"),
-        new("Warning", "Displays an amber warning toast.", "void (string content, double? duration = 3)", "-"),
-        new("Error", "Displays a red error toast.", "void (string content, double? duration = 3)", "-")
+        new("Success", "Displays a green success toast icon and message.", "IMessageRef (string content, double durationSeconds = 3, Action? onClose = null)", "-"),
+        new("Info", "Displays a blue informational toast.", "IMessageRef (string content, double durationSeconds = 3, Action? onClose = null)", "-"),
+        new("Warning", "Displays an amber warning toast.", "IMessageRef (string content, double durationSeconds = 3, Action? onClose = null)", "-"),
+        new("Error", "Displays a red error toast.", "IMessageRef (string content, double durationSeconds = 3, Action? onClose = null)", "-"),
+        new("Loading", "Displays a spinner toast (defaults to manual dismiss).", "IMessageRef (string content, double durationSeconds = 0, Action? onClose = null)", "-"),
+        new("Open", "Displays a toast configured via MessageOptions.", "IMessageRef (MessageOptions options)", "-"),
+        new("Destroy", "Dismisses all currently active toast messages.", "void ()", "-")
     ];
 }

@@ -20,6 +20,7 @@
     @* Example 1: Basic Expandable Tree *@
     <DemoCard Title="Basic Tree &amp; Node Selection"
               Description="Expandable tree structure with click-to-select and active highlight."
+              AllowLiveEdit="false"
               Code="@_basicCode">
         <div class="max-w-sm p-3 rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 space-y-3">
             <Tree Data="@_treeData"
@@ -34,6 +35,7 @@
     @* Example 2: Checkable Tree *@
     <DemoCard Title="Checkable Tree with Batch Selection"
               Description="Includes checkbox controls for selecting single or multiple branches and leaves."
+              AllowLiveEdit="false"
               Code="@_checkableCode">
         <div class="max-w-sm p-3 rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 space-y-3">
             <Tree Data="@_roleTreeData"
@@ -49,6 +51,7 @@
     @* Example 3: Searchable Tree *@
     <DemoCard Title="Searchable Tree with Auto-Expand"
               Description="Search input dynamically filters matching nodes and automatically expands ancestor folders."
+              AllowLiveEdit="false"
               Code="@_searchCode">
         <div class="max-w-sm p-3 rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900">
             <Tree Data="@_codebaseTree"
@@ -60,6 +63,7 @@
     @* Example 4: Tree with Connecting Lines *@
     <DemoCard Title="Connecting Guide Lines"
               Description="Renders visual dashed tree connectors between parent branches and child nodes."
+              AllowLiveEdit="false"
               Code="@_linesCode">
         <div class="max-w-sm p-3 rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900">
             <Tree Data="@_orgChartTree" ShowLine="true" />

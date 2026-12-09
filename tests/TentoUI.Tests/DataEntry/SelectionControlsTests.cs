@@ -48,7 +48,8 @@ public class SelectionControlsTests : BunitContext
             .AddChildContent("Remember me"));
 
         var input = cut.Find("input[type='checkbox']");
-        input.GetAttribute("aria-checked").Should().Be("false");
+        input.HasAttribute("checked").Should().BeFalse();
+        input.HasAttribute("aria-checked").Should().BeFalse();
 
         input.Change(true);
         isChecked.Should().BeTrue();
@@ -71,8 +72,8 @@ public class SelectionControlsTests : BunitContext
 
         var inputs = cut.FindAll("input[type='checkbox']");
         inputs.Count.Should().Be(2);
-        inputs[0].GetAttribute("aria-checked").Should().Be("true");
-        inputs[1].GetAttribute("aria-checked").Should().Be("false");
+        inputs[0].HasAttribute("checked").Should().BeTrue();
+        inputs[1].HasAttribute("checked").Should().BeFalse();
 
         // Toggle second
         inputs[1].Change(true);

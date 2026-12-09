@@ -66,13 +66,16 @@ public class InteractionAccessibilityStressTests : BunitContext
         items.Should().HaveCount(3);
 
         items[0].GetAttribute("tabindex").Should().Be("-1");
-        items[0].GetAttribute("aria-selected").Should().Be("false");
+        items[0].GetAttribute("aria-current").Should().BeNull();
+        items[0].HasAttribute("aria-selected").Should().BeFalse();
 
         items[1].GetAttribute("tabindex").Should().Be("0");
-        items[1].GetAttribute("aria-selected").Should().Be("true");
+        items[1].GetAttribute("aria-current").Should().Be("page");
+        items[1].HasAttribute("aria-selected").Should().BeFalse();
 
         items[2].GetAttribute("tabindex").Should().Be("-1");
-        items[2].GetAttribute("aria-selected").Should().Be("false");
+        items[2].GetAttribute("aria-current").Should().BeNull();
+        items[2].HasAttribute("aria-selected").Should().BeFalse();
     }
 
     [Fact]

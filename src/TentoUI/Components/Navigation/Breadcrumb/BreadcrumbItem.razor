@@ -41,9 +41,14 @@
 @code {
     [CascadingParameter] private Breadcrumb? ParentBreadcrumb { get; set; }
 
+    /// <summary>Gets or sets the navigation URL when rendered as an anchor link.</summary>
     [Parameter] public string? Href { get; set; }
+    /// <summary>Gets or sets whether the BreadcrumbItem is last.</summary>
     [Parameter] public bool IsLast { get; set; }
+    /// <summary>Gets or sets the icon rendered within the BreadcrumbItem.</summary>
     [Parameter] public RenderFragment? Icon { get; set; }
+    /// <summary>Gets or sets the event callback invoked on click in the BreadcrumbItem.</summary>
     [Parameter] public EventCallback<MouseEventArgs> OnClick { get; set; }
+    /// <summary>Gets or sets the child content rendered inside the BreadcrumbItem.</summary>
     [Parameter] public RenderFragment? ChildContent { get; set; }
 }

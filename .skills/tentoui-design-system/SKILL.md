@@ -92,13 +92,28 @@ var builder = WebAssemblyHostBuilder.CreateDefault(args);
 builder.Services.AddTentoUI(theme =>
 {
     theme.PrimaryColor = "#2563eb";
-    theme.DarkPrimaryColor = "#3b82f6";
+    theme.Dark.PrimaryColor = "#3b82f6";
     theme.SuccessColor = "#10b981";
     theme.WarningColor = "#f59e0b";
     theme.ErrorColor = "#ef4444";
     theme.BorderRadius = "8px";
     theme.FontFamily = "'Inter', system-ui, sans-serif";
 });
+```
+
+Or parse a `DESIGN.md` file directly using the built-in `DesignTokensParser` / `TentoTheme.FromDesignMarkdown(...)` API (supports YAML frontmatter, root scalar keys, bullet-list Markdown, and prose/Stitch formats):
+
+```csharp
+var designMd = File.ReadAllText("DESIGN.md");
+if (DesignTokensParser.TryParse(designMd, out var tokens, out var error, out var warnings))
+{
+    var theme = tokens.ToTentoTheme();
+    builder.Services.AddTentoUI(theme);
+}
+
+// Or shorthand:
+var quickTheme = TentoTheme.FromDesignMarkdown(designMd);
+builder.Services.AddTentoUI(quickTheme);
 ```
 
 ### 2. Provider Hierarchy in `MainLayout.razor`
@@ -176,7 +191,7 @@ Create domain components (e.g. `MetricCard.razor`) that standardize headers, bad
     [Parameter] public RenderFragment? HeaderAction { get; set; }
     [Parameter] public RenderFragment? FooterContent { get; set; }
 
-    private string ComputedCardClasses => CssBuilder.Default("shadow-xs hover:border-primary-400 transition-colors")
+    private string ComputedCardClasses => new CssBuilder("shadow-xs hover:border-primary-400 transition-colors")
         .AddClass(Class)
         .Build();
 }
@@ -189,6 +204,7 @@ Subclass base components for reusable presets:
 ```csharp
 // Shared/Components/PrimaryConfirmButton.cs
 using Microsoft.AspNetCore.Components;
+using Microsoft.AspNetCore.Components.Web;
 using TentoUI;
 
 namespace MyProject.Shared.Components;
@@ -207,9 +223,9 @@ public class PrimaryConfirmButton : Button
     [Inject]
     public IMessageService MessageService { get; set; } = default!;
 
-    protected override async Task OnClickAsync()
+    protected override async Task HandleClickAsync(MouseEventArgs e)
     {
-        await base.OnClickAsync();
+        await base.HandleClickAsync(e);
         MessageService.Success(ConfirmMessage);
     }
 }
@@ -225,7 +241,8 @@ Standardize form items with collision-free `<NumberInput>`:
 
 <FormItem Label="@Label" Required="@Required">
     <NumberInput TValue="decimal?"
-                 @bind-Value="Value"
+                 Value="@Value"
+                 ValueChanged="@ValueChanged"
                  Min="0"
                  Step="0.01"
                  Placeholder="@Placeholder"
@@ -292,18 +309,22 @@ Standardize form items with collision-free `<NumberInput>`:
     <!-- Metric Cards Grid using TentoUI.Card extension -->
     <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         <MetricCard Title="Total Invoiced" Subtitle="Current Fiscal Month">
-            <Statistic Value="128450" PrefixText="$" Precision="0" />
-            <span slot="FooterContent">
+            <ChildContent>
+                <Statistic Value="128450" PrefixText="$" Precision="0" />
+            </ChildContent>
+            <FooterContent>
                 <span>+12.4% vs benchmark</span>
-                <Tag Color="green">+12.4%</Tag>
-            </span>
+                <Tag TagColor="TagColor.Success">+12.4%</Tag>
+            </FooterContent>
         </MetricCard>
 
         <MetricCard Title="Pending Review" Subtitle="Awaiting Approval">
-            <Statistic Value="14" />
-            <span slot="FooterContent">
+            <ChildContent>
+                <Statistic Value="14" />
+            </ChildContent>
+            <FooterContent>
                 <span>Requires finance lead sign-off</span>
-            </span>
+            </FooterContent>
         </MetricCard>
     </div>
 </div>

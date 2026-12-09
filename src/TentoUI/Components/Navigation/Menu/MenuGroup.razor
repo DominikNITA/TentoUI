@@ -14,6 +14,8 @@
 </div>
 
 @code {
+    /// <summary>Gets or sets the title text displayed by the MenuGroup.</summary>
     [Parameter] public string? Title { get; set; }
+    /// <summary>Gets or sets the child content rendered inside the MenuGroup.</summary>
     [Parameter] public RenderFragment? ChildContent { get; set; }
 }

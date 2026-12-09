@@ -1,4 +1,5 @@
 @namespace TentoUI
+@using System.Globalization
 @using TentoUI.Configuration
 
 <CascadingValue Value="@MergedContext" IsFixed="false">
@@ -32,6 +33,26 @@
     private TentoConfigContext MergedContext => ParentContext is not null
         ? ParentContext with { Locale = EffectiveLocale }
         : new TentoConfigContext(new TentoTheme(), false, ComponentSize.Middle, Direction.Ltr, Locale: EffectiveLocale);
+
+    /// <summary>
+    /// Resolves the best matching built-in <see cref="TentoLocaleOptions"/> preset for the specified
+    /// <paramref name="culture"/> (or <see cref="CultureInfo.CurrentUICulture"/> when omitted).
+    /// </summary>
+    /// <param name="culture">Optional culture to match; defaults to <see cref="CultureInfo.CurrentUICulture"/>.</param>
+    /// <returns>The matching built-in locale preset, defaulting to <see cref="EnUS"/>.</returns>
+    [Since("1.0.13")]
+    public static TentoLocaleOptions FromCulture(CultureInfo? culture = null)
+    {
+        var iso = (culture ?? CultureInfo.CurrentUICulture).TwoLetterISOLanguageName.ToLowerInvariant();
+        return iso switch
+        {
+            "de" => DeDE,
+            "fr" => FrFR,
+            "es" => EsES,
+            "pl" => PlPL,
+            _ => EnUS
+        };
+    }
 
     /// <summary>Gets the built-in English (United States) localization preset.</summary>
     public static TentoLocaleOptions EnUS => new()
@@ -79,27 +100,117 @@
             Last30DaysText = "Last 30 Days",
             ThisMonthText = "This Month"
         },
-        Empty = new()
+        Empty = new() { Description = "No Data" },
+        Popconfirm = new() { Title = "Are you sure?", OkText = "Yes", CancelText = "No" },
+        Modal = new() { OkText = "OK", CancelText = "Cancel" },
+        StepperForm = new() { PreviousText = "Previous", NextText = "Next Step", SubmitText = "Submit Form" },
+        Calendar = new()
         {
-            Description = "No Data"
+            CultureName = "en-US",
+            TodayText = "Today",
+            PreviousMonthText = "Previous month",
+            NextMonthText = "Next month"
         },
-        Popconfirm = new()
+        Transfer = new()
         {
-            Title = "Are you sure?",
-            OkText = "Yes",
-            CancelText = "No"
+            SourceTitle = "Source",
+            TargetTitle = "Target",
+            SearchPlaceholder = "Search...",
+            NotFoundText = "No data",
+            MoveRightLabel = "Move right",
+            MoveLeftLabel = "Move left"
         },
-        Modal = new()
+        TimePicker = new()
         {
+            Placeholder = "Select time",
+            StartPlaceholder = "Start time",
+            EndPlaceholder = "End time",
+            NowText = "Now",
             OkText = "OK",
-            CancelText = "Cancel"
+            ClearText = "Clear time",
+            BusinessHoursText = "Business Hours (09:00 - 17:00)"
         },
-        StepperForm = new()
+        CronBuilder = new()
         {
-            PreviousText = "Previous",
-            NextText = "Next Step",
-            SubmitText = "Submit Form"
-        }
+            MinutesText = "Minutes",
+            HourlyText = "Hourly",
+            DailyText = "Daily",
+            WeeklyText = "Weekly",
+            MonthlyText = "Monthly",
+            CustomText = "Custom",
+            EveryText = "Run every",
+            MinutesUnitText = "minute(s)",
+            AtText = "At"
+        },
+        FilterBuilder = new()
+        {
+            Title = "Query Filter Builder",
+            AddRuleText = "Add Condition",
+            ClearAllText = "Clear All",
+            ApplyText = "Apply Filters",
+            EmptyText = "No active filter rules.",
+            ValuePlaceholder = "Value..."
+        },
+        FormWizard = new() { PreviousText = "Previous", NextText = "Next", FinishText = "Finish", CancelText = "Cancel" },
+        Upload = new()
+        {
+            UploadText = "Click to Upload",
+            DropzoneTitle = "Drag and drop files here or click to browse",
+            DropHereText = "Drop files here...",
+            DropzoneDescription = "Supported formats: PNG, JPG, PDF, ZIP up to 15 MB",
+            RemoveAllText = "Remove all",
+            ReadyText = "Ready"
+        },
+        CopyButton = new() { CopyText = "Copy", CopiedText = "Copied!" },
+        PromptInput = new()
+        {
+            Placeholder = "Ask AI anything or type a command...",
+            SendText = "Send",
+            StopText = "Stop",
+            SubmitHintText = "to send"
+        },
+        SignaturePad = new()
+        {
+            Placeholder = "Sign here using mouse or touch",
+            UndoText = "Undo",
+            ClearText = "Clear",
+            EmptyStatusText = "No signature captured"
+        },
+        MarkdownEditor = new()
+        {
+            WriteText = "Write",
+            PreviewText = "Preview",
+            SplitText = "Split",
+            Placeholder = "Write markdown content...",
+            SupportedHintText = "Markdown supported",
+            WordsText = "words",
+            CharsText = "chars",
+            EmptyPreviewText = "Nothing to preview yet."
+        },
+        Tour = new() { PreviousText = "Previous", NextText = "Next", FinishText = "Finish", CloseLabel = "Close tour" },
+        CommandPalette = new()
+        {
+            Placeholder = "Type a command or search...",
+            EmptyText = "No matching commands found.",
+            NavigateHint = "Navigate",
+            SelectHint = "Select",
+            CloseHint = "Close"
+        },
+        ChatBubble = new()
+        {
+            TypingLabel = "Typing indicator",
+            ReasoningLabel = "Thought process",
+            HelpfulLabel = "Helpful",
+            NotHelpfulLabel = "Not helpful"
+        },
+        DiffViewer = new()
+        {
+            OriginalTitle = "Original",
+            ModifiedTitle = "Modified",
+            SplitText = "Split",
+            UnifiedText = "Unified"
+        },
+        QRCode = new() { LoadingText = "Loading...", ExpiredText = "QR code expired", RefreshText = "Refresh" }
     };
 
     /// <summary>Gets the built-in German (Germany) localization preset.</summary>
@@ -123,29 +234,142 @@
             CultureName = "de-DE",
             Placeholder = "Datum auswählen",
             TodayText = "Heute",
-            ClearText = "Löschen"
+            ClearText = "Löschen",
+            CalendarLabel = "Datumsauswahlkalender",
+            PreviousYearText = "Vorheriges Jahr",
+            PreviousMonthText = "Vorheriger Monat",
+            NextMonthText = "Nächster Monat",
+            NextYearText = "Nächstes Jahr",
+            TimeText = "Uhrzeit",
+            ApplyText = "Fertig"
         },
-        Empty = new()
+        DateRangePicker = new()
         {
-            Description = "Keine Daten"
+            AriaLabel = "Datumsbereichsauswahl",
+            StartPlaceholder = "Startdatum",
+            EndPlaceholder = "Enddatum",
+            StartDateLabel = "Startdatum",
+            EndDateLabel = "Enddatum",
+            ClearText = "Datumsbereich löschen",
+            PresetsText = "Vorlagen",
+            PreviousMonthText = "Vorheriger Monat",
+            NextMonthText = "Nächster Monat",
+            TodayText = "Heute",
+            Last7DaysText = "Letzte 7 Tage",
+            Last30DaysText = "Letzte 30 Tage",
+            ThisMonthText = "Dieser Monat"
         },
-        Popconfirm = new()
+        Empty = new() { Description = "Keine Daten" },
+        Popconfirm = new() { Title = "Sind Sie sicher?", OkText = "Ja", CancelText = "Nein" },
+        Modal = new() { OkText = "OK", CancelText = "Abbrechen" },
+        StepperForm = new() { PreviousText = "Zurück", NextText = "Nächster Schritt", SubmitText = "Formular absenden" },
+        Calendar = new()
         {
-            Title = "Sind Sie sicher?",
-            OkText = "Ja",
-            CancelText = "Nein"
+            CultureName = "de-DE",
+            TodayText = "Heute",
+            PreviousMonthText = "Vorheriger Monat",
+            NextMonthText = "Nächster Monat"
         },
-        Modal = new()
+        Transfer = new()
         {
+            SourceTitle = "Quelle",
+            TargetTitle = "Ziel",
+            SearchPlaceholder = "Suchen...",
+            NotFoundText = "Keine Daten",
+            MoveRightLabel = "Nach rechts verschieben",
+            MoveLeftLabel = "Nach links verschieben"
+        },
+        TimePicker = new()
+        {
+            Placeholder = "Uhrzeit auswählen",
+            StartPlaceholder = "Startzeit",
+            EndPlaceholder = "Endzeit",
+            NowText = "Jetzt",
             OkText = "OK",
-            CancelText = "Abbrechen"
+            ClearText = "Uhrzeit löschen",
+            BusinessHoursText = "Geschäftszeiten (09:00 - 17:00)"
         },
-        StepperForm = new()
+        CronBuilder = new()
         {
-            PreviousText = "Zurück",
-            NextText = "Nächster Schritt",
-            SubmitText = "Formular absenden"
-        }
+            MinutesText = "Minuten",
+            HourlyText = "Stündlich",
+            DailyText = "Täglich",
+            WeeklyText = "Wöchentlich",
+            MonthlyText = "Monatlich",
+            CustomText = "Benutzerdefiniert",
+            EveryText = "Ausführen alle",
+            MinutesUnitText = "Minute(n)",
+            AtText = "Um"
+        },
+        FilterBuilder = new()
+        {
+            Title = "Filter-Generator",
+            AddRuleText = "Bedingung hinzufügen",
+            ClearAllText = "Alle löschen",
+            ApplyText = "Filter anwenden",
+            EmptyText = "Keine aktiven Filterregeln.",
+            ValuePlaceholder = "Wert..."
+        },
+        FormWizard = new() { PreviousText = "Zurück", NextText = "Weiter", FinishText = "Abschließen", CancelText = "Abbrechen" },
+        Upload = new()
+        {
+            UploadText = "Zum Hochladen klicken",
+            DropzoneTitle = "Dateien hierher ziehen oder zum Durchsuchen klicken",
+            DropHereText = "Dateien hier ablegen...",
+            DropzoneDescription = "Unterstützte Formate: PNG, JPG, PDF, ZIP bis 15 MB",
+            RemoveAllText = "Alle entfernen",
+            ReadyText = "Bereit"
+        },
+        CopyButton = new() { CopyText = "Kopieren", CopiedText = "Kopiert!" },
+        PromptInput = new()
+        {
+            Placeholder = "KI fragen oder Befehl eingeben...",
+            SendText = "Senden",
+            StopText = "Stopp",
+            SubmitHintText = "zum Senden"
+        },
+        SignaturePad = new()
+        {
+            Placeholder = "Hier mit Maus oder Touch unterschreiben",
+            UndoText = "Rückgängig",
+            ClearText = "Löschen",
+            EmptyStatusText = "Keine Unterschrift erfasst"
+        },
+        MarkdownEditor = new()
+        {
+            WriteText = "Schreiben",
+            PreviewText = "Vorschau",
+            SplitText = "Geteilt",
+            Placeholder = "Markdown-Inhalt schreiben...",
+            SupportedHintText = "Markdown unterstützt",
+            WordsText = "Wörter",
+            CharsText = "Zeichen",
+            EmptyPreviewText = "Noch keine Vorschau verfügbar."
+        },
+        Tour = new() { PreviousText = "Zurück", NextText = "Weiter", FinishText = "Beenden", CloseLabel = "Tour schließen" },
+        CommandPalette = new()
+        {
+            Placeholder = "Befehl eingeben oder suchen...",
+            EmptyText = "Keine passenden Befehle gefunden.",
+            NavigateHint = "Navigieren",
+            SelectHint = "Auswählen",
+            CloseHint = "Schließen"
+        },
+        ChatBubble = new()
+        {
+            TypingLabel = "Schreibanzeige",
+            ReasoningLabel = "Gedankengang",
+            HelpfulLabel = "Hilfreich",
+            NotHelpfulLabel = "Nicht hilfreich"
+        },
+        DiffViewer = new()
+        {
+            OriginalTitle = "Original",
+            ModifiedTitle = "Geändert",
+            SplitText = "Geteilt",
+            UnifiedText = "Vereint"
+        },
+        QRCode = new() { LoadingText = "Wird geladen...", ExpiredText = "QR-Code abgelaufen", RefreshText = "Aktualisieren" }
     };
 
     /// <summary>Gets the built-in French (France) localization preset.</summary>
@@ -169,29 +393,142 @@
             CultureName = "fr-FR",
             Placeholder = "Sélectionner une date",
             TodayText = "Aujourd'hui",
-            ClearText = "Effacer"
+            ClearText = "Effacer",
+            CalendarLabel = "Calendrier de sélection de date",
+            PreviousYearText = "Année précédente",
+            PreviousMonthText = "Mois précédent",
+            NextMonthText = "Mois suivant",
+            NextYearText = "Année suivante",
+            TimeText = "Heure",
+            ApplyText = "Terminé"
         },
-        Empty = new()
+        DateRangePicker = new()
         {
-            Description = "Aucune donnée"
+            AriaLabel = "Sélecteur de plage de dates",
+            StartPlaceholder = "Date de début",
+            EndPlaceholder = "Date de fin",
+            StartDateLabel = "Date de début",
+            EndDateLabel = "Date de fin",
+            ClearText = "Effacer la plage de dates",
+            PresetsText = "Préréglages",
+            PreviousMonthText = "Mois précédent",
+            NextMonthText = "Mois suivant",
+            TodayText = "Aujourd'hui",
+            Last7DaysText = "7 derniers jours",
+            Last30DaysText = "30 derniers jours",
+            ThisMonthText = "Ce mois-ci"
         },
-        Popconfirm = new()
+        Empty = new() { Description = "Aucune donnée" },
+        Popconfirm = new() { Title = "Êtes-vous sûr ?", OkText = "Oui", CancelText = "Non" },
+        Modal = new() { OkText = "OK", CancelText = "Annuler" },
+        StepperForm = new() { PreviousText = "Précédent", NextText = "Étape suivante", SubmitText = "Envoyer" },
+        Calendar = new()
         {
-            Title = "Êtes-vous sûr ?",
-            OkText = "Oui",
-            CancelText = "Non"
+            CultureName = "fr-FR",
+            TodayText = "Aujourd'hui",
+            PreviousMonthText = "Mois précédent",
+            NextMonthText = "Mois suivant"
         },
-        Modal = new()
+        Transfer = new()
         {
+            SourceTitle = "Source",
+            TargetTitle = "Cible",
+            SearchPlaceholder = "Rechercher...",
+            NotFoundText = "Aucune donnée",
+            MoveRightLabel = "Déplacer à droite",
+            MoveLeftLabel = "Déplacer à gauche"
+        },
+        TimePicker = new()
+        {
+            Placeholder = "Sélectionner l'heure",
+            StartPlaceholder = "Heure de début",
+            EndPlaceholder = "Heure de fin",
+            NowText = "Maintenant",
             OkText = "OK",
-            CancelText = "Annuler"
+            ClearText = "Effacer l'heure",
+            BusinessHoursText = "Heures ouvrables (09:00 - 17:00)"
         },
-        StepperForm = new()
+        CronBuilder = new()
         {
-            PreviousText = "Précédent",
-            NextText = "Étape suivante",
-            SubmitText = "Envoyer"
-        }
+            MinutesText = "Minutes",
+            HourlyText = "Toutes les heures",
+            DailyText = "Quotidien",
+            WeeklyText = "Hebdomadaire",
+            MonthlyText = "Mensuel",
+            CustomText = "Personnalisé",
+            EveryText = "Exécuter toutes les",
+            MinutesUnitText = "minute(s)",
+            AtText = "À"
+        },
+        FilterBuilder = new()
+        {
+            Title = "Constructeur de filtres",
+            AddRuleText = "Ajouter une condition",
+            ClearAllText = "Tout effacer",
+            ApplyText = "Appliquer les filtres",
+            EmptyText = "Aucune règle de filtre active.",
+            ValuePlaceholder = "Valeur..."
+        },
+        FormWizard = new() { PreviousText = "Précédent", NextText = "Suivant", FinishText = "Terminer", CancelText = "Annuler" },
+        Upload = new()
+        {
+            UploadText = "Cliquer pour téléverser",
+            DropzoneTitle = "Glissez-déposez des fichiers ici ou cliquez pour parcourir",
+            DropHereText = "Déposez les fichiers ici...",
+            DropzoneDescription = "Formats pris en charge : PNG, JPG, PDF, ZIP jusqu'à 15 Mo",
+            RemoveAllText = "Tout supprimer",
+            ReadyText = "Prêt"
+        },
+        CopyButton = new() { CopyText = "Copier", CopiedText = "Copié !" },
+        PromptInput = new()
+        {
+            Placeholder = "Demandez à l'IA ou saisissez une commande...",
+            SendText = "Envoyer",
+            StopText = "Arrêter",
+            SubmitHintText = "pour envoyer"
+        },
+        SignaturePad = new()
+        {
+            Placeholder = "Signez ici avec la souris ou le tactile",
+            UndoText = "Annuler",
+            ClearText = "Effacer",
+            EmptyStatusText = "Aucune signature enregistrée"
+        },
+        MarkdownEditor = new()
+        {
+            WriteText = "Écrire",
+            PreviewText = "Aperçu",
+            SplitText = "Divisé",
+            Placeholder = "Écrivez du contenu Markdown...",
+            SupportedHintText = "Markdown pris en charge",
+            WordsText = "mots",
+            CharsText = "caractères",
+            EmptyPreviewText = "Rien à prévisualiser pour le moment."
+        },
+        Tour = new() { PreviousText = "Précédent", NextText = "Suivant", FinishText = "Terminer", CloseLabel = "Fermer la visite" },
+        CommandPalette = new()
+        {
+            Placeholder = "Saisir une commande ou rechercher...",
+            EmptyText = "Aucune commande correspondante.",
+            NavigateHint = "Naviguer",
+            SelectHint = "Sélectionner",
+            CloseHint = "Fermer"
+        },
+        ChatBubble = new()
+        {
+            TypingLabel = "Indicateur de saisie",
+            ReasoningLabel = "Raisonnement",
+            HelpfulLabel = "Utile",
+            NotHelpfulLabel = "Pas utile"
+        },
+        DiffViewer = new()
+        {
+            OriginalTitle = "Original",
+            ModifiedTitle = "Modifié",
+            SplitText = "Divisé",
+            UnifiedText = "Unifié"
+        },
+        QRCode = new() { LoadingText = "Chargement...", ExpiredText = "Code QR expiré", RefreshText = "Actualiser" }
     };
 
     /// <summary>Gets the built-in Spanish (Spain) localization preset.</summary>
@@ -215,29 +552,142 @@
             CultureName = "es-ES",
             Placeholder = "Seleccionar fecha",
             TodayText = "Hoy",
-            ClearText = "Limpiar"
+            ClearText = "Limpiar",
+            CalendarLabel = "Calendario de selección de fecha",
+            PreviousYearText = "Año anterior",
+            PreviousMonthText = "Mes anterior",
+            NextMonthText = "Mes siguiente",
+            NextYearText = "Año siguiente",
+            TimeText = "Hora",
+            ApplyText = "Listo"
         },
-        Empty = new()
+        DateRangePicker = new()
         {
-            Description = "Sin datos"
+            AriaLabel = "Selector de rango de fechas",
+            StartPlaceholder = "Fecha de inicio",
+            EndPlaceholder = "Fecha de fin",
+            StartDateLabel = "Fecha de inicio",
+            EndDateLabel = "Fecha de fin",
+            ClearText = "Limpiar rango de fechas",
+            PresetsText = "Preajustes",
+            PreviousMonthText = "Mes anterior",
+            NextMonthText = "Mes siguiente",
+            TodayText = "Hoy",
+            Last7DaysText = "Últimos 7 días",
+            Last30DaysText = "Últimos 30 días",
+            ThisMonthText = "Este mes"
         },
-        Popconfirm = new()
+        Empty = new() { Description = "Sin datos" },
+        Popconfirm = new() { Title = "¿Está seguro?", OkText = "Sí", CancelText = "No" },
+        Modal = new() { OkText = "Aceptar", CancelText = "Cancelar" },
+        StepperForm = new() { PreviousText = "Anterior", NextText = "Siguiente paso", SubmitText = "Enviar formulario" },
+        Calendar = new()
         {
-            Title = "¿Está seguro?",
-            OkText = "Sí",
-            CancelText = "No"
+            CultureName = "es-ES",
+            TodayText = "Hoy",
+            PreviousMonthText = "Mes anterior",
+            NextMonthText = "Mes siguiente"
         },
-        Modal = new()
+        Transfer = new()
         {
+            SourceTitle = "Origen",
+            TargetTitle = "Destino",
+            SearchPlaceholder = "Buscar...",
+            NotFoundText = "Sin datos",
+            MoveRightLabel = "Mover a la derecha",
+            MoveLeftLabel = "Mover a la izquierda"
+        },
+        TimePicker = new()
+        {
+            Placeholder = "Seleccionar hora",
+            StartPlaceholder = "Hora de inicio",
+            EndPlaceholder = "Hora de fin",
+            NowText = "Ahora",
             OkText = "Aceptar",
-            CancelText = "Cancelar"
+            ClearText = "Limpiar hora",
+            BusinessHoursText = "Horario laboral (09:00 - 17:00)"
         },
-        StepperForm = new()
+        CronBuilder = new()
         {
-            PreviousText = "Anterior",
-            NextText = "Siguiente paso",
-            SubmitText = "Enviar formulario"
-        }
+            MinutesText = "Minutos",
+            HourlyText = "Cada hora",
+            DailyText = "Diario",
+            WeeklyText = "Semanal",
+            MonthlyText = "Mensual",
+            CustomText = "Personalizado",
+            EveryText = "Ejecutar cada",
+            MinutesUnitText = "minuto(s)",
+            AtText = "A las"
+        },
+        FilterBuilder = new()
+        {
+            Title = "Generador de filtros",
+            AddRuleText = "Añadir condición",
+            ClearAllText = "Limpiar todo",
+            ApplyText = "Aplicar filtros",
+            EmptyText = "No hay reglas de filtro activas.",
+            ValuePlaceholder = "Valor..."
+        },
+        FormWizard = new() { PreviousText = "Anterior", NextText = "Siguiente", FinishText = "Finalizar", CancelText = "Cancelar" },
+        Upload = new()
+        {
+            UploadText = "Haz clic para subir",
+            DropzoneTitle = "Arrastra y suelta archivos aquí o haz clic para explorar",
+            DropHereText = "Suelta los archivos aquí...",
+            DropzoneDescription = "Formatos admitidos: PNG, JPG, PDF, ZIP hasta 15 MB",
+            RemoveAllText = "Eliminar todo",
+            ReadyText = "Listo"
+        },
+        CopyButton = new() { CopyText = "Copiar", CopiedText = "¡Copiado!" },
+        PromptInput = new()
+        {
+            Placeholder = "Pregunta a la IA o escribe un comando...",
+            SendText = "Enviar",
+            StopText = "Detener",
+            SubmitHintText = "para enviar"
+        },
+        SignaturePad = new()
+        {
+            Placeholder = "Firma aquí con ratón o táctil",
+            UndoText = "Deshacer",
+            ClearText = "Limpiar",
+            EmptyStatusText = "Sin firma registrada"
+        },
+        MarkdownEditor = new()
+        {
+            WriteText = "Escribir",
+            PreviewText = "Vista previa",
+            SplitText = "Dividido",
+            Placeholder = "Escribe contenido en Markdown...",
+            SupportedHintText = "Markdown compatible",
+            WordsText = "palabras",
+            CharsText = "caracteres",
+            EmptyPreviewText = "Nada que previsualizar todavía."
+        },
+        Tour = new() { PreviousText = "Anterior", NextText = "Siguiente", FinishText = "Finalizar", CloseLabel = "Cerrar recorrido" },
+        CommandPalette = new()
+        {
+            Placeholder = "Escribe un comando o busca...",
+            EmptyText = "No se encontraron comandos.",
+            NavigateHint = "Navegar",
+            SelectHint = "Seleccionar",
+            CloseHint = "Cerrar"
+        },
+        ChatBubble = new()
+        {
+            TypingLabel = "Indicador de escritura",
+            ReasoningLabel = "Proceso de razonamiento",
+            HelpfulLabel = "Útil",
+            NotHelpfulLabel = "No útil"
+        },
+        DiffViewer = new()
+        {
+            OriginalTitle = "Original",
+            ModifiedTitle = "Modificado",
+            SplitText = "Dividido",
+            UnifiedText = "Unificado"
+        },
+        QRCode = new() { LoadingText = "Cargando...", ExpiredText = "Código QR caducado", RefreshText = "Actualizar" }
     };
 
     /// <summary>Gets the built-in Polish (Poland) localization preset.</summary>
@@ -286,26 +736,116 @@
             Last30DaysText = "Ostatnie 30 dni",
             ThisMonthText = "Bieżący miesiąc"
         },
-        Empty = new()
+        Empty = new() { Description = "Brak danych" },
+        Popconfirm = new() { Title = "Czy na pewno?", OkText = "Tak", CancelText = "Nie" },
+        Modal = new() { OkText = "OK", CancelText = "Anuluj" },
+        StepperForm = new() { PreviousText = "Poprzedni", NextText = "Następny krok", SubmitText = "Wyślij formularz" },
+        Calendar = new()
         {
-            Description = "Brak danych"
+            CultureName = "pl-PL",
+            TodayText = "Dzisiaj",
+            PreviousMonthText = "Poprzedni miesiąc",
+            NextMonthText = "Następny miesiąc"
         },
-        Popconfirm = new()
+        Transfer = new()
         {
-            Title = "Czy na pewno?",
-            OkText = "Tak",
-            CancelText = "Nie"
+            SourceTitle = "Źródło",
+            TargetTitle = "Cel",
+            SearchPlaceholder = "Szukaj...",
+            NotFoundText = "Brak danych",
+            MoveRightLabel = "Przenieś w prawo",
+            MoveLeftLabel = "Przenieś w lewo"
         },
-        Modal = new()
+        TimePicker = new()
         {
+            Placeholder = "Wybierz godzinę",
+            StartPlaceholder = "Godzina rozpoczęcia",
+            EndPlaceholder = "Godzina zakończenia",
+            NowText = "Teraz",
             OkText = "OK",
-            CancelText = "Anuluj"
+            ClearText = "Wyczyść godzinę",
+            BusinessHoursText = "Godziny pracy (09:00 - 17:00)"
         },
-        StepperForm = new()
+        CronBuilder = new()
         {
-            PreviousText = "Poprzedni",
-            NextText = "Następny krok",
-            SubmitText = "Wyślij formularz"
-        }
+            MinutesText = "Minuty",
+            HourlyText = "Co godzinę",
+            DailyText = "Codziennie",
+            WeeklyText = "Co tydzień",
+            MonthlyText = "Co miesiąc",
+            CustomText = "Własny",
+            EveryText = "Uruchamiaj co",
+            MinutesUnitText = "minut(y)",
+            AtText = "O godzinie"
+        },
+        FilterBuilder = new()
+        {
+            Title = "Kreator filtrów",
+            AddRuleText = "Dodaj warunek",
+            ClearAllText = "Wyczyść wszystko",
+            ApplyText = "Zastosuj filtry",
+            EmptyText = "Brak aktywnych reguł filtrowania.",
+            ValuePlaceholder = "Wartość..."
+        },
+        FormWizard = new() { PreviousText = "Poprzedni", NextText = "Dalej", FinishText = "Zakończ", CancelText = "Anuluj" },
+        Upload = new()
+        {
+            UploadText = "Kliknij, aby przesłać",
+            DropzoneTitle = "Przeciągnij i upuść pliki tutaj lub kliknij, aby wybrać",
+            DropHereText = "Upuść pliki tutaj...",
+            DropzoneDescription = "Obsługiwane formaty: PNG, JPG, PDF, ZIP do 15 MB",
+            RemoveAllText = "Usuń wszystkie",
+            ReadyText = "Gotowy"
+        },
+        CopyButton = new() { CopyText = "Kopiuj", CopiedText = "Skopiowano!" },
+        PromptInput = new()
+        {
+            Placeholder = "Zapytaj AI lub wpisz polecenie...",
+            SendText = "Wyślij",
+            StopText = "Zatrzymaj",
+            SubmitHintText = "aby wysłać"
+        },
+        SignaturePad = new()
+        {
+            Placeholder = "Podpisz tutaj myszką lub dotykiem",
+            UndoText = "Cofnij",
+            ClearText = "Wyczyść",
+            EmptyStatusText = "Brak podpisu"
+        },
+        MarkdownEditor = new()
+        {
+            WriteText = "Edytuj",
+            PreviewText = "Podgląd",
+            SplitText = "Podzielony",
+            Placeholder = "Napisz treść w Markdown...",
+            SupportedHintText = "Obsługiwany Markdown",
+            WordsText = "słów",
+            CharsText = "znaków",
+            EmptyPreviewText = "Brak treści do podglądu."
+        },
+        Tour = new() { PreviousText = "Poprzedni", NextText = "Dalej", FinishText = "Zakończ", CloseLabel = "Zamknij przewodnik" },
+        CommandPalette = new()
+        {
+            Placeholder = "Wpisz polecenie lub szukaj...",
+            EmptyText = "Nie znaleziono pasujących poleceń.",
+            NavigateHint = "Nawiguj",
+            SelectHint = "Wybierz",
+            CloseHint = "Zamknij"
+        },
+        ChatBubble = new()
+        {
+            TypingLabel = "Wskaźnik pisania",
+            ReasoningLabel = "Proces rozumowania",
+            HelpfulLabel = "Pomocne",
+            NotHelpfulLabel = "Niepomocne"
+        },
+        DiffViewer = new()
+        {
+            OriginalTitle = "Oryginał",
+            ModifiedTitle = "Zmodyfikowany",
+            SplitText = "Obok siebie",
+            UnifiedText = "Ujednolicony"
+        },
+        QRCode = new() { LoadingText = "Ładowanie...", ExpiredText = "Kod QR wygasł", RefreshText = "Odśwież" }
     };
 }

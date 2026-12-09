@@ -19,41 +19,71 @@
             {
                 var isActive = pane.Key == EffectiveActiveKey;
                 var paneKey = pane.Key;
+                var isClosable = Type == TabType.EditableCard && pane.Closable && !pane.Disabled;
 
-                <button type="button"
-                        role="tab"
-                        id="@($"tab-{paneKey}")"
-                        aria-controls="@($"pane-{paneKey}")"
-                        aria-selected="@(isActive ? "true" : "false")"
-                        aria-disabled="@(pane.Disabled ? "true" : null)"
-                        tabindex="@(isActive ? 0 : -1)"
-                        disabled="@pane.Disabled"
-                        class="@ComputeTabBtnClass(isActive, pane.Disabled)"
-                        @onclick="@(() => SelectTabAsync(paneKey))">
-                    
-                    @if (pane.Icon != null)
-                    {
-                        <span class="inline-flex items-center mr-1.5">@pane.Icon</span>
-                    }
+                @if (isClosable)
+                {
+                    <div role="presentation" class="@ComputeTabWrapperClass(isActive, pane.Disabled)">
+                        <button type="button"
+                                role="tab"
+                                id="@($"tab-{paneKey}")"
+                                aria-controls="@($"pane-{paneKey}")"
+                                aria-selected="@(isActive ? "true" : "false")"
+                                aria-disabled="@(pane.Disabled ? "true" : null)"
+                                tabindex="@(isActive ? 0 : -1)"
+                                disabled="@pane.Disabled"
+                                class="tento-tab-btn py-2 pl-4 pr-1.5 inline-flex items-center text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-500 rounded-l"
+                                @onclick="@(() => SelectTabAsync(paneKey))">
+                            @if (pane.Icon != null)
+                            {
+                                <span class="inline-flex items-center mr-1.5">@pane.Icon</span>
+                            }
 
-                    @if (pane.TabTemplate != null)
-                    {
-                        @pane.TabTemplate
-                    }
-                    else
-                    {
-                        <span>@pane.Tab</span>
-                    }
-
-                    @if (Type == TabType.EditableCard && pane.Closable && !pane.Disabled)
-                    {
-                        <span class="ml-2 hover:text-red-500 rounded p-0.5"
-                              @onclick:stopPropagation="true"
-                              @onclick="@(() => RemoveTabAsync(paneKey))">
+                            @if (pane.TabTemplate != null)
+                            {
+                                @pane.TabTemplate
+                            }
+                            else
+                            {
+                                <span>@pane.Tab</span>
+                            }
+                        </button>
+                        <button type="button"
+                                class="tento-tab-close mr-2 p-0.5 rounded text-slate-500 dark:text-slate-400 hover:text-red-600 dark:hover:text-red-400 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-500 cursor-pointer"
+                                aria-label="@($"Close {pane.Tab ?? paneKey}")"
+                                @onclick="@(() => RemoveTabAsync(paneKey))">
                             <Icon Name="@IconNames.X" Size="12" />
-                        </span>
-                    }
-                </button>
+                        </button>
+                    </div>
+                }
+                else
+                {
+                    <button type="button"
+                            role="tab"
+                            id="@($"tab-{paneKey}")"
+                            aria-controls="@($"pane-{paneKey}")"
+                            aria-selected="@(isActive ? "true" : "false")"
+                            aria-disabled="@(pane.Disabled ? "true" : null)"
+                            tabindex="@(isActive ? 0 : -1)"
+                            disabled="@pane.Disabled"
+                            class="@ComputeTabBtnClass(isActive, pane.Disabled)"
+                            @onclick="@(() => SelectTabAsync(paneKey))">
+                        
+                        @if (pane.Icon != null)
+                        {
+                            <span class="inline-flex items-center mr-1.5">@pane.Icon</span>
+                        }
+
+                        @if (pane.TabTemplate != null)
+                        {
+                            @pane.TabTemplate
+                        }
+                        else
+                        {
+                            <span>@pane.Tab</span>
+                        }
+                    </button>
+                }
             }
 
             @if (Type == TabType.EditableCard)
@@ -93,14 +123,23 @@
 </CascadingValue>
 
 @code {
+    /// <summary>Gets or sets the active key for the Tabs.</summary>
     [Parameter] public string? ActiveKey { get; set; }
+    /// <summary>Gets or sets the default active key for the Tabs.</summary>
     [Parameter] public string? DefaultActiveKey { get; set; }
+    /// <summary>Gets or sets the callback invoked when <see cref="ActiveKey"/> changes.</summary>
     [Parameter] public EventCallback<string> ActiveKeyChanged { get; set; }
+    /// <summary>Gets or sets the event callback invoked on change in the Tabs.</summary>
     [Parameter] public EventCallback<string> OnChange { get; set; }
+    /// <summary>Gets or sets the event callback invoked on edit in the Tabs.</summary>
     [Parameter] public EventCallback<TabEditEventArgs> OnEdit { get; set; }
+    /// <summary>Gets or sets the visual style variant of the Tabs.</summary>
     [Parameter] public TabType Type { get; set; } = TabType.Line;
+    /// <summary>Gets or sets the position for the Tabs.</summary>
     [Parameter] public TabPosition Position { get; set; } = TabPosition.Top;
+    /// <summary>Gets or sets the custom render template for tab bar extra content in the Tabs.</summary>
     [Parameter] public RenderFragment? TabBarExtraContent { get; set; }
+    /// <summary>Gets or sets the child content rendered inside the Tabs.</summary>
     [Parameter] public RenderFragment? ChildContent { get; set; }
 
     private readonly TabsContext _tabsContext = new();
@@ -195,13 +234,29 @@
         _ => "border-b border-slate-200 dark:border-slate-800"
     };
 
+    private string ComputeTabWrapperClass(bool active, bool disabled)
+    {
+        var activeClass = active
+            ? "bg-white dark:bg-slate-900 text-primary-600 dark:text-primary-400 font-medium shadow-sm rounded"
+            : "text-slate-600 hover:text-slate-800 dark:text-slate-300 dark:hover:text-slate-100";
+
+        var disabledClass = disabled
+            ? "cursor-not-allowed opacity-40 pointer-events-none"
+            : "";
+
+        return new CssBuilder("inline-flex items-center transition-all")
+            .AddClass(activeClass)
+            .AddClass(disabledClass)
+            .Build();
+    }
+
     private string ComputeTabBtnClass(bool active, bool disabled)
     {
         var activeClass = active
             ? (Type == TabType.Line
                 ? "text-primary-600 border-primary-500 font-medium"
                 : "bg-white dark:bg-slate-900 text-primary-600 font-medium shadow-sm rounded")
-            : "text-slate-500 hover:text-slate-700 dark:text-slate-400 dark:hover:text-slate-200 border-transparent";
+            : "text-slate-600 hover:text-slate-800 dark:text-slate-300 dark:hover:text-slate-100 border-transparent";
 
         var disabledClass = disabled
             ? "cursor-not-allowed opacity-40 pointer-events-none"

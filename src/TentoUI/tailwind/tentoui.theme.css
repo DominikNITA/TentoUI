@@ -140,7 +140,7 @@
 .tento-focus-ring:focus-visible {
   outline: 2px solid transparent;
   outline-offset: 2px;
-  box-shadow: 0 0 0 2px var(--tento-primary-500, #a855f7), 0 0 0 4px rgba(168, 85, 247, 0.25);
+  box-shadow: 0 0 0 2px var(--tento-primary-500, #a855f7), 0 0 0 4px color-mix(in srgb, var(--tento-primary-500, #a855f7) 25%, transparent);
 }
 
 /* Space.Compact — CSS-first border overlap, radius collapse, and focus/hover elevation */

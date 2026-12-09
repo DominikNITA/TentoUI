@@ -13,8 +13,11 @@
 </CascadingValue>
 
 @code {
+    /// <summary>Gets or sets the active href for the Anchor.</summary>
     [Parameter] public string? ActiveHref { get; set; }
+    /// <summary>Gets or sets the callback invoked when <see cref="ActiveHref"/> changes.</summary>
     [Parameter] public EventCallback<string> ActiveHrefChanged { get; set; }
+    /// <summary>Gets or sets the child content rendered inside the Anchor.</summary>
     [Parameter] public RenderFragment? ChildContent { get; set; }
 
     internal string? CurrentActiveHref => ActiveHref;

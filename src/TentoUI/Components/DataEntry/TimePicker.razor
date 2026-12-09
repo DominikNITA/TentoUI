@@ -7,7 +7,8 @@
                type="text"
                readonly
                disabled="@IsDisabled"
-               placeholder="@Placeholder"
+               placeholder="@EffectivePlaceholder"
+               aria-label="@EffectivePlaceholder"
                value="@FormattedTime"
                class="@ComputedInputClass"
                data-variant="@ResolvedVariant.ToString().ToLowerInvariant()"
@@ -19,7 +20,7 @@
             {
                 <button type="button"
                         class="pointer-events-auto text-slate-400 hover:text-slate-600 dark:hover:text-slate-200"
-                        aria-label="Clear time"
+                        aria-label="@EffectiveClearText"
                         @onclick:stopPropagation="true"
                         @onclick="ClearAsync">
                     <Icon Name="@IconNames.X" Size="14" />
@@ -87,12 +88,12 @@
                 <button type="button"
                         class="text-[11px] text-primary-600 hover:text-primary-700 dark:text-primary-400 font-medium"
                         @onclick="SelectNowAsync">
-                    Now
+                    @EffectiveNowText
                 </button>
                 <button type="button"
-                        class="px-2 py-0.5 rounded text-[11px] bg-primary-500 text-white font-medium hover:bg-primary-600"
+                        class="px-2 py-0.5 rounded text-[11px] bg-primary-600 text-white font-medium hover:bg-primary-700"
                         @onclick="@(() => _isOpen = false)">
-                    OK
+                    @EffectiveOkText
                 </button>
             </div>
         </div>
@@ -100,15 +101,27 @@
 </div>
 
 @code {
+    /// <summary>Gets or sets the display format string used by the TimePicker.</summary>
     [Parameter] public string Format { get; set; } = "HH:mm";
-    [Parameter] public string? Placeholder { get; set; } = "Select time";
+    /// <summary>Gets or sets the placeholder text shown when no value is entered.</summary>
+    [Parameter] public string? Placeholder { get; set; }
+    /// <summary>Gets or sets the hour step for the TimePicker.</summary>
     [Parameter] public int HourStep { get; set; } = 1;
+    /// <summary>Gets or sets the minute step for the TimePicker.</summary>
     [Parameter] public int MinuteStep { get; set; } = 1;
+    /// <summary>Gets or sets the second step for the TimePicker.</summary>
     [Parameter] public int SecondStep { get; set; } = 1;
+    /// <summary>Gets or sets whether to show seconds in the TimePicker.</summary>
     [Parameter] public bool ShowSeconds { get; set; }
+    /// <summary>Gets or sets whether a clear button is displayed to reset the current value.</summary>
     [Parameter] public bool AllowClear { get; set; } = true;
 
     private bool _isOpen;
+
+    private string EffectivePlaceholder => Placeholder ?? ConfigContext?.Locale?.TimePicker.Placeholder ?? "Select time";
+    private string EffectiveNowText => ConfigContext?.Locale?.TimePicker.NowText ?? "Now";
+    private string EffectiveOkText => ConfigContext?.Locale?.TimePicker.OkText ?? "OK";
+    private string EffectiveClearText => ConfigContext?.Locale?.TimePicker.ClearText ?? "Clear time";
 
     private string FormattedTime => Value?.ToString(Format) ?? string.Empty;
 

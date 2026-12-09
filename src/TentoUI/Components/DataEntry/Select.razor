@@ -4,8 +4,6 @@
 @inherits TentoInputBase<TValue>
 
 <div class="tento-select relative w-full"
-     aria-haspopup="listbox"
-     aria-expanded="@(_isOpen ? "true" : "false")"
      @onkeydown="@HandleKeyDown"
      style="@Style">
     
@@ -32,7 +30,11 @@
                         <span>@GetLabel(item)</span>
                         @if (!IsDisabled)
                         {
-                            <button type="button" class="hover:text-red-500 p-0.5 ml-1" @onclick:stopPropagation="true" @onclick="@(() => RemoveItem(item))">
+                            <button type="button"
+                                    aria-label="@($"Remove {GetLabel(item)}")"
+                                    class="hover:text-red-500 p-0.5 ml-1"
+                                    @onclick:stopPropagation="true"
+                                    @onclick="@(() => RemoveItem(item))">
                                 <Icon Name="@IconNames.X" Size="10" />
                             </button>
                         }
@@ -47,19 +49,20 @@
             }
             else
             {
-                <span class="text-slate-400 select-none truncate">@Placeholder</span>
+                <span class="text-slate-500 dark:text-slate-400 select-none truncate">@Placeholder</span>
             }
         </div>
 
         <div class="flex items-center gap-1 ml-2">
             @if (AllowClear && HasSelection && !IsDisabled)
             {
-                <span aria-label="Clear selection"
-                      class="text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 cursor-pointer p-0.5"
-                      @onclick:stopPropagation="true"
-                      @onclick="@ClearSelection">
+                <button type="button"
+                        aria-label="Clear selection"
+                        class="text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 cursor-pointer p-0.5"
+                        @onclick:stopPropagation="true"
+                        @onclick="@ClearSelection">
                     &times;
-                </span>
+                </button>
             }
             <Icon Name="@IconNames.ChevronDown" Size="14" Class="@($"text-slate-400 transition-transform {_arrowTransformClass}")" />
         </div>
@@ -78,6 +81,7 @@
             {
                 <div class="p-2 border-b border-slate-100 dark:border-slate-800">
                     <input type="text"
+                           aria-label="Search options"
                            class="tento-select-search-input w-full px-2 py-1 text-xs border rounded border-slate-300 dark:border-slate-700 bg-transparent text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-1 focus:ring-primary-500"
                            placeholder="Search..."
                            @bind="_searchQuery"
@@ -129,16 +133,27 @@
 </div>
 
 @code {
+    /// <summary>Gets or sets the display or interaction mode of the Select.</summary>
     [Parameter] public SelectMode Mode { get; set; } = SelectMode.Single;
+    /// <summary>Gets or sets the data collection rendered by the Select.</summary>
     [Parameter] public IEnumerable<TItem>? DataSource { get; set; }
+    /// <summary>Gets or sets the data collection rendered by the Select.</summary>
     [Parameter] public string? Options { get; set; }
+    /// <summary>Gets or sets the value property for the Select.</summary>
     [Parameter] public Func<TItem, TValue>? ValueProperty { get; set; }
+    /// <summary>Gets or sets the label property for the Select.</summary>
     [Parameter] public Func<TItem, string>? LabelProperty { get; set; }
+    /// <summary>Gets or sets the custom render template for option template in the Select.</summary>
     [Parameter] public RenderFragment<TItem>? OptionTemplate { get; set; }
+    /// <summary>Gets or sets the placeholder text shown when no value is entered.</summary>
     [Parameter] public string? Placeholder { get; set; } = "Select an option";
+    /// <summary>Gets or sets whether a clear button is displayed to reset the current value.</summary>
     [Parameter] public bool AllowClear { get; set; }
+    /// <summary>Gets or sets whether to show search in the Select.</summary>
     [Parameter] public bool ShowSearch { get; set; }
+    /// <summary>Gets or sets the collection of selected values bound to the Select.</summary>
     [Parameter] public IEnumerable<TValue>? Values { get; set; }
+    /// <summary>Gets or sets the callback invoked when <see cref="Values"/> changes.</summary>
     [Parameter] public EventCallback<IEnumerable<TValue>> ValuesChanged { get; set; }
 
     private IEnumerable<TItem>? EffectiveDataSource

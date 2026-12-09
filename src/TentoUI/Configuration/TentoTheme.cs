@@ -15,6 +15,8 @@ public class DarkThemeOptions
     public string? BaseTextColor { get; set; }
     /// <summary>Gets or sets the dark mode muted text color.</summary>
     public string? MutedTextColor { get; set; }
+    /// <summary>Gets or sets the dark mode inverse text color.</summary>
+    public string? TextInverseColor { get; set; }
     /// <summary>Gets or sets the dark mode base border color.</summary>
     public string? BaseBorderColor { get; set; }
     /// <summary>Gets or sets the dark mode elevated surface background color.</summary>
@@ -80,8 +82,6 @@ public class TentoTheme
 
     /// <summary>Gets or sets the primary brand color.</summary>
     public string PrimaryColor { get => _primaryColor; set => _primaryColor = value; }
-    /// <summary>Gets or sets the primary brand color (alias for <see cref="PrimaryColor"/>).</summary>
-    public string ColorPrimary { get => PrimaryColor; set => PrimaryColor = value; }
 
     /// <summary>Gets or sets the primary hover color, defaulting to a darkened shade of <see cref="PrimaryColor"/>.</summary>
     public string PrimaryHoverColor
@@ -168,32 +168,6 @@ public class TentoTheme
     /// <summary>Gets or sets component-level token overrides for Button, Input, Table, Card, and Modal.</summary>
     public ComponentTokensOptions ComponentTokens { get; set; } = new();
 
-    // Direct property shortcuts for dark variants
-    /// <summary>Gets or sets the dark mode application background color shortcut.</summary>
-    public string? DarkAppBgColor { get => Dark.AppBgColor; set => Dark.AppBgColor = value; }
-    /// <summary>Gets or sets the dark mode surface background color shortcut.</summary>
-    public string? DarkSurfaceBgColor { get => Dark.SurfaceBgColor; set => Dark.SurfaceBgColor = value; }
-    /// <summary>Gets or sets the dark mode subtle background color shortcut.</summary>
-    public string? DarkSubtleBgColor { get => Dark.SubtleBgColor; set => Dark.SubtleBgColor = value; }
-    /// <summary>Gets or sets the dark mode base text color shortcut.</summary>
-    public string? DarkBaseTextColor { get => Dark.BaseTextColor; set => Dark.BaseTextColor = value; }
-    /// <summary>Gets or sets the dark mode muted text color shortcut.</summary>
-    public string? DarkMutedTextColor { get => Dark.MutedTextColor; set => Dark.MutedTextColor = value; }
-    /// <summary>Gets or sets the dark mode base border color shortcut.</summary>
-    public string? DarkBaseBorderColor { get => Dark.BaseBorderColor; set => Dark.BaseBorderColor = value; }
-    /// <summary>Gets or sets the dark mode primary color shortcut.</summary>
-    public string? DarkPrimaryColor { get => Dark.PrimaryColor; set => Dark.PrimaryColor = value; }
-    /// <summary>Gets or sets the dark mode primary hover color shortcut.</summary>
-    public string? DarkPrimaryHoverColor { get => Dark.PrimaryHoverColor; set => Dark.PrimaryHoverColor = value; }
-    /// <summary>Gets or sets the dark mode success color shortcut.</summary>
-    public string? DarkSuccessColor { get => Dark.SuccessColor; set => Dark.SuccessColor = value; }
-    /// <summary>Gets or sets the dark mode warning color shortcut.</summary>
-    public string? DarkWarningColor { get => Dark.WarningColor; set => Dark.WarningColor = value; }
-    /// <summary>Gets or sets the dark mode error color shortcut.</summary>
-    public string? DarkErrorColor { get => Dark.ErrorColor; set => Dark.ErrorColor = value; }
-    /// <summary>Gets or sets the dark mode info color shortcut.</summary>
-    public string? DarkInfoColor { get => Dark.InfoColor; set => Dark.InfoColor = value; }
-
     /// <summary>
     /// Creates a <see cref="TentoTheme"/> by parsing Design.md markdown or YAML frontmatter.
     /// </summary>
@@ -265,6 +239,7 @@ public class TentoTheme
                 SubtleBgColor = Dark.SubtleBgColor ?? parent.Dark.SubtleBgColor,
                 BaseTextColor = Dark.BaseTextColor ?? parent.Dark.BaseTextColor,
                 MutedTextColor = Dark.MutedTextColor ?? parent.Dark.MutedTextColor,
+                TextInverseColor = Dark.TextInverseColor ?? parent.Dark.TextInverseColor,
                 BaseBorderColor = Dark.BaseBorderColor ?? parent.Dark.BaseBorderColor,
                 ElevatedSurfaceBgColor = Dark.ElevatedSurfaceBgColor ?? parent.Dark.ElevatedSurfaceBgColor,
                 SubtleBorderColor = Dark.SubtleBorderColor ?? parent.Dark.SubtleBorderColor,
@@ -305,15 +280,17 @@ public class TentoTheme
 
         if (isDark)
         {
+            var darkElevated = Dark.ElevatedSurfaceBgColor ?? "#1f2937";
             sb.Append($"--tento-bg-app: {Dark.AppBgColor ?? "#090d16"}; ");
             sb.Append($"--tento-bg-surface: {Dark.SurfaceBgColor ?? "#111827"}; ");
-            sb.Append($"--tento-bg-surface-elevated: {Dark.ElevatedSurfaceBgColor ?? ElevatedSurfaceBgColor}; ");
+            sb.Append($"--tento-bg-surface-elevated: {darkElevated}; ");
+            sb.Append($"--tento-bg-elevated: {darkElevated}; ");
             sb.Append($"--tento-bg-subtle: {Dark.SubtleBgColor ?? "#1f2937"}; ");
             sb.Append($"--tento-text-base: {Dark.BaseTextColor ?? "#f9fafb"}; ");
             sb.Append($"--tento-text-muted: {Dark.MutedTextColor ?? "#9ca3af"}; ");
-            sb.Append($"--tento-text-inverse: {Dark.BaseTextColor ?? "#111827"}; ");
+            sb.Append($"--tento-text-inverse: {Dark.TextInverseColor ?? "#111827"}; ");
             sb.Append($"--tento-border-base: {Dark.BaseBorderColor ?? "#1f2937"}; ");
-            sb.Append($"--tento-border-subtle: {Dark.SubtleBorderColor ?? SubtleBorderColor}; ");
+            sb.Append($"--tento-border-subtle: {Dark.SubtleBorderColor ?? "#374151"}; ");
 
             var primary = Dark.PrimaryColor ?? PrimaryColor;
             var primaryHover = Dark.PrimaryHoverColor
@@ -354,6 +331,7 @@ public class TentoTheme
             sb.Append($"--tento-bg-app: {AppBgColor}; ");
             sb.Append($"--tento-bg-surface: {SurfaceBgColor}; ");
             sb.Append($"--tento-bg-surface-elevated: {ElevatedSurfaceBgColor}; ");
+            sb.Append($"--tento-bg-elevated: {ElevatedSurfaceBgColor}; ");
             sb.Append($"--tento-bg-subtle: {SubtleBgColor}; ");
             sb.Append($"--tento-text-base: {BaseTextColor}; ");
             sb.Append($"--tento-text-muted: {MutedTextColor}; ");
@@ -393,10 +371,10 @@ public class TentoTheme
         AppendIfPresent(sb, "--tento-radius-xl", BorderRadiusXl);
         AppendIfPresent(sb, "--tento-radius-full", BorderRadiusFull);
 
-        AppendIfPresent(sb, "--tento-shadow-xs", isDark ? (Dark.ShadowXs ?? ShadowXs) : ShadowXs);
-        AppendIfPresent(sb, "--tento-shadow-sm", isDark ? (Dark.ShadowSm ?? ShadowSm) : ShadowSm);
-        AppendIfPresent(sb, "--tento-shadow-md", isDark ? (Dark.ShadowMd ?? ShadowMd) : ShadowMd);
-        AppendIfPresent(sb, "--tento-shadow-lg", isDark ? (Dark.ShadowLg ?? ShadowLg) : ShadowLg);
+        AppendIfPresent(sb, "--tento-shadow-xs", isDark ? (Dark.ShadowXs ?? "0 1px 2px 0 rgb(0 0 0 / 0.35)") : ShadowXs);
+        AppendIfPresent(sb, "--tento-shadow-sm", isDark ? (Dark.ShadowSm ?? "0 1px 3px 0 rgb(0 0 0 / 0.4), 0 1px 2px -1px rgb(0 0 0 / 0.4)") : ShadowSm);
+        AppendIfPresent(sb, "--tento-shadow-md", isDark ? (Dark.ShadowMd ?? "0 4px 6px -1px rgb(0 0 0 / 0.45), 0 2px 4px -2px rgb(0 0 0 / 0.45)") : ShadowMd);
+        AppendIfPresent(sb, "--tento-shadow-lg", isDark ? (Dark.ShadowLg ?? "0 10px 15px -3px rgb(0 0 0 / 0.5), 0 4px 6px -4px rgb(0 0 0 / 0.5)") : ShadowLg);
 
         var isCompact = density == DensityMode.Compact;
         AppendIfPresent(sb, "--tento-control-height-sm", isCompact ? "1.5rem" : ControlHeightSm);

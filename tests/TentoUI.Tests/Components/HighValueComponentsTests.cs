@@ -160,7 +160,7 @@ public class HighValueComponentsTests : BunitContext
             .Add(p => p.ValueChanged, EventCallback.Factory.Create<string>(this, c => color = c)));
 
         // Open popup
-        cut.Find("button[aria-label='Pick color']").Click();
+        cut.Find(".tento-colorpicker > button").Click();
         cut.Find(".tento-colorpicker-popup").Should().NotBeNull();
 
         // Click preset color button

@@ -1,7 +1,11 @@
 @namespace TentoUI
 @implements IDisposable
 
-<li class="tento-tree-node select-none" data-tree-key="@Key">
+<li class="tento-tree-node select-none"
+    role="treeitem"
+    aria-expanded="@(ChildContent != null && !IsLeaf ? (_isExpanded ? "true" : "false") : null)"
+    aria-selected="@(_isSelected ? "true" : "false")"
+    data-tree-key="@Key">
     <div class="@ComputeNodeRowClass()" style="@($"padding-left: {Level * 18 + 4}px;")">
         @if (ChildContent != null && !IsLeaf)
         {
@@ -20,9 +24,10 @@
         @if (ParentTree?.Checkable == true)
         {
             <input type="checkbox"
+                   aria-label="@($"Select {Title}")"
                    checked="@_isChecked"
                    disabled="@Disabled"
-                   class="w-3.5 h-3.5 rounded border-slate-300 text-primary-500 focus:ring-primary-500 cursor-pointer mx-1"
+                   class="w-3.5 h-3.5 rounded border-slate-300 text-primary-600 focus:ring-primary-500 cursor-pointer mx-1"
                    @onchange="ToggleCheckAsync" />
         }
 
@@ -34,7 +39,7 @@
 
     @if (ChildContent != null && _isExpanded)
     {
-        <ul>
+        <ul role="group">
             <CascadingValue Value="@this" IsFixed="true">
                 @ChildContent
             </CascadingValue>
@@ -46,10 +51,15 @@
     [CascadingParameter] protected Tree? ParentTree { get; set; }
     [CascadingParameter] protected TreeNode? ParentNode { get; set; }
 
+    /// <summary>Gets or sets the unique key identifying this TreeNode item.</summary>
     [Parameter] public string Key { get; set; } = Guid.NewGuid().ToString("N");
+    /// <summary>Gets or sets the title text displayed by the TreeNode.</summary>
     [Parameter] public string Title { get; set; } = string.Empty;
+    /// <summary>Gets or sets whether user interaction with the TreeNode is disabled.</summary>
     [Parameter] public bool Disabled { get; set; }
+    /// <summary>Gets or sets whether the TreeNode is leaf.</summary>
     [Parameter] public bool IsLeaf { get; set; }
+    /// <summary>Gets or sets the child content rendered inside the TreeNode.</summary>
     [Parameter] public RenderFragment? ChildContent { get; set; }
 
     private int Level => (ParentNode?.Level ?? -1) + 1;

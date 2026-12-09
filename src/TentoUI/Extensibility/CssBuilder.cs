@@ -23,6 +23,14 @@ public class CssBuilder
     }
 
     /// <summary>
+    /// Creates a new <see cref="CssBuilder"/> initialized with <paramref name="initialClass"/>.
+    /// </summary>
+    /// <param name="initialClass">Optional initial CSS class or space-delimited classes.</param>
+    /// <returns>A new <see cref="CssBuilder"/> instance.</returns>
+    [Since("1.0.13")]
+    public static CssBuilder Default(string? initialClass = null) => new(initialClass);
+
+    /// <summary>
     /// Appends a CSS class when <paramref name="condition"/> is <c>true</c>.
     /// </summary>
     /// <param name="value">The CSS class name(s) to append.</param>

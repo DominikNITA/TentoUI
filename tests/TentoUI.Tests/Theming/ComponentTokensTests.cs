@@ -161,4 +161,43 @@ public class ComponentTokensTests : BunitContext
         var modalDialog = cut.Find("[role='dialog'] .tento-animate-scale-in");
         modalDialog.GetAttribute("class").Should().Contain("--tento-modal-radius");
     }
+
+    [Fact]
+    public void ButtonComponentToken_BackgroundColor_OnlyAppliesToNonDangerPrimaryButtons()
+    {
+        var theme = new TentoTheme();
+        theme.ComponentTokens.Button.BackgroundColor = "#4f46e5";
+
+        var cut = Render<TentoConfigProvider>(parameters => parameters
+            .Add(p => p.Theme, theme)
+            .AddChildContent(builder =>
+            {
+                builder.OpenComponent<Button>(0);
+                builder.AddAttribute(1, nameof(Button.Type), ButtonType.Primary);
+                builder.AddAttribute(2, nameof(Button.ChildContent), (RenderFragment)(b => b.AddContent(0, "Primary")));
+                builder.CloseComponent();
+
+                builder.OpenComponent<Button>(10);
+                builder.AddAttribute(11, nameof(Button.Type), ButtonType.Default);
+                builder.AddAttribute(12, nameof(Button.ChildContent), (RenderFragment)(b => b.AddContent(0, "Default")));
+                builder.CloseComponent();
+
+                builder.OpenComponent<Button>(20);
+                builder.AddAttribute(21, nameof(Button.Type), ButtonType.Text);
+                builder.AddAttribute(22, nameof(Button.ChildContent), (RenderFragment)(b => b.AddContent(0, "Text")));
+                builder.CloseComponent();
+
+                builder.OpenComponent<Button>(30);
+                builder.AddAttribute(31, nameof(Button.Type), ButtonType.Primary);
+                builder.AddAttribute(32, nameof(Button.Danger), true);
+                builder.AddAttribute(33, nameof(Button.ChildContent), (RenderFragment)(b => b.AddContent(0, "Danger")));
+                builder.CloseComponent();
+            }));
+
+        var buttons = cut.FindAll("button.tento-btn");
+        buttons[0].GetAttribute("style").Should().Contain("background-color: var(--tento-button-bg)");
+        (buttons[1].GetAttribute("style") ?? string.Empty).Should().NotContain("--tento-button-bg");
+        (buttons[2].GetAttribute("style") ?? string.Empty).Should().NotContain("--tento-button-bg");
+        (buttons[3].GetAttribute("style") ?? string.Empty).Should().NotContain("--tento-button-bg");
+    }
 }

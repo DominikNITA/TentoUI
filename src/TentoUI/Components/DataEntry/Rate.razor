@@ -43,16 +43,27 @@
 </div>
 
 @code {
+    /// <summary>Gets or sets the current value bound to the Rate.</summary>
     [Parameter] public double Value { get; set; }
+    /// <summary>Gets or sets the callback invoked when <see cref="Value"/> changes.</summary>
     [Parameter] public EventCallback<double> ValueChanged { get; set; }
+    /// <summary>Gets or sets the event callback invoked on change in the Rate.</summary>
     [Parameter] public EventCallback<double> OnChange { get; set; }
+    /// <summary>Gets or sets the numeric count displayed by the Rate.</summary>
     [Parameter] public int Count { get; set; } = 5;
+    /// <summary>Gets or sets whether a clear button is displayed to reset the current value.</summary>
     [Parameter] public bool AllowClear { get; set; } = true;
+    /// <summary>Gets or sets whether the Rate allows half.</summary>
     [Parameter] public bool AllowHalf { get; set; }
+    /// <summary>Gets or sets whether user interaction with the Rate is disabled.</summary>
     [Parameter] public bool Disabled { get; set; }
+    /// <summary>Gets or sets whether the Rate is read-only.</summary>
     [Parameter] public bool ReadOnly { get; set; }
+    /// <summary>Gets or sets the accessible ARIA label for the Rate.</summary>
     [Parameter] public string? AriaLabel { get; set; }
+    /// <summary>Gets or sets the tooltips for the Rate.</summary>
     [Parameter] public IReadOnlyList<string>? Tooltips { get; set; }
+    /// <summary>Gets or sets the custom render template for character in the Rate.</summary>
     [Parameter] public RenderFragment? Character { get; set; }
 
     private double? _hoverValue;

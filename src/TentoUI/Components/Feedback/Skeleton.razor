@@ -34,12 +34,19 @@ else
 }
 
 @code {
+    /// <summary>Gets or sets whether the Skeleton displays a loading state.</summary>
     [Parameter] public bool Loading { get; set; } = true;
+    /// <summary>Gets or sets whether active is enabled in the Skeleton.</summary>
     [Parameter] public bool Active { get; set; } = true;
+    /// <summary>Gets or sets whether avatar is enabled in the Skeleton.</summary>
     [Parameter] public bool Avatar { get; set; }
+    /// <summary>Gets or sets the title text displayed by the Skeleton.</summary>
     [Parameter] public bool Title { get; set; } = true;
+    /// <summary>Gets or sets whether paragraph is enabled in the Skeleton.</summary>
     [Parameter] public bool Paragraph { get; set; } = true;
+    /// <summary>Gets or sets the number of visible text rows.</summary>
     [Parameter] public int Rows { get; set; } = 3;
+    /// <summary>Gets or sets the child content rendered inside the Skeleton.</summary>
     [Parameter] public RenderFragment? ChildContent { get; set; }
 
     private string ComputedClass => new CssBuilder("tento-skeleton flex items-start gap-4 w-full")

@@ -3,7 +3,7 @@ namespace TentoUI.Tests.General;
 public class ButtonTests : BunitContext
 {
     [Theory]
-    [InlineData(ButtonType.Primary, "tento-btn-primary", "bg-primary-500")]
+    [InlineData(ButtonType.Primary, "tento-btn-primary", "bg-primary-600")]
     [InlineData(ButtonType.Default, "tento-btn-default", "border")]
     [InlineData(ButtonType.Dashed, "tento-btn-dashed", "border-dashed")]
     [InlineData(ButtonType.Text, "tento-btn-text", "bg-transparent")]
@@ -20,9 +20,9 @@ public class ButtonTests : BunitContext
     }
 
     [Theory]
-    [InlineData(ComponentSize.Small, "px-2.5", "py-1.5", "text-xs")]
-    [InlineData(ComponentSize.Middle, "px-4", "py-2", "text-sm")]
-    [InlineData(ComponentSize.Large, "px-6", "py-3", "text-base")]
+    [InlineData(ComponentSize.Small, "px-[var(--tento-button-padding-x-sm,var(--tento-control-padding-x-sm,0.625rem))]", "py-1.5", "text-xs")]
+    [InlineData(ComponentSize.Middle, "px-[var(--tento-button-padding-x-md,var(--tento-control-padding-x-md,0.875rem))]", "py-2", "text-sm")]
+    [InlineData(ComponentSize.Large, "px-[var(--tento-button-padding-x-lg,var(--tento-control-padding-x-lg,1.125rem))]", "py-3", "text-base")]
     public void Button_Sizes_ApplyCorrectPaddingAndTypography(ComponentSize size, string px, string py, string text)
     {
         var cut = Render<Button>(parameters => parameters
@@ -87,7 +87,7 @@ public class ButtonTests : BunitContext
             .AddChildContent("Delete"));
 
         var btn = cut.Find("button");
-        btn.ClassList.Should().Contain("bg-red-500");
+        btn.ClassList.Should().Contain("bg-red-600");
     }
 
     [Fact]

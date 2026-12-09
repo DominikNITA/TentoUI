@@ -80,7 +80,7 @@ public class MainLayoutTests : BunitContext
     {
         var cut = RenderLayout();
 
-        cut.Find("button[aria-label=\"Open theme customizer\"]").Click();
+        cut.Find("button[title=\"Open theme customizer\"]").Click();
 
         var compactButton = cut.FindAll("button").First(b => b.TextContent.Trim() == "Compact");
         compactButton.Click();

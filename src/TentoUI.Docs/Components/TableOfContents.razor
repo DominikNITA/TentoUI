@@ -156,6 +156,7 @@
     private TentoJsModule EnsureJsModule() =>
         _jsModule ??= new TentoJsModule(
             JSRuntime,
+            modulePath: "./js/docs-toc.js",
             logger: ServiceProvider?.GetService<ILoggerFactory>()?.CreateLogger<TableOfContents>());
 
     protected override void OnInitialized()
@@ -305,7 +306,15 @@
 
     private async Task ScrollToTopAsync()
     {
-        await EnsureJsModule().InvokeVoidAsync("window.scrollTo", new { top = 0, behavior = "smooth" });
+        try
+        {
+            await JSRuntime.InvokeVoidAsync("window.scrollTo", new { top = 0, behavior = "smooth" });
+        }
+        catch (Exception ex) when (TentoJsModule.IsExpectedTeardownException(ex) || ex is JSException)
+        {
+            ServiceProvider?.GetService<ILoggerFactory>()?.CreateLogger<TableOfContents>()
+                .LogDebug(ex, "Ignored TableOfContents scrollToTop exception");
+        }
     }
 
     public async ValueTask DisposeAsync()

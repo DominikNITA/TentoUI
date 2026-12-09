@@ -59,12 +59,19 @@
 </div>
 
 @code {
+    /// <summary>Gets or sets the child content rendered inside the ContextMenu.</summary>
     [Parameter] public RenderFragment? ChildContent { get; set; }
+    /// <summary>Gets or sets the custom render template for overlay in the ContextMenu.</summary>
     [Parameter, Since("1.0.0")] public RenderFragment? Overlay { get; set; }
+    /// <summary>Gets or sets the data collection rendered by the ContextMenu.</summary>
     [Parameter, Since("1.0.0")] public IEnumerable<DropdownMenuItem>? Items { get; set; }
+    /// <summary>Gets or sets the accessible ARIA label for the ContextMenu.</summary>
     [Parameter, Since("1.0.0")] public string AriaLabel { get; set; } = "Context menu";
+    /// <summary>Gets or sets whether user interaction with the ContextMenu is disabled.</summary>
     [Parameter, Since("1.0.0")] public bool Disabled { get; set; }
+    /// <summary>Gets or sets the event callback invoked on item click in the ContextMenu.</summary>
     [Parameter, Since("1.0.0")] public EventCallback<string> OnItemClick { get; set; }
+    /// <summary>Gets or sets the event callback invoked on open change in the ContextMenu.</summary>
     [Parameter, Since("1.0.0")] public EventCallback<bool> OnOpenChange { get; set; }
 
     public bool IsOpen { get; private set; }

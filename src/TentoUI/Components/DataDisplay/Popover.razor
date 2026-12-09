@@ -44,14 +44,23 @@
 </div>
 
 @code {
+    /// <summary>Gets or sets the title text displayed by the Popover.</summary>
     [Parameter] public string? Title { get; set; }
+    /// <summary>Gets or sets a custom template for rendering the Popover title.</summary>
     [Parameter] public RenderFragment? TitleTemplate { get; set; }
+    /// <summary>Gets or sets the content for the Popover.</summary>
     [Parameter] public string? Content { get; set; }
+    /// <summary>Gets or sets the custom render template for content template in the Popover.</summary>
     [Parameter] public RenderFragment? ContentTemplate { get; set; }
+    /// <summary>Gets or sets the child content rendered inside the Popover.</summary>
     [Parameter] public RenderFragment? ChildContent { get; set; }
+    /// <summary>Gets or sets the positioning placement of the Popover.</summary>
     [Parameter] public TooltipPlacement Placement { get; set; } = TooltipPlacement.Top;
+    /// <summary>Gets or sets the interaction trigger that activates the Popover.</summary>
     [Parameter] public TooltipTrigger Trigger { get; set; } = TooltipTrigger.Click;
+    /// <summary>Gets or sets whether the Popover is currently visible.</summary>
     [Parameter] public bool Open { get; set; }
+    /// <summary>Gets or sets the callback invoked when <see cref="Open"/> changes.</summary>
     [Parameter] public EventCallback<bool> OpenChanged { get; set; }
 
     private bool _internalOpen;

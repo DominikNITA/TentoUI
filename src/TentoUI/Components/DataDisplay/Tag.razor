@@ -29,12 +29,19 @@
 }
 
 @code {
+    /// <summary>Gets or sets the custom color value applied to the Tag.</summary>
     [Parameter] public string? Color { get; set; }
+    /// <summary>Gets or sets the tag color for the Tag.</summary>
     [Parameter] public TagColor? TagColor { get; set; }
+    /// <summary>Gets or sets the text content displayed by the Tag.</summary>
     [Parameter] public string? Text { get; set; }
+    /// <summary>Gets or sets whether the Tag can be dismissed by the user.</summary>
     [Parameter] public bool Closable { get; set; }
+    /// <summary>Gets or sets the icon rendered within the Tag.</summary>
     [Parameter] public RenderFragment? Icon { get; set; }
+    /// <summary>Gets or sets the child content rendered inside the Tag.</summary>
     [Parameter] public RenderFragment? ChildContent { get; set; }
+    /// <summary>Gets or sets the event callback invoked on close in the Tag.</summary>
     [Parameter] public EventCallback<MouseEventArgs> OnClose { get; set; }
 
     private bool _visible = true;

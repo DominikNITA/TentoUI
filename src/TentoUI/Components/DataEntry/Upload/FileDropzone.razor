@@ -27,16 +27,16 @@
             <div class="text-sm font-semibold text-slate-800 dark:text-slate-100">
                 @if (_isDraggingOver)
                 {
-                    <span class="text-primary-600 dark:text-primary-400">Drop files here...</span>
+                    <span class="text-primary-600 dark:text-primary-400">@EffectiveDropHereText</span>
                 }
                 else
                 {
-                    <span>@Title</span>
+                    <span>@EffectiveTitle</span>
                 }
             </div>
 
-            <p class="text-xs text-slate-500 dark:text-slate-400 mt-1 max-w-sm">
-                @Description
+            <p class="text-xs text-slate-600 dark:text-slate-300 mt-1 max-w-sm">
+                @EffectiveDescription
             </p>
 
             @if (!string.IsNullOrEmpty(Hint))
@@ -57,9 +57,9 @@
                 @if (Files.Count > 1 && !Disabled)
                 {
                     <button type="button"
-                            class="text-xs text-red-500 hover:text-red-700 transition-colors cursor-pointer"
+                            class="text-xs text-red-600 dark:text-red-400 hover:text-red-700 transition-colors cursor-pointer"
                             @onclick="ClearAllFilesAsync">
-                        Remove all
+                        @EffectiveRemoveAllText
                     </button>
                 }
             </div>
@@ -108,7 +108,7 @@
                             {
                                 <span class="text-[11px] text-emerald-600 dark:text-emerald-400 flex items-center gap-1 mt-0.5">
                                     <Icon Name="@IconNames.CheckCircle2" Size="12" />
-                                    <span>Ready</span>
+                                    <span>@EffectiveReadyText</span>
                                 </span>
                             }
                         </div>
@@ -133,18 +133,36 @@
 @code {
     [Inject] private IServiceProvider? ServiceProvider { get; set; }
 
-    [Parameter] public string Title { get; set; } = "Drag and drop files here or click to browse";
-    [Parameter] public string Description { get; set; } = "Supported formats: PNG, JPG, PDF, ZIP up to 15 MB";
+    /// <summary>Gets or sets the title text displayed by the FileDropzone.</summary>
+    [Parameter] public string? Title { get; set; }
+    /// <summary>Gets or sets the descriptive text displayed by the FileDropzone.</summary>
+    [Parameter] public string? Description { get; set; }
+    private string EffectiveTitle => Title ?? ConfigContext?.Locale?.Upload.DropzoneTitle ?? "Drag and drop files here or click to browse";
+    private string EffectiveDescription => Description ?? ConfigContext?.Locale?.Upload.DropzoneDescription ?? "Supported formats: PNG, JPG, PDF, ZIP up to 15 MB";
+    private string EffectiveDropHereText => ConfigContext?.Locale?.Upload.DropHereText ?? "Drop files here...";
+    private string EffectiveRemoveAllText => ConfigContext?.Locale?.Upload.RemoveAllText ?? "Remove all";
+    private string EffectiveReadyText => ConfigContext?.Locale?.Upload.ReadyText ?? "Ready";
+    /// <summary>Gets or sets the hint for the FileDropzone.</summary>
     [Parameter] public string? Hint { get; set; }
+    /// <summary>Gets or sets the accept for the FileDropzone.</summary>
     [Parameter] public string? Accept { get; set; }
+    /// <summary>Gets or sets whether multiple items or files can be selected.</summary>
     [Parameter] public bool Multiple { get; set; } = true;
+    /// <summary>Gets or sets whether user interaction with the FileDropzone is disabled.</summary>
     [Parameter] public bool Disabled { get; set; }
+    /// <summary>Gets or sets whether to show file list in the FileDropzone.</summary>
     [Parameter] public bool ShowFileList { get; set; } = true;
+    /// <summary>Gets or sets the max file size for the FileDropzone.</summary>
     [Parameter] public long MaxFileSize { get; set; } = 15 * 1024 * 1024;
+    /// <summary>Gets or sets the max files for the FileDropzone.</summary>
     [Parameter] public int? MaxFiles { get; set; }
+    /// <summary>Gets or sets the files for the FileDropzone.</summary>
     [Parameter] public List<UploadFileItem> Files { get; set; } = new();
+    /// <summary>Gets or sets the callback invoked when <see cref="Files"/> changes.</summary>
     [Parameter] public EventCallback<List<UploadFileItem>> FilesChanged { get; set; }
+    /// <summary>Gets or sets the event callback invoked on remove in the FileDropzone.</summary>
     [Parameter] public EventCallback<UploadFileItem> OnRemove { get; set; }
+    /// <summary>Gets or sets the event callback invoked on file selected in the FileDropzone.</summary>
     [Parameter] public EventCallback<InputFileChangeEventArgs> OnFileSelected { get; set; }
 
     private const long MaxThumbnailSourceBytes = 5 * 1024 * 1024;

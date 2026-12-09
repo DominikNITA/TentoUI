@@ -6,10 +6,10 @@
 - 💻 **GitHub Repository**: [https://github.com/DominikNITA/TentoUI](https://github.com/DominikNITA/TentoUI)
 - 📦 **NuGet Package**: [https://www.nuget.org/packages/TentoUI](https://www.nuget.org/packages/TentoUI)
 
-- **75+ Accessible Components**: General, Layout, Navigation, Data Entry, Data Display, Feedback, Media (`AudioPlayer`, `Voiceform`), and AI/Copilot primitives (`ChatBubble`, `PromptInput`, `CodeBlock`, `DiffViewer`, `DataGridVirtual`, `KanbanBoard`, `FormWizard`, `StepperForm`, `FilterBuilder`, and more).
+- **148+ Accessible Components**: General, Layout, Navigation, Data Entry, Data Display, Feedback, Media (`AudioPlayer`, `Voiceform`), and AI/Copilot primitives (`ChatBubble`, `PromptInput`, `CodeBlock`, `DiffViewer`, `DataGridVirtual`, `KanbanBoard`, `FormWizard`, `StepperForm`, `FilterBuilder`, and more).
 - **Zero-Hex Tailwind CSS v4 Engine**: Powered by semantic `--tento-*` design tokens and `TentoConfigProvider` for instant runtime theming and dark mode.
-- **Built-in AI Agent Skills**: Ships with `tentoui-components` and `tentoui-tailwind-setup` skills plus `llms.txt` / `llms-full.txt` documentation manifests.
-- **WCAG 2.1 AA Compliant**: Keyboard navigation, focus trapping, and ARIA semantics verified with 280+ bUnit tests.
+- **Built-in AI Agent Skills**: Ships with 3 skills (`tentoui-components`, `tentoui-tailwind-setup`, `tentoui-design-system`) plus auto-generated `llms.txt` / `llms-full.txt` documentation manifests.
+- **WCAG 2.1 AA Verified**: Keyboard navigation, focus trapping, ARIA semantics, and contrast verified with bUnit tests and Playwright + `axe-core`.
 
 ---
 
@@ -105,8 +105,8 @@ builder.Services.AddTentoUI();
 </head>
 <body>
     ...
-    <!-- TentoUI JavaScript Interop Layer (Modal, Audio, Tour, Focus Trap) -->
-    <script src="_content/TentoUI/tentoui.js"></script>
+    <!-- Optional: TentoJsModule auto-imports tentoui.js on demand. If preloading manually, type="module" is required: -->
+    <!-- <script type="module" src="_content/TentoUI/tentoui.js"></script> -->
 </body>
 ```
 
@@ -130,7 +130,7 @@ Place feedback hosts at the root of your layout to enable modals, notifications,
 
 ### 8. AI Agent Skills (Optional)
 
-TentoUI ships with built-in agent skills (`tentoui-components` and `tentoui-tailwind-setup`). Extract them directly into your workspace:
+TentoUI ships with 3 built-in agent skills (`tentoui-components`, `tentoui-tailwind-setup`, and `tentoui-design-system`). Extract them directly into your workspace:
 
 ```bash
 dotnet msbuild -t:TentoUIInstallSkills

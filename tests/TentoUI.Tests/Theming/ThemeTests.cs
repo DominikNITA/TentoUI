@@ -48,7 +48,7 @@ public class ThemeTests : BunitContext
     {
         var theme = new TentoTheme
         {
-            ColorPrimary = "#8b5cf6",
+            PrimaryColor = "#8b5cf6",
             BorderRadius = "1rem"
         };
         var style = theme.ToStyleString();
@@ -90,7 +90,7 @@ public class ThemeTests : BunitContext
     {
         var cut = Render<TentoConfigProvider>(parameters => parameters
             .Add(p => p.DarkMode, true)
-            .Add(p => p.Theme, new TentoTheme { ColorPrimary = "#ec4899" })
+            .Add(p => p.Theme, new TentoTheme { PrimaryColor = "#ec4899" })
             .AddChildContent("<div>App Content</div>"));
 
         var root = cut.Find("div");
@@ -247,13 +247,20 @@ public class ThemeTests : BunitContext
         {
             ElevatedSurfaceBgColor = "#fafafa",
             SubtleBorderColor = "#e5e7eb",
-            ShadowXs = "0 1px 1px rgb(0 0 0 / 0.05)"
+            ShadowXs = "0 1px 1px rgb(0 0 0 / 0.05)",
+            Dark = new DarkThemeOptions
+            {
+                BaseTextColor = "#e2e8f0"
+            }
         };
 
         var fallbackDarkStyle = themeWithoutDarkOverrides.ToCssStyle(darkMode: true);
-        fallbackDarkStyle.Should().Contain("--tento-bg-surface-elevated: #fafafa;");
-        fallbackDarkStyle.Should().Contain("--tento-border-subtle: #e5e7eb;");
-        fallbackDarkStyle.Should().Contain("--tento-shadow-xs: 0 1px 1px rgb(0 0 0 / 0.05);");
+        fallbackDarkStyle.Should().Contain("--tento-bg-surface-elevated: #1f2937;");
+        fallbackDarkStyle.Should().Contain("--tento-bg-elevated: #1f2937;");
+        fallbackDarkStyle.Should().Contain("--tento-border-subtle: #374151;");
+        fallbackDarkStyle.Should().Contain("--tento-shadow-xs: 0 1px 2px 0 rgb(0 0 0 / 0.35);");
         fallbackDarkStyle.Should().Contain("--tento-text-inverse: #111827;");
+        fallbackDarkStyle.Should().NotContain("--tento-bg-surface-elevated: #ffffff;");
+        fallbackDarkStyle.Should().NotContain("--tento-border-subtle: #f1f5f9;");
     }
 }

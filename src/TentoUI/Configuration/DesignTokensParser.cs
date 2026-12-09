@@ -53,15 +53,34 @@ public static class DesignTokensParser
     }
 
     /// <summary>
-    /// Attempts to parse a Design.md file (or raw YAML string) into a structured <see cref="DesignTokens"/> model
-    /// using a trim-safe <see cref="YamlStream"/> AST without reflection.
+    /// Attempts to parse a Design.md file (YAML frontmatter, raw YAML, Markdown bullet list, or prose) into a structured <see cref="DesignTokens"/> model
+    /// using a trim-safe <see cref="YamlStream"/> AST without reflection, with Markdown fallback.
     /// </summary>
     /// <param name="markdownOrYaml">The Design.md markdown or raw YAML content.</param>
     /// <param name="tokens">When this method returns, contains the parsed <see cref="DesignTokens"/>, or an empty instance on failure.</param>
-    /// <param name="error">When this method returns <c>false</c>, contains the YAML parse error message; otherwise <c>null</c>.</param>
-    /// <returns><c>true</c> if parsing succeeded or the input was empty; <c>false</c> if the YAML syntax was invalid.</returns>
+    /// <param name="error">When this method returns <c>false</c>, contains the parse error message; otherwise <c>null</c>.</param>
+    /// <returns><c>true</c> if parsing succeeded or the input was empty; <c>false</c> if the input syntax was invalid.</returns>
     public static bool TryParse(string markdownOrYaml, out DesignTokens tokens, out string? error)
+        => TryParse(markdownOrYaml, out tokens, out error, out _);
+
+    /// <summary>
+    /// Attempts to parse a Design.md file (YAML frontmatter, raw YAML, Markdown bullet list, or prose) into a structured <see cref="DesignTokens"/> model
+    /// and reports non-fatal warnings for unrecognized keys.
+    /// </summary>
+    /// <param name="markdownOrYaml">The Design.md markdown or raw YAML content.</param>
+    /// <param name="tokens">When this method returns, contains the parsed <see cref="DesignTokens"/>, or an empty instance on failure.</param>
+    /// <param name="error">When this method returns <c>false</c>, contains the parse error message; otherwise <c>null</c>.</param>
+    /// <param name="warnings">When this method returns, contains any non-fatal warnings about unrecognized keys.</param>
+    /// <returns><c>true</c> if parsing succeeded or the input was empty; <c>false</c> if the input syntax was invalid.</returns>
+    public static bool TryParse(
+        string markdownOrYaml,
+        out DesignTokens tokens,
+        out string? error,
+        out IReadOnlyList<string> warnings)
     {
+        var warningList = new List<string>();
+        warnings = warningList;
+
         if (string.IsNullOrWhiteSpace(markdownOrYaml))
         {
             tokens = new DesignTokens();
@@ -69,12 +88,9 @@ public static class DesignTokensParser
             return true;
         }
 
-        var yamlContent = markdownOrYaml;
         var match = FrontmatterRegex.Match(markdownOrYaml);
-        if (match.Success)
-        {
-            yamlContent = match.Groups[1].Value;
-        }
+        var hasFrontmatter = match.Success;
+        var yamlContent = hasFrontmatter ? match.Groups[1].Value : markdownOrYaml;
 
         if (string.IsNullOrWhiteSpace(yamlContent))
         {
@@ -83,7 +99,8 @@ public static class DesignTokensParser
             return true;
         }
 
-        YamlStream stream;
+        YamlStream? stream = null;
+        string? yamlError = null;
         try
         {
             using var reader = new StringReader(yamlContent);
@@ -92,36 +109,51 @@ public static class DesignTokensParser
         }
         catch (YamlException ex)
         {
+            yamlError = ex.Message;
+        }
+
+        if (yamlError is not null || stream is null || stream.Documents.Count == 0 || stream.Documents[0].RootNode is not YamlMappingNode)
+        {
+            if (stream is not null && stream.Documents.Count == 0 && yamlError is null)
+            {
+                tokens = new DesignTokens();
+                error = null;
+                return true;
+            }
+
+            if (stream is not null && stream.Documents.Count > 0 && stream.Documents[0].RootNode is YamlScalarNode emptyScalar && string.IsNullOrWhiteSpace(emptyScalar.Value))
+            {
+                tokens = new DesignTokens();
+                error = null;
+                return true;
+            }
+
+            // Explicit YAML frontmatter that failed YAML parsing should report a YAML error
+            if (hasFrontmatter)
+            {
+                tokens = new DesignTokens();
+                error = yamlError ?? "YAML frontmatter root must be a key-value mapping.";
+                return false;
+            }
+
+            // Fallback: parse Markdown bullet-list or prose DESIGN.md (e.g., skill sample, Google Stitch)
+            if (TryParseMarkdownFallback(markdownOrYaml, out var mdTokens, warningList))
+            {
+                tokens = mdTokens;
+                error = null;
+                return true;
+            }
+
             tokens = new DesignTokens();
-            error = ex.Message;
+            error = yamlError ?? "YAML frontmatter root must be a key-value mapping.";
             return false;
         }
 
-        if (stream.Documents.Count == 0)
-        {
-            tokens = new DesignTokens();
-            error = null;
-            return true;
-        }
-
-        var rootNode = stream.Documents[0].RootNode;
-        if (rootNode is YamlScalarNode rootScalar && string.IsNullOrWhiteSpace(rootScalar.Value))
-        {
-            tokens = new DesignTokens();
-            error = null;
-            return true;
-        }
-
-        if (rootNode is not YamlMappingNode root)
-        {
-            tokens = new DesignTokens();
-            error = "YAML frontmatter root must be a key-value mapping.";
-            return false;
-        }
-
+        var root = (YamlMappingNode)stream.Documents[0].RootNode;
         var state = new ParseState();
         foreach (var (keyNode, valueNode) in root.Children)
         {
+            var rawKey = keyNode is YamlScalarNode ks ? ks.Value?.Trim() ?? string.Empty : string.Empty;
             var key = NormalizeKey(keyNode);
             if (string.IsNullOrEmpty(key))
                 continue;
@@ -129,23 +161,308 @@ public static class DesignTokensParser
             if (valueNode is YamlScalarNode scalar)
             {
                 var val = scalar.Value?.Trim() ?? string.Empty;
-                if (key == "name") state.Name = val;
-                else if (key == "description") state.Description = val;
+                if (!ApplyRootScalar(key, val, state))
+                {
+                    if (key is not ("version" or "sourceurl" or "source-url" or "author" or "license" or "framework"))
+                    {
+                        if (!string.IsNullOrEmpty(val))
+                            state.Additional[key] = val;
+                        warningList.Add($"Unrecognized root key '{rawKey}' was stored in AdditionalTokens.");
+                    }
+                }
             }
             else if (valueNode is YamlMappingNode sectionMap)
             {
-                if (key == "colors")
+                if (key == "colors" || key == "color" || key == "palette")
                     ParseColorsMapping(sectionMap, isDarkSection: false, state);
-                else if (key == "dark")
+                else if (key == "dark" || key == "dark-mode" || key == "darkmode")
                     ParseColorsMapping(sectionMap, isDarkSection: true, state);
                 else
                     ParseSectionMapping(key, sectionMap, state);
+            }
+            else
+            {
+                warningList.Add($"Unsupported YAML structure for key '{rawKey}'.");
             }
         }
 
         tokens = state.ToDesignTokens();
         error = null;
         return true;
+    }
+
+    private static bool ApplyRootScalar(string key, string val, ParseState state)
+    {
+        switch (key)
+        {
+            case "name":
+            case "title":
+                state.Name = val;
+                return true;
+            case "description":
+                state.Description = val;
+                return true;
+            case "border-radius":
+            case "borderradius":
+            case "radius":
+                if (string.IsNullOrEmpty(state.Radius)) state.Radius = val;
+                return true;
+            case "font-family":
+            case "fontfamily":
+            case "font":
+                if (string.IsNullOrEmpty(state.Font)) state.Font = val;
+                return true;
+            case "primary":
+            case "primary-color":
+            case "brand-primary":
+            case "color-primary":
+                state.Primary = val;
+                return true;
+            case "on-primary":
+            case "onprimary":
+                state.OnPrimary = val;
+                return true;
+            case "background":
+            case "background-color":
+            case "bg":
+            case "app-bg":
+                state.Bg = val;
+                return true;
+            case "text":
+            case "text-color":
+                state.Text = val;
+                return true;
+            case "text-muted":
+            case "muted-text":
+                state.TextMuted = val;
+                return true;
+            case "accent":
+            case "accent-color":
+            case "info":
+            case "info-color":
+                state.Accent = val;
+                return true;
+            case "success":
+            case "success-color":
+                state.Success = val;
+                return true;
+            case "warning":
+            case "warning-color":
+                state.Warning = val;
+                return true;
+            case "error":
+            case "error-color":
+            case "danger":
+                state.Error = val;
+                return true;
+            case "dark-primary":
+            case "dark-primary-color":
+            case "dark-brand-primary":
+                state.DarkPrimary = val;
+                return true;
+            case "dark-background":
+            case "dark-bg":
+            case "dark-app-bg":
+                state.DarkBg = val;
+                return true;
+            case "dark-surface":
+            case "dark-surface-bg":
+                state.DarkSurface = val;
+                return true;
+            case "dark-text":
+            case "dark-text-color":
+                state.DarkText = val;
+                return true;
+            case "dark-text-muted":
+                state.DarkTextMuted = val;
+                return true;
+            case "dark-accent":
+            case "dark-info":
+                state.DarkAccent = val;
+                return true;
+            case "dark-success":
+                state.DarkSuccess = val;
+                return true;
+            case "dark-warning":
+                state.DarkWarning = val;
+                return true;
+            case "dark-error":
+                state.DarkError = val;
+                return true;
+            default:
+                return false;
+        }
+    }
+
+    private static readonly Regex HeadingRegex = new(@"^(#{1,6})\s+(.+?)\s*$", RegexOptions.Compiled);
+    private static readonly Regex BulletKeyValueRegex = new(
+        @"^\s*[-*+]\s+(?:\*\*|__)?([^:*\r\n]+?)(?:\*\*|__)?\s*[:\-–—]\s*(.+?)\s*$",
+        RegexOptions.Compiled);
+    private static readonly Regex InlineParenHexRegex = new(
+        @"^\s*[-*+]?\s*(?:\*\*|__)?([A-Za-z][A-Za-z0-9\s/_-]{1,40}?)(?:\*\*|__)?\s*\(\s*(#[0-9A-Fa-f]{3,8})\s*\)",
+        RegexOptions.Compiled);
+    private static readonly Regex HexColorRegex = new(@"#[0-9A-Fa-f]{3,8}\b", RegexOptions.Compiled);
+    private static readonly Regex CssLengthRegex = new(@"\b\d+(?:\.\d+)?(?:px|rem|em|%)\b", RegexOptions.Compiled);
+
+    private static bool TryParseMarkdownFallback(string markdown, out DesignTokens tokens, List<string> warnings)
+    {
+        var state = new ParseState();
+        var inDarkSection = false;
+        var matchedAny = false;
+
+        foreach (var rawLine in markdown.Replace("\r\n", "\n").Split('\n'))
+        {
+            var line = rawLine.Trim();
+            if (string.IsNullOrEmpty(line))
+                continue;
+
+            var headingMatch = HeadingRegex.Match(line);
+            if (headingMatch.Success)
+            {
+                var level = headingMatch.Groups[1].Value.Length;
+                var headingText = headingMatch.Groups[2].Value.Trim();
+                if (level == 1 && string.IsNullOrEmpty(state.Name))
+                {
+                    state.Name = headingText;
+                }
+                var lowerHeading = headingText.ToLowerInvariant();
+                if (lowerHeading.Contains("dark"))
+                    inDarkSection = true;
+                else if (lowerHeading.Contains("light") || lowerHeading.Contains("typography") || lowerHeading.Contains("spacing") || lowerHeading.Contains("radius") || lowerHeading.Contains("elevation"))
+                    inDarkSection = false;
+                continue;
+            }
+
+            string? label = null;
+            string? rawValue = null;
+
+            var bulletMatch = BulletKeyValueRegex.Match(line);
+            if (bulletMatch.Success)
+            {
+                label = bulletMatch.Groups[1].Value.Trim();
+                rawValue = bulletMatch.Groups[2].Value.Trim();
+            }
+            else
+            {
+                var parenMatch = InlineParenHexRegex.Match(line);
+                if (parenMatch.Success)
+                {
+                    label = parenMatch.Groups[1].Value.Trim();
+                    rawValue = parenMatch.Groups[2].Value.Trim();
+                }
+            }
+
+            if (string.IsNullOrWhiteSpace(label) || string.IsNullOrWhiteSpace(rawValue))
+                continue;
+
+            var normalizedLabel = NormalizeMarkdownLabel(label);
+            var cleanedValue = CleanMarkdownValue(rawValue, normalizedLabel);
+            if (string.IsNullOrWhiteSpace(cleanedValue))
+                continue;
+
+            if (ApplyMarkdownToken(normalizedLabel, cleanedValue, inDarkSection, state))
+            {
+                matchedAny = true;
+            }
+            else
+            {
+                state.Additional[normalizedLabel] = cleanedValue;
+                warnings.Add($"Unrecognized Markdown token '{label}' was stored in AdditionalTokens.");
+            }
+        }
+
+        if (!matchedAny)
+        {
+            tokens = new DesignTokens();
+            return false;
+        }
+
+        tokens = state.ToDesignTokens();
+        return true;
+    }
+
+    private static string NormalizeMarkdownLabel(string label)
+    {
+        var cleaned = label.Replace("`", "").Replace("*", "").Replace("_", " ").Trim().ToLowerInvariant();
+        return Regex.Replace(cleaned, @"\s+", "-");
+    }
+
+    private static string CleanMarkdownValue(string rawValue, string normalizedLabel)
+    {
+        // Strip backticks if present: "`#2563eb` (Blue 600)" -> "#2563eb"
+        var backtickMatch = Regex.Match(rawValue, @"`([^`]+)`");
+        if (backtickMatch.Success)
+        {
+            return backtickMatch.Groups[1].Value.Trim();
+        }
+
+        var hexMatch = HexColorRegex.Match(rawValue);
+        if (hexMatch.Success)
+        {
+            return hexMatch.Value;
+        }
+
+        if (normalizedLabel.Contains("radius"))
+        {
+            var lenMatch = CssLengthRegex.Match(rawValue);
+            if (lenMatch.Success)
+                return lenMatch.Value;
+        }
+
+        // Strip trailing parenthetical commentary like "(Inter, fallback sans-serif)" only if leading token exists
+        var stripped = Regex.Replace(rawValue, @"\s*\([^)]*\)\s*$", "").Trim().Trim('"', '\'');
+        return stripped;
+    }
+
+    private static bool ApplyMarkdownToken(string key, string value, bool inDarkSection, ParseState state)
+    {
+        if (key.Contains("radius"))
+        {
+            if (string.IsNullOrEmpty(state.Radius)) state.Radius = value;
+            return true;
+        }
+
+        if (key.Contains("font-family") || key == "font" || key == "typeface" || key == "primary-font" || key == "body-font")
+        {
+            if (string.IsNullOrEmpty(state.Font)) state.Font = value;
+            return true;
+        }
+
+        var isDark = inDarkSection || key.StartsWith("dark-", StringComparison.Ordinal) || key.Contains("-dark");
+        var cleanKey = key.Replace("dark-", "").Replace("-dark", "").Replace("-color", "").Replace("brand-", "");
+
+        if (isDark)
+        {
+            switch (cleanKey)
+            {
+                case "primary": state.DarkPrimary = value; return true;
+                case "background": case "bg": case "app-bg": case "canvas": state.DarkBg = value; return true;
+                case "surface": case "card": case "surface-bg": state.DarkSurface = value; return true;
+                case "text": case "foreground": case "on-surface": state.DarkText = value; return true;
+                case "text-muted": case "muted": case "secondary-text": state.DarkTextMuted = value; return true;
+                case "accent": case "info": state.DarkAccent = value; return true;
+                case "success": state.DarkSuccess = value; return true;
+                case "warning": state.DarkWarning = value; return true;
+                case "error": case "danger": state.DarkError = value; return true;
+                default: return false;
+            }
+        }
+        else
+        {
+            switch (cleanKey)
+            {
+                case "primary": state.Primary = value; return true;
+                case "on-primary": state.OnPrimary = value; return true;
+                case "background": case "bg": case "app-bg": case "canvas": state.Bg = value; return true;
+                case "text": case "foreground": case "on-surface": state.Text = value; return true;
+                case "text-muted": case "muted": case "secondary-text": state.TextMuted = value; return true;
+                case "accent": case "info": case "secondary": state.Accent = value; return true;
+                case "success": state.Success = value; return true;
+                case "warning": state.Warning = value; return true;
+                case "error": case "danger": state.Error = value; return true;
+                default: return false;
+            }
+        }
     }
 
     private static string NormalizeKey(YamlNode node) =>

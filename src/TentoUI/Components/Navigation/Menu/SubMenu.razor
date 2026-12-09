@@ -2,12 +2,15 @@
 @inherits TentoComponentBase
 
 <div class="@ComputedClass"
-     aria-haspopup="true"
-     aria-expanded="@(IsOpen ? "true" : "false")"
+     role="none"
      style="@Style"
-     @onclick="ToggleOpen"
      @attributes="AdditionalAttributes">
-    <div class="tento-submenu-title flex items-center justify-between px-4 py-2 cursor-pointer text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors">
+    <button type="button"
+            role="menuitem"
+            aria-haspopup="menu"
+            aria-expanded="@(IsOpen ? "true" : "false")"
+            class="@ComputedTitleClass"
+            @onclick="ToggleOpen">
         <div class="flex items-center gap-2">
             @if (Icon != null)
             {
@@ -25,11 +28,13 @@
             </span>
         </div>
         <Icon Name="@IconNames.ChevronDown" Size="14" Class="@($"transition-transform duration-200 {(IsOpen ? "rotate-180" : "")}")" />
-    </div>
+    </button>
 
     @if (IsOpen)
     {
-        <div class="pl-4 border-l border-slate-100 dark:border-slate-800 space-y-0.5" @onclick:stopPropagation="true">
+        <div role="menu"
+             class="@(IsDarkMenu ? "pl-4 border-l border-slate-800 space-y-0.5" : "pl-4 border-l border-slate-100 dark:border-slate-800 space-y-0.5")"
+             @onclick:stopPropagation="true">
             @ChildContent
         </div>
     }
@@ -38,18 +43,28 @@
 @code {
     [CascadingParameter] private MenuContext? MenuContext { get; set; }
 
+    /// <summary>Gets or sets the unique key identifying this SubMenu item.</summary>
     [Parameter] public string Key { get; set; } = $"submenu-{Guid.NewGuid():N}";
+    /// <summary>Gets or sets the title text displayed by the SubMenu.</summary>
     [Parameter] public string? Title { get; set; }
+    /// <summary>Gets or sets a custom template for rendering the SubMenu title.</summary>
     [Parameter] public RenderFragment? TitleTemplate { get; set; }
+    /// <summary>Gets or sets the icon rendered within the SubMenu.</summary>
     [Parameter] public RenderFragment? Icon { get; set; }
+    /// <summary>Gets or sets the child content rendered inside the SubMenu.</summary>
     [Parameter] public RenderFragment? ChildContent { get; set; }
 
     private bool IsOpen => MenuContext?.IsOpen(Key) ?? false;
+    private bool IsDarkMenu => MenuContext?.Theme == MenuTheme.Dark;
 
     private void ToggleOpen()
     {
         MenuContext?.ToggleOpenKey(Key);
     }
+
+    private string ComputedTitleClass => IsDarkMenu
+        ? "tento-submenu-title w-full flex items-center justify-between px-4 py-2 cursor-pointer text-slate-200 hover:bg-slate-800 hover:text-white transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary-500"
+        : "tento-submenu-title w-full flex items-center justify-between px-4 py-2 cursor-pointer text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary-500";
 
     private string ComputedClass => new CssBuilder("tento-submenu")
         .AddClass(Class)

@@ -17,4 +17,10 @@
     <ProjectReference Include="..\TentoUI\TentoUI.csproj" />
   </ItemGroup>
 
+  <Target Name="EmbedTentoUIXmlDocs" BeforeTargets="CoreCompile" Condition="Exists('..\TentoUI\bin\$(Configuration)\net10.0\TentoUI.xml')">
+    <ItemGroup>
+      <EmbeddedResource Include="..\TentoUI\bin\$(Configuration)\net10.0\TentoUI.xml" LogicalName="TentoUI.Docs.TentoUI.xml" />
+    </ItemGroup>
+  </Target>
+
 </Project>

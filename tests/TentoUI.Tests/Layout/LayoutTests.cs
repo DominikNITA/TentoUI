@@ -39,7 +39,8 @@ public class LayoutTests : BunitContext
 
         var aside = cut.Find("aside");
         aside.GetAttribute("style").Should().Contain("width: 240px");
-        aside.GetAttribute("aria-expanded").Should().Be("true");
+        aside.HasAttribute("aria-expanded").Should().BeFalse();
+        cut.Find("button.tento-sider-trigger").GetAttribute("aria-expanded").Should().Be("true");
     }
 
     [Fact]
@@ -54,7 +55,8 @@ public class LayoutTests : BunitContext
 
         var aside = cut.Find("aside");
         aside.GetAttribute("style").Should().Contain("width: 80px");
-        aside.GetAttribute("aria-expanded").Should().Be("false");
+        aside.HasAttribute("aria-expanded").Should().BeFalse();
+        cut.Find("button.tento-sider-trigger").GetAttribute("aria-expanded").Should().Be("false");
     }
 
     [Fact]

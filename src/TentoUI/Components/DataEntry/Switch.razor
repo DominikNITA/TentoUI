@@ -40,16 +40,22 @@
 </button>
 
 @code {
+    /// <summary>Gets or sets whether the Switch is checked.</summary>
     [Parameter]
     public bool Checked
     {
         get => CurrentValue;
         set => CurrentValue = value;
     }
+    /// <summary>Gets or sets the callback invoked when <see cref="Checked"/> changes.</summary>
     [Parameter] public EventCallback<bool> CheckedChanged { get; set; }
+    /// <summary>Gets or sets whether the Switch displays a loading state.</summary>
     [Parameter] public bool Loading { get; set; }
+    /// <summary>Gets or sets the accessible ARIA label for the Switch.</summary>
     [Parameter] public string? AriaLabel { get; set; }
+    /// <summary>Gets or sets the custom render template for checked children in the Switch.</summary>
     [Parameter] public RenderFragment? CheckedChildren { get; set; }
+    /// <summary>Gets or sets the custom render template for un checked children in the Switch.</summary>
     [Parameter] public RenderFragment? UnCheckedChildren { get; set; }
 
     private bool HasChildren => CheckedChildren != null || UnCheckedChildren != null;
@@ -94,7 +100,7 @@
 
         return new CssBuilder("tento-switch relative inline-flex items-center rounded-full transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-500/50 select-none")
             .AddClass(sizeClass)
-            .AddClass("bg-primary-500", CurrentValue)
+            .AddClass("bg-primary-600", CurrentValue)
             .AddClass("bg-slate-300 dark:bg-slate-700", !CurrentValue)
             .AddClass("opacity-50 cursor-not-allowed", IsDisabled || Loading)
             .AddClass("cursor-pointer", !IsDisabled && !Loading)

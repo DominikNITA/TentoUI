@@ -45,10 +45,16 @@
 </div>
 
 @code {
+    /// <summary>Gets or sets the avatar url for the ListItemMeta.</summary>
     [Parameter] public string? AvatarUrl { get; set; }
+    /// <summary>Gets or sets the custom render template for avatar in the ListItemMeta.</summary>
     [Parameter] public RenderFragment? Avatar { get; set; }
+    /// <summary>Gets or sets the title text displayed by the ListItemMeta.</summary>
     [Parameter] public string? Title { get; set; }
+    /// <summary>Gets or sets a custom template for rendering the ListItemMeta title.</summary>
     [Parameter] public RenderFragment? TitleTemplate { get; set; }
+    /// <summary>Gets or sets the descriptive text displayed by the ListItemMeta.</summary>
     [Parameter] public string? Description { get; set; }
+    /// <summary>Gets or sets the custom render template for description template in the ListItemMeta.</summary>
     [Parameter] public RenderFragment? DescriptionTemplate { get; set; }
 }

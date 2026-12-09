@@ -1,15 +1,15 @@
-﻿# TentoUI - Complete AI & LLM Reference (llms-full.txt)
+# TentoUI - Complete AI & LLM Reference (llms-full.txt)
 
 # TentoUI
 
-> Modern Blazor UI Component Library styled with Tailwind CSS v4 for .NET 10, focused on clean design, themes, full accessibility, and component extendability.
+> Modern Blazor UI Component Library styled with Tailwind CSS v4 for .NET 10, focused on clean design, runtime theming, WCAG 2.1 AA accessibility, and component extendability.
 
 ## Overview
 - Framework: .NET 10 Blazor (InteractiveServer, InteractiveWebAssembly, InteractiveAuto)
-- Styling: Tailwind CSS v4 CSS-first engine with `@theme` bridge and design tokens (`--tento-*`)
-- Component Catalog: 75+ components (General, Layout, Navigation, Data Entry, Data Display, Feedback)
-- Full LLM Reference: `/llms-full.txt`
-- Version Manifest: `/versions.json`
+- Styling: Tailwind CSS v4 CSS-first engine with @theme bridge and design tokens (--tento-*)
+- Component Catalog: 144+ components (General, Layout, Navigation, Data Entry, Data Display, Feedback, Configuration)
+- Full LLM Reference: /llms-full.txt
+- Version Manifest: /versions.json
 
 ## Quick Start
 ```bash
@@ -17,18 +17,18 @@ dotnet add package TentoUI
 npm install -D tailwindcss @tailwindcss/cli
 ```
 
-In `Program.cs`:
+In Program.cs:
 ```csharp
 builder.Services.AddTentoUI();
 ```
 
-In `_Imports.razor`:
+In _Imports.razor:
 ```razor
 @using TentoUI
 @using TentoUI.Configuration
 ```
 
-In `Styles/app.tailwind.css`:
+In Styles/app.tailwind.css:
 ```css
 @import "tailwindcss";
 @import "../tailwind/tentoui/tentoui.theme.css";
@@ -37,18 +37,22 @@ In `Styles/app.tailwind.css`:
 @source "../Pages/**/*.razor";
 ```
 
-In `<head>`:
+In <head> (App.razor or index.html):
 ```html
 <link rel="stylesheet" href="_content/TentoUI/tentoui.min.css" />
 <link rel="stylesheet" href="css/tailwind.min.css" />
-<script src="_content/TentoUI/tentoui.js"></script>
+<!-- Optional: TentoJsModule auto-imports tentoui.js on demand. If preloading manually, type="module" is required: -->
+<!-- <script type="module" src="_content/TentoUI/tentoui.js"></script> -->
 ```
 
-In `MainLayout.razor`:
+In MainLayout.razor:
 ```razor
-<ModalHost />
-<NotificationHost />
-<MessageHost />
+<TentoConfigProvider>
+    @Body
+    <ModalHost />
+    <NotificationHost />
+    <MessageHost />
+</TentoConfigProvider>
 ```
 
 ## AI Agent Skills
@@ -56,16 +60,16 @@ Run in your project root:
 ```bash
 dotnet msbuild -t:TentoUIInstallSkills
 ```
-This unpacks `tentoui-components` and `tentoui-tailwind-setup` skills for AI agents.
+This unpacks all 3 skills (	entoui-components, 	entoui-tailwind-setup, 	entoui-design-system) for AI agents.
 
-## Core Component Types & References
-- Buttons & Shortcuts: Button, CopyButton, FloatButton, FloatButtonGroup, BackTop, Kbd, HotkeyListener
-- Typography: Title, Text (Copyable, Editable, Keyboard, Code), Paragraph, Link
-- Layout: Flex, Splitter (SplitterPanel), Grid (Row, Col), Layout (Header, Sider, Content, Footer), Space, Divider
-- Navigation: CommandPalette, ContextMenu, Menu, Dropdown, Tabs, Pagination, Steps, Breadcrumb, Anchor, Affix
-- Data Entry: Input, InputNumber (NumberInput), TextArea, MarkdownEditor, Mentions, OTPInput (InputOTP), PromptInput, CronBuilder, SignaturePad, AvatarUpload, Select, AutoComplete, Checkbox, Radio, Switch, DatePicker, DateRangePicker, TimePicker, TimeRangePicker, ColorPicker, Slider, Rate, Upload, Transfer, Cascader, TreeSelect, FilterBuilder, Form (FormItem)
-- Data Display: Table, DataGridVirtual, KanbanBoard, Sparkline, Gauge, MeterGroup, CodeBlock, DiffViewer, ChatBubble, Card, List (ListView), Descriptions, Tree, Collapse, Carousel, Image, ImagePreviewGroup, Calendar, Badge, Avatar, Tag, Statistic, QRCode, Segmented, Watermark, Empty, Popover, Tooltip
-- Feedback: Modal, Drawer, Alert, Message, Notification, Popconfirm, Progress, Result, Skeleton, Spin, Tour
+## Complete Exported Component Catalog (144 Components)
+- **Configuration & Theming** (2): TentoConfigProvider, TentoLocale
+- **General** (13): BackTop, Button, CopyButton, Divider, FloatButton, FloatButtonGroup, HotkeyListener, Icon, Kbd, Link, Paragraph, Text, Title
+- **Layout** (13): Col, Content, Flex, Footer, Header, Layout, Masonry, Row, Sider, Space, SpaceCompact, Splitter, SplitterPanel
+- **Navigation** (19): Affix, Anchor, AnchorLink, Breadcrumb, BreadcrumbItem, CommandPalette, ContextMenu, Dropdown, Menu, MenuDivider, MenuGroup, MenuItem, PageHeader, Pagination, Step, Steps, SubMenu, TabPane, Tabs
+- **DataEntry** (36): AutoComplete, AvatarUpload, Cascader, Checkbox, CheckboxGroup, ColorPicker, CronBuilder, DatePicker, DateRangePicker, FileDropzone, FilterBuilder, Form, FormItem, FormWizard, Input, InputNumber, MarkdownEditor, Mentions, OTPInput, Radio, RadioGroup, Rate, SearchInput, Select, SignaturePad, Slider, StepperForm, StepperFormStep, Switch, TextArea, TimePicker, TimeRangePicker, Transfer, TreeSelect, Upload, WizardStep
+- **DataDisplay** (47): AudioPlayer, Avatar, AvatarGroup, Badge, BadgeRibbon, Calendar, Card, CardGrid, CardMeta, Carousel, CarouselPanel, ChatBubble, CheckableTag, CodeBlock, Collapse, CollapsePanel, DataGridVirtual, Descriptions, DescriptionsItem, DiffViewer, Empty, Gauge, Image, ImagePreviewGroup, KanbanBoard, ListItem, ListItemMeta, ListView, MeterGroup, Popover, PromptInput, PropertyColumn, QRCode, Segmented, SegmentedItem, Sparkline, Statistic, StatisticCountdown, Table, Tag, TemplateColumn, Timeline, TimelineItem, Tree, TreeNode, Voiceform, Watermark
+- **Feedback** (14): Alert, Drawer, MessageHost, Modal, ModalHost, NotificationHost, Popconfirm, Progress, Result, Skeleton, Spin, Tooltip, Tour, TourStep
 
 ---
 
@@ -74,8 +78,8 @@ name: tentoui-components
 description: TentoUI Blazor components styled with Tailwind CSS, focused on clean design, themes, full WCAG 2.1 AA accessibility, and component extendability in .NET 10.
 framework: net10.0
 metadata:
-  version: 1.0.0
-  author: TentoTemplate
+  version: 1.0.13
+  author: TentoUI
   tags: [blazor, tentoui, tailwindcss, wcag, ui, theming, accessibility]
 ---
 
@@ -85,20 +89,18 @@ Authoritative guide for building, styling, extending, and theme-customizing Tent
 
 ## Use this skill when
 
-- Developing frontend UI in TentoTemplate Blazor applications (.NET 10).
+- Developing frontend UI in Blazor applications using TentoUI (.NET 10).
 - Building responsive pages, forms, data tables, dialogs, alerts, and navigation menus.
 - Creating reusable UI wrappers or compound design system components on top of TentoUI.
-- Implementing dark mode, custom color themes, and CSS custom property token cascade (`--tento-*`).
+- Implementing dark mode, custom color themes, localization (`TentoLocale`), and CSS custom property token cascade (`--tento-*`).
 - Ensuring full WCAG 2.1 AA accessibility compliance (keyboard navigation, ARIA attributes, focus trapping).
 - Writing bUnit / xUnit automated component tests for UI interactions and state bindings.
 
 ## Do not use this skill when
 
-- Writing backend CQRS domain entities, commands, queries, or database migrations (use `template-architecture-cqrs`).
-- Configuring authentication, user identity tokens, or role authorization handlers (use `module-auth-users`).
-- Implementing payment gateways such as Stripe or PayU (use `module-payments`).
-- Generating PDF documents or QR code barcodes (use `module-documents-qr`).
-- Modifying raw server infrastructure, Dockerfiles, or CI/CD pipelines.
+- Configuring the Tailwind CSS v4 build pipeline or MSBuild sync (use `tentoui-tailwind-setup`).
+- Translating `DESIGN.md` tokens or authoring custom component extension libraries (use `tentoui-design-system`).
+- Writing backend domain entities, database migrations, authentication middleware, or infrastructure/Docker files.
 
 ## Core Architecture & Rules
 
@@ -140,7 +142,9 @@ Authoritative guide for building, styling, extending, and theme-customizing Tent
 - `Splitter` & `SplitterPanel`: Resizable horizontal/vertical split panes with keyboard arrow adjustments, `Min`/`Max` bounds, and `Collapsible` toggle.
 - `Layout`, `Header`, `Sider`, `Content`, `Footer`: Flexbox responsive layout with collapsible sidebar, trigger, and breakpoint listener.
 - `Row` & `Col`: 24-column grid system with `Gutter` (horizontal/vertical tuple), `Justify`, `Align`, and responsive span breakpoints (`Xs`, `Sm`, `Md`, `Lg`, `Xl`, `Xxl`).
-- `Space`: Direction (`Horizontal`, `Vertical`), `Size` (`Small`, `Middle`, `Large`, or custom px), `Align`, `Wrap`.
+- `Space` & `SpaceCompact`: Horizontal/vertical spacing (`Space`) and joined border/radius-collapsed control groups (`SpaceCompact`).
+- `Masonry`: Responsive multi-column masonry layout container.
+- `TentoConfigProvider` & `TentoLocale`: Global theme/dark-mode/density/direction provider and cascading localization (`TentoLocale.EnUS`, `DeDE`, `FrFR`, `EsES`, `PlPL`, `FromCulture`, `TentoLocaleOptions.FromStringLocalizer`).
 
 ### 2. Navigation
 - `CommandPalette`: Spotlight-style global command menu (`Ctrl+K`) with grouped `CommandItem` entries, keyboard navigation, shortcut badges, and `OnSelect` callback.
@@ -154,6 +158,7 @@ Authoritative guide for building, styling, extending, and theme-customizing Tent
 - `Dropdown`: Menu dropdown with `Click` or `Hover` triggers, placements (`BottomLeft`, `BottomRight`, `TopLeft`, etc.), `DropdownMenuItem` list, or custom `Overlay` fragment.
 - `Anchor` & `AnchorLink`: Scroll-spy table of contents navigation with active indicator line and smooth target scrolling.
 - `Affix`: Sticky pinned viewport container supporting `OffsetTop` and `OffsetBottom`.
+- `PageHeader`: Structured page header with title, subtitle, back button, breadcrumb, tags, and action slots.
 
 ### 3. Data Entry
 - `Form<TModel>`: Seamless integration with Blazor `EditContext`, `DataAnnotationsValidator`, layouts (`Vertical`, `Horizontal`, `Inline`), unified submission handling.
@@ -183,12 +188,17 @@ Authoritative guide for building, styling, extending, and theme-customizing Tent
 - `MarkdownEditor`: Rich Markdown authoring input with formatting toolbar, `Write`/`Preview`/`Split` modes, and word/character counters.
 - `CronBuilder`: Visual 5-field cron schedule expression builder (`Minutes`, `Hourly`, `Daily`, `Weekly`, `Monthly`, `Custom`) with human-readable schedule summary.
 - `SignaturePad`: Vector SVG digital signature capture pad supporting mouse/touch/pen strokes, `Undo`, `Clear`, and SVG data-URI export.
-- `AvatarUpload`: Profile picture uploader with circular/square framing, zoom slider (`1.0x`â€“`2.5x`), 90Â° rotation, and instant data-URI preview.
+- `AvatarUpload`: Profile picture uploader with circular/square framing, zoom slider (`1.0x`–`2.5x`), 90° rotation, and instant data-URI preview.
 - `PromptInput`: AI copilot prompt input with suggestion chips (`Suggestions`, `SuggestionsString`), `Enter` submission, and loading/stop state.
-- `Upload`: File selector and drag-and-drop dropzone (`DragDrop="true"`) wrapping Blazor `InputFile` with file list management and size validation.
+- `Upload` & `FileDropzone`: File selector and rich drag-and-drop dropzone with image thumbnails, size validation, and file list management.
+- `FormWizard` (`WizardStep`) & `StepperForm` (`StepperFormStep`): Multi-step guided wizard and validated multi-step `EditForm` containers.
 
 ### 4. Data Display
-- `Card` & `CardGrid`: Structured container with title, extra action slot, cover image, and card grid layouts.
+- `Card`, `CardGrid` & `CardMeta`: Structured container with title, extra action slot, cover image, metadata block, and card grid layouts.
+- `Badge`, `BadgeRibbon`, `Tag` & `CheckableTag`: Numeric/dot status badges, corner ribbons, colored tags, and toggleable checkable tags.
+- `Statistic` & `StatisticCountdown`: Formatted KPI metrics and live countdown timers.
+- `Segmented` & `SegmentedItem`: Segmented option control with declarative item children.
+- `AudioPlayer` & `Voiceform`: Accessible audio player and interactive voice-note waveform scrubber.
 - `Table<TItem>` & `DataGridVirtual<TItem>`: Customizable data table with manual column definitions (`TableColumn<TItem>`, `Column<TItem>`, `PropertyColumn<TItem, TProp>`, `TemplateColumn<TItem>`), virtualized scrolling (`Virtualize="true"`, `ItemSize`, `ScrollHeight`), sticky columns (`Fixed="ColumnFixed.Left"` / `Right`), resizable headers (`Resizable="true"`), sorting, filtering, pagination, expandable rows, and row selection.
 - `CodeBlock`: Syntax-highlighted code block with line numbers, line range highlighting (`HighlightLines="2,4-6"`), collapsible body, and embedded `CopyButton`.
 - `DiffViewer`: Side-by-side (`SplitView="true"`) and unified diff comparison viewer with `+N` / `-M` change stats.
@@ -327,7 +337,7 @@ Authoritative guide for building, styling, extending, and theme-customizing Tent
                     SortBy="@(u => u.IsActive)"
                     Filterable="true"
                     FilterBy="@(u => u.IsActive ? "Active" : "Inactive")">
-        <Tag Color="@(context.IsActive ? TagColor.Success : TagColor.Default)">
+        <Tag TagColor="@(context.IsActive ? TagColor.Success : TagColor.Default)">
             @(context.IsActive ? "Active" : "Inactive")
         </Tag>
     </TemplateColumn>
@@ -366,11 +376,13 @@ When wrapping TentoUI components into domain-specific building blocks:
             @if (Closable)
             {
                 <Button Type="ButtonType.Text" Size="ComponentSize.Small" OnClick="@OnClose">
-                    <Icon Name="IconNames.X" Size="14" />
+                    <Icon Name="@IconNames.X" Size="14" />
                 </Button>
             }
         </Extra>
-        @ChildContent
+        <ChildContent>
+            @ChildContent
+        </ChildContent>
     </Card>
 </div>
 
@@ -447,8 +459,8 @@ name: tentoui-tailwind-setup
 description: Production-grade Tailwind CSS v4 setup for any Blazor app that consumes the TentoUI NuGet package. Use right after installing TentoUI, or whenever TentoUI components render unstyled, theme colors are missing, dark mode does not work, or the Tailwind build/CI/publish pipeline must be configured.
 framework: net10.0
 metadata:
-  version: 1.0.0
-  author: TentoTemplate
+  version: 1.0.13
+  author: TentoUI
   tags: [tailwind, tailwindcss, blazor, tentoui, build, msbuild, ci, theming]
 ---
 
@@ -479,9 +491,9 @@ The NuGet package ships **compiled assemblies, not Razor sources**, and `tentoui
    - `tentoui.theme.css` - `@theme` bridge mapping `primary-50..950` to the runtime `--tento-primary-*` variables, plus the `dark` variant (`.dark` or `[data-theme="dark"]`).
    - `tentoui.classes.txt` - every utility class candidate used by the components, for `@source`.
    - Opt out of syncing with `<TentoUISyncTailwind>false</TentoUISyncTailwind>`; change the destination with `<TentoUITailwindTarget>`.
-4. **Load order in `<head>`**: `tentoui.min.css` (tokens) first, then the generated `tailwind.css`, then app CSS. Do not also load Bootstrap: Tailwind's preflight replaces it, and both together cause conflicts. Remove the template's `bootstrap.min.css` link and `bootstrap/` folder.
+4. **Load order in `<head>`**: `tentoui.min.css` (tokens) first, then the generated `css/tailwind.min.css`, then app CSS. Do not also load Bootstrap: Tailwind's preflight replaces it, and both together cause conflicts. Remove the template's `bootstrap.min.css` link and `wwwroot/lib/bootstrap/` folder.
 5. **Colors stay runtime-themable.** Never hardcode hex colors in components or wrappers. Brand changes go through `TentoTheme` (C#) or by overriding `--tento-primary-*` variables, not by editing `@theme` palette values.
-6. **Generated CSS is a build artifact.** Add `wwwroot/tailwind.css` and `node_modules/` to `.gitignore`; always regenerate it in CI.
+6. **Generated CSS is a build artifact.** Add `wwwroot/css/tailwind.min.css` and `node_modules/` to `.gitignore`; always regenerate it in CI.
 7. **Pin versions.** Commit `package-lock.json`, pin `tailwindcss` and `@tailwindcss/cli` to the same version, and use `npm ci` (never `npm install`) in CI.
 
 ## API & Architecture Reference
@@ -492,14 +504,14 @@ The NuGet package ships **compiled assemblies, not Razor sources**, and `tentoui
 |---|---|
 | `Styles/app.tailwind.css` | Tailwind entry: imports Tailwind, TentoUI theme bridge, and `@source` globs |
 | `tailwind/tentoui/*` | Synced from the NuGet package at build (do not edit; may be gitignored) |
-| `wwwroot/tailwind.css` | Generated, minified output served to the browser |
+| `wwwroot/css/tailwind.min.css` | Generated, minified output served to the browser |
 | `package.json` | `css:build` and `css:watch` scripts, pinned Tailwind packages |
 
 ### MSBuild properties (from the TentoUI package)
 
 | Property | Default | Meaning |
 |---|---|---|
-| `TentoUISyncTailwind` | `true` | Copy theme + manifest into the project before build |
+| `TentoUISyncTailwind` | `true` (web/WASM projects), `false` (test/class libs) | Copy theme + manifest into the project before build |
 | `TentoUITailwindTarget` | `$(MSBuildProjectDirectory)\tailwind\tentoui\` | Destination folder |
 
 ## Usage Patterns & Code Examples
@@ -514,15 +526,15 @@ dotnet msbuild -t:TentoUIInstallSkills -p:TentoUISkillsTarget=.gemini/config/ski
 ```
 
 Or keep them updated on every build with `<TentoUISyncSkills>true</TentoUISyncSkills>` in the `.csproj`.
-Pick the folder your AI agent reads (`.skills/`, `.gemini/config/skills/`, `.claude/skills/`, ...). Projects scaffolded with `dotnet new tento-clean --enable-ai-skills true` already contain them.
+Pick the folder your AI agent reads (`.skills/`, `.gemini/config/skills/`, `.claude/skills/`, ...). All 3 skills (`tentoui-components`, `tentoui-tailwind-setup`, `tentoui-design-system`) are unpacked automatically.
 
 ### 1. Install Tailwind
 
 ```powershell
 npm init -y
 npm install -D tailwindcss @tailwindcss/cli
-npm pkg set scripts.css:build="tailwindcss -i Styles/app.tailwind.css -o wwwroot/tailwind.css --minify"
-npm pkg set scripts.css:watch="tailwindcss -i Styles/app.tailwind.css -o wwwroot/tailwind.css --watch"
+npm pkg set scripts.css:build="tailwindcss -i Styles/app.tailwind.css -o wwwroot/css/tailwind.min.css --minify"
+npm pkg set scripts.css:watch="tailwindcss -i Styles/app.tailwind.css -o wwwroot/css/tailwind.min.css --watch"
 ```
 
 Run `dotnet build` once first so TentoUI syncs `tailwind/tentoui/` into the project.
@@ -555,7 +567,7 @@ Add one `@source` per additional project or wrapper library that uses utility cl
 </Target>
 ```
 
-- Verified behavior: with `wwwroot/tailwind.css` deleted, `dotnet publish -c Release` regenerates it and includes it in the published `wwwroot`.
+- Verified behavior: with `wwwroot/css/tailwind.min.css` deleted, `dotnet publish -c Release` regenerates it and includes it in the published `wwwroot`.
 - Fast inner loop: pass `-p:SkipTailwind=true` and run `npm run css:watch` in a second terminal next to `dotnet watch`.
 - CI: install Node (LTS), run `dotnet publish -c Release`; the target runs `npm ci` automatically.
 
@@ -567,18 +579,19 @@ Add one `@source` per additional project or wrapper library that uses utility cl
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <base href="/" />
     <link rel="stylesheet" href="_content/TentoUI/tentoui.min.css" />
-    <link rel="stylesheet" href="@Assets["tailwind.css"]" />
+    <link rel="stylesheet" href="@Assets["css/tailwind.min.css"]" />
     <ImportMap />
     <HeadOutlet />
 </head>
 <body>
     <Routes />
-    <script src="_content/TentoUI/tentoui.js"></script>
+    <!-- Optional: TentoJsModule auto-imports tentoui.js as an ES module on demand. If preloading manually, type="module" is required: -->
+    <!-- <script type="module" src="_content/TentoUI/tentoui.js"></script> -->
     <script src="@Assets["_framework/blazor.web.js"]"></script>
 </body>
 ```
 
-`@Assets[...]` (with `app.MapStaticAssets()`) fingerprints the file, giving immutable caching and automatic cache busting in production. Use `href="tailwind.css"` only if the app does not call `MapStaticAssets()`.
+`@Assets[...]` (with `app.MapStaticAssets()`) fingerprints the file, giving immutable caching and automatic cache busting in production. Use `href="css/tailwind.min.css"` in Blazor WebAssembly standalone or if the app does not call `MapStaticAssets()`.
 
 ### 5. Layout
 
@@ -604,7 +617,7 @@ Or override tokens in CSS loaded after `tentoui.min.css`:
 
 ```css
 :root { --tento-primary-500: #7c3aed; --tento-primary-600: #6d28d9; }
-[data-theme="dark"], .dark { --tento-primary-500: #a78bfa; --tento-primary-600: #c4b5fd; }
+[data-theme="dark"], .dark { --tento-primary-500: #7c3aed; --tento-primary-600: #6d28d9; }
 ```
 
 ### 7. Dynamic class names (safelisting)
@@ -650,16 +663,16 @@ Create `tailwind.config.js` with `content` listing `./**/*.razor`, `./tailwind/t
 After setup, confirm each of these:
 
 ```powershell
-dotnet build                      # tailwind/tentoui/ exists, wwwroot/tailwind.css generated
+dotnet build                      # tailwind/tentoui/ exists, wwwroot/css/tailwind.min.css generated
 dotnet publish -c Release -o out  # out/wwwroot contains the fingerprinted tailwind css
 ```
 
-1. `wwwroot/tailwind.css` is non-trivial (tens of KB) and contains `focus-visible\:ring-2`, `text-primary-500`, and `var(--tento-primary-600)`.
+1. `wwwroot/css/tailwind.min.css` is non-trivial (tens of KB) and contains `focus-visible\:ring-2`, `bg-primary-600`, and `var(--tento-primary-600)`.
 2. Rendering `<Button Type="ButtonType.Primary">Hi</Button>` shows a filled primary button, with a visible focus ring on keyboard focus.
 3. Toggling `DarkMode` on `<TentoConfigProvider>` switches surfaces and `dark:` variants.
 4. A change to a class in your own `.razor` file appears after `npm run css:build`.
-5. In the browser dev tools, no `404` for `tailwind.css`, `tentoui.min.css` or `tentoui.js`.
-6. CI starts from a clean checkout and still produces the stylesheet (`node_modules` and `wwwroot/tailwind.css` are not committed).
+5. In the browser dev tools, no `404` for `css/tailwind.min.css` or `tentoui.min.css` and zero `SyntaxError` messages.
+6. CI starts from a clean checkout and still produces the stylesheet (`node_modules` and `wwwroot/css/tailwind.min.css` are not committed).
 
 If components are still unstyled, check in this order: `@source` paths (relative to the CSS file), the synced `tailwind/tentoui/` folder, the `<link>` order, and that no Bootstrap stylesheet is loaded.
 
@@ -759,13 +772,28 @@ var builder = WebAssemblyHostBuilder.CreateDefault(args);
 builder.Services.AddTentoUI(theme =>
 {
     theme.PrimaryColor = "#2563eb";
-    theme.DarkPrimaryColor = "#3b82f6";
+    theme.Dark.PrimaryColor = "#3b82f6";
     theme.SuccessColor = "#10b981";
     theme.WarningColor = "#f59e0b";
     theme.ErrorColor = "#ef4444";
     theme.BorderRadius = "8px";
     theme.FontFamily = "'Inter', system-ui, sans-serif";
 });
+```
+
+Or parse a `DESIGN.md` file directly using the built-in `DesignTokensParser` / `TentoTheme.FromDesignMarkdown(...)` API (supports YAML frontmatter, root scalar keys, bullet-list Markdown, and prose/Stitch formats):
+
+```csharp
+var designMd = File.ReadAllText("DESIGN.md");
+if (DesignTokensParser.TryParse(designMd, out var tokens, out var error, out var warnings))
+{
+    var theme = tokens.ToTentoTheme();
+    builder.Services.AddTentoUI(theme);
+}
+
+// Or shorthand:
+var quickTheme = TentoTheme.FromDesignMarkdown(designMd);
+builder.Services.AddTentoUI(quickTheme);
 ```
 
 ### 2. Provider Hierarchy in `MainLayout.razor`
@@ -843,7 +871,7 @@ Create domain components (e.g. `MetricCard.razor`) that standardize headers, bad
     [Parameter] public RenderFragment? HeaderAction { get; set; }
     [Parameter] public RenderFragment? FooterContent { get; set; }
 
-    private string ComputedCardClasses => CssBuilder.Default("shadow-xs hover:border-primary-400 transition-colors")
+    private string ComputedCardClasses => new CssBuilder("shadow-xs hover:border-primary-400 transition-colors")
         .AddClass(Class)
         .Build();
 }
@@ -856,6 +884,7 @@ Subclass base components for reusable presets:
 ```csharp
 // Shared/Components/PrimaryConfirmButton.cs
 using Microsoft.AspNetCore.Components;
+using Microsoft.AspNetCore.Components.Web;
 using TentoUI;
 
 namespace MyProject.Shared.Components;
@@ -874,9 +903,9 @@ public class PrimaryConfirmButton : Button
     [Inject]
     public IMessageService MessageService { get; set; } = default!;
 
-    protected override async Task OnClickAsync()
+    protected override async Task HandleClickAsync(MouseEventArgs e)
     {
-        await base.OnClickAsync();
+        await base.HandleClickAsync(e);
         MessageService.Success(ConfirmMessage);
     }
 }
@@ -892,7 +921,8 @@ Standardize form items with collision-free `<NumberInput>`:
 
 <FormItem Label="@Label" Required="@Required">
     <NumberInput TValue="decimal?"
-                 @bind-Value="Value"
+                 Value="@Value"
+                 ValueChanged="@ValueChanged"
                  Min="0"
                  Step="0.01"
                  Placeholder="@Placeholder"
@@ -959,18 +989,22 @@ Standardize form items with collision-free `<NumberInput>`:
     <!-- Metric Cards Grid using TentoUI.Card extension -->
     <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         <MetricCard Title="Total Invoiced" Subtitle="Current Fiscal Month">
-            <Statistic Value="128450" PrefixText="$" Precision="0" />
-            <span slot="FooterContent">
+            <ChildContent>
+                <Statistic Value="128450" PrefixText="$" Precision="0" />
+            </ChildContent>
+            <FooterContent>
                 <span>+12.4% vs benchmark</span>
-                <Tag Color="green">+12.4%</Tag>
-            </span>
+                <Tag TagColor="TagColor.Success">+12.4%</Tag>
+            </FooterContent>
         </MetricCard>
 
         <MetricCard Title="Pending Review" Subtitle="Awaiting Approval">
-            <Statistic Value="14" />
-            <span slot="FooterContent">
+            <ChildContent>
+                <Statistic Value="14" />
+            </ChildContent>
+            <FooterContent>
                 <span>Requires finance lead sign-off</span>
-            </span>
+            </FooterContent>
         </MetricCard>
     </div>
 </div>

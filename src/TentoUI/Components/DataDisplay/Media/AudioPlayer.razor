@@ -68,7 +68,7 @@
 
                         <button type="button"
                                 aria-label="@(IsPlaying ? "Pause" : "Play")"
-                                class="w-10 h-10 rounded-full bg-primary-500 hover:bg-primary-600 text-white flex items-center justify-center shadow-md shadow-primary-500/20 cursor-pointer transition-transform active:scale-95"
+                                class="w-10 h-10 rounded-full bg-primary-600 hover:bg-primary-700 text-white flex items-center justify-center shadow-md shadow-primary-600/20 cursor-pointer transition-transform active:scale-95"
                                 @onclick="TogglePlayAsync">
                             <Icon Name="@(IsPlaying ? IconNames.Pause : IconNames.Play)" Size="18" />
                         </button>
@@ -95,11 +95,12 @@
                                 <Icon Name="@VolumeIcon" Size="16" />
                             </button>
                             <input type="range"
+                                   aria-label="Volume"
                                    min="0"
                                    max="1"
                                    step="0.05"
                                    value="@Volume"
-                                   class="w-20 h-1.5 bg-slate-200 dark:bg-slate-700 rounded-lg appearance-none cursor-pointer accent-primary-500"
+                                   class="w-20 h-1.5 bg-slate-200 dark:bg-slate-700 rounded-lg appearance-none cursor-pointer accent-primary-600"
                                    @oninput="HandleVolumeChange" />
                         </div>
                     }
@@ -113,7 +114,7 @@
         <div class="flex items-center gap-3 w-full">
             <button type="button"
                     aria-label="@(IsPlaying ? "Pause" : "Play")"
-                    class="w-8 h-8 rounded-full bg-primary-500 hover:bg-primary-600 text-white flex items-center justify-center shadow-xs shrink-0 cursor-pointer transition-transform active:scale-95"
+                    class="w-8 h-8 rounded-full bg-primary-600 hover:bg-primary-700 text-white flex items-center justify-center shadow-xs shrink-0 cursor-pointer transition-transform active:scale-95"
                     @onclick="TogglePlayAsync">
                 <Icon Name="@(IsPlaying ? IconNames.Pause : IconNames.Play)" Size="14" />
             </button>
@@ -147,7 +148,7 @@
                 <div class="flex items-center gap-3 min-w-0">
                     <button type="button"
                             aria-label="@(IsPlaying ? "Pause" : "Play")"
-                            class="w-10 h-10 rounded-full bg-primary-500 hover:bg-primary-600 text-white flex items-center justify-center shadow-md shadow-primary-500/20 shrink-0 cursor-pointer transition-transform active:scale-95"
+                            class="w-10 h-10 rounded-full bg-primary-600 hover:bg-primary-700 text-white flex items-center justify-center shadow-md shadow-primary-600/20 shrink-0 cursor-pointer transition-transform active:scale-95"
                             @onclick="TogglePlayAsync">
                         <Icon Name="@(IsPlaying ? IconNames.Pause : IconNames.Play)" Size="18" />
                     </button>
@@ -203,11 +204,12 @@
                                 <Icon Name="@VolumeIcon" Size="15" />
                             </button>
                             <input type="range"
+                                   aria-label="Volume"
                                    min="0"
                                    max="1"
                                    step="0.05"
                                    value="@Volume"
-                                   class="w-16 h-1.5 bg-slate-200 dark:bg-slate-700 rounded-lg appearance-none cursor-pointer accent-primary-500"
+                                   class="w-16 h-1.5 bg-slate-200 dark:bg-slate-700 rounded-lg appearance-none cursor-pointer accent-primary-600"
                                    @oninput="HandleVolumeChange" />
                         </div>
                     }
@@ -491,22 +493,23 @@
 
         builder.OpenElement(2, "input");
         builder.AddAttribute(3, "type", "range");
-        builder.AddAttribute(4, "min", "0");
-        builder.AddAttribute(5, "max", (Duration > 0 ? Duration : 100).ToString("0.0#", System.Globalization.CultureInfo.InvariantCulture));
-        builder.AddAttribute(6, "step", "0.1");
-        builder.AddAttribute(7, "value", CurrentTime.ToString("0.0#", System.Globalization.CultureInfo.InvariantCulture));
-        builder.AddAttribute(8, "class", "w-full h-1.5 bg-slate-200 dark:bg-slate-700/80 rounded-lg appearance-none cursor-pointer accent-primary-500");
-        builder.AddAttribute(9, "oninput", EventCallback.Factory.Create<ChangeEventArgs>(this, HandleScrubberInput));
+        builder.AddAttribute(4, "aria-label", "Seek audio position");
+        builder.AddAttribute(5, "min", "0");
+        builder.AddAttribute(6, "max", (Duration > 0 ? Duration : 100).ToString("0.0#", System.Globalization.CultureInfo.InvariantCulture));
+        builder.AddAttribute(7, "step", "0.1");
+        builder.AddAttribute(8, "value", CurrentTime.ToString("0.0#", System.Globalization.CultureInfo.InvariantCulture));
+        builder.AddAttribute(9, "class", "w-full h-1.5 bg-slate-200 dark:bg-slate-700/80 rounded-lg appearance-none cursor-pointer accent-primary-600");
+        builder.AddAttribute(10, "oninput", EventCallback.Factory.Create<ChangeEventArgs>(this, HandleScrubberInput));
         builder.CloseElement();
 
         // Time labels
-        builder.OpenElement(10, "div");
-        builder.AddAttribute(11, "class", "flex items-center justify-between text-[11px] font-mono text-slate-400 select-none");
-        builder.OpenElement(12, "span");
-        builder.AddContent(13, FormatTime(CurrentTime));
+        builder.OpenElement(11, "div");
+        builder.AddAttribute(12, "class", "flex items-center justify-between text-[11px] font-mono text-slate-600 dark:text-slate-300 select-none");
+        builder.OpenElement(13, "span");
+        builder.AddContent(14, FormatTime(CurrentTime));
         builder.CloseElement();
-        builder.OpenElement(14, "span");
-        builder.AddContent(15, FormatTime(Duration));
+        builder.OpenElement(15, "span");
+        builder.AddContent(16, FormatTime(Duration));
         builder.CloseElement();
         builder.CloseElement(); // Time labels
 

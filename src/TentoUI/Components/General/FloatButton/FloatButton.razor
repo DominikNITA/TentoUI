@@ -8,7 +8,7 @@
        title="@Tooltip"
        class="@ComputedClass"
        style="@Style"
-       aria-label="@(AriaLabel ?? Tooltip ?? Description ?? "Floating action")"
+       aria-label="@EffectiveAriaLabel"
        @attributes="AdditionalAttributes">
         @RenderContent()
     </a>
@@ -19,7 +19,7 @@ else
             title="@Tooltip"
             class="@ComputedClass"
             style="@Style"
-            aria-label="@(AriaLabel ?? Tooltip ?? Description ?? "Floating action")"
+            aria-label="@EffectiveAriaLabel"
             @onclick="OnClick"
             @attributes="AdditionalAttributes">
         @RenderContent()
@@ -27,16 +27,27 @@ else
 }
 
 @code {
+    /// <summary>Gets or sets the geometric shape variant of the FloatButton.</summary>
     [Parameter] public FloatButtonShape Shape { get; set; } = FloatButtonShape.Circle;
+    /// <summary>Gets or sets the visual style variant of the FloatButton.</summary>
     [Parameter] public FloatButtonType Type { get; set; } = FloatButtonType.Default;
+    /// <summary>Gets or sets the icon rendered within the FloatButton.</summary>
     [Parameter] public string? Icon { get; set; }
+    /// <summary>Gets or sets a custom template for rendering the FloatButton icon.</summary>
     [Parameter] public RenderFragment? IconTemplate { get; set; }
+    /// <summary>Gets or sets the descriptive text displayed by the FloatButton.</summary>
     [Parameter] public string? Description { get; set; }
+    /// <summary>Gets or sets the tooltip for the FloatButton.</summary>
     [Parameter] public string? Tooltip { get; set; }
+    /// <summary>Gets or sets the navigation URL when rendered as an anchor link.</summary>
     [Parameter] public string? Href { get; set; }
+    /// <summary>Gets or sets the browsing context target (for example, <c>_blank</c>) for links.</summary>
     [Parameter] public string? Target { get; set; }
+    /// <summary>Gets or sets the accessible ARIA label for the FloatButton.</summary>
     [Parameter] public string? AriaLabel { get; set; }
+    /// <summary>Gets or sets the event callback invoked on click in the FloatButton.</summary>
     [Parameter] public EventCallback<MouseEventArgs> OnClick { get; set; }
+    /// <summary>Gets or sets the child content rendered inside the FloatButton.</summary>
     [Parameter] public RenderFragment? ChildContent { get; set; }
 
     private RenderFragment RenderContent() => __builder =>
@@ -60,13 +71,19 @@ else
         }
     };
 
+    private bool HasVisibleText => ChildContent != null || !string.IsNullOrEmpty(Description);
+
+    private string? EffectiveAriaLabel => HasVisibleText
+        ? AriaLabel
+        : (AriaLabel ?? Tooltip ?? "Floating action");
+
     private string ComputedClass
     {
         get
         {
             var shapeClass = Shape == FloatButtonShape.Circle ? "rounded-full" : "rounded-lg";
             var colorClass = Type == FloatButtonType.Primary
-                ? "bg-primary-500 hover:bg-primary-600 text-white shadow-primary-500/30"
+                ? "bg-primary-600 hover:bg-primary-700 text-white shadow-primary-600/30"
                 : "bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-700 border border-slate-200 dark:border-slate-700";
 
             return new CssBuilder($"tento-float-button cursor-pointer inline-flex flex-col items-center justify-center w-11 h-11 shadow-lg transition-transform hover:scale-105 active:scale-95 {shapeClass} {colorClass}")

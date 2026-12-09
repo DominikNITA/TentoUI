@@ -45,11 +45,17 @@
 </div>
 
 @code {
+    /// <summary>Gets or sets the title text displayed by the Descriptions.</summary>
     [Parameter] public string? Title { get; set; }
+    /// <summary>Gets or sets extra action or supplementary content rendered in the Descriptions.</summary>
     [Parameter] public RenderFragment? Extra { get; set; }
+    /// <summary>Gets or sets whether the Descriptions renders an outer border.</summary>
     [Parameter] public bool Bordered { get; set; }
+    /// <summary>Gets or sets the column for the Descriptions.</summary>
     [Parameter] public int Column { get; set; } = 3;
+    /// <summary>Gets or sets the size variant of the Descriptions.</summary>
     [Parameter] public ComponentSize? Size { get; set; }
+    /// <summary>Gets or sets the child content rendered inside the Descriptions.</summary>
     [Parameter] public RenderFragment? ChildContent { get; set; }
 
     private readonly System.Collections.Generic.List<DescriptionsItem> _items = new();

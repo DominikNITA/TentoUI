@@ -20,7 +20,7 @@ public enum ModalType
 }
 
 /// <summary>
-/// Configuration options for opening an imperative modal via <see cref="IModalService"/>.
+/// Configuration options for opening an imperative confirmation/alert modal via <see cref="IModalService"/>.
 /// </summary>
 public class ModalConfirmOptions
 {
@@ -47,29 +47,181 @@ public class ModalConfirmOptions
 }
 
 /// <summary>
+/// Configuration options for opening a custom Razor component inside an imperative modal via
+/// <see cref="IModalService.ShowAsync{TComponent}(string, Dictionary{string, object?}?, ModalDialogOptions?)"/>.
+/// </summary>
+[Since("1.0.13")]
+public class ModalDialogOptions
+{
+    /// <summary>Gets or sets the CSS width of the modal dialog (e.g., <c>"520px"</c>, <c>"640px"</c>).</summary>
+    public string Width { get; set; } = "520px";
+    /// <summary>Gets or sets whether clicking the backdrop dismisses the modal.</summary>
+    public bool MaskClosable { get; set; } = true;
+    /// <summary>Gets or sets whether the top-right close button is shown.</summary>
+    public bool Closable { get; set; } = true;
+    /// <summary>Gets or sets whether the modal is vertically centered.</summary>
+    public bool Centered { get; set; } = true;
+    /// <summary>Gets or sets whether to display the default modal footer buttons. Defaults to <c>false</c> so hosted form components control their own actions.</summary>
+    public bool ShowFooter { get; set; } = false;
+    /// <summary>Gets or sets the confirm button label when <see cref="ShowFooter"/> is <c>true</c>.</summary>
+    public string OkText { get; set; } = "OK";
+    /// <summary>Gets or sets the cancel button label when <see cref="ShowFooter"/> is <c>true</c>.</summary>
+    public string CancelText { get; set; } = "Cancel";
+    /// <summary>Gets or sets optional extra CSS classes applied to the modal container.</summary>
+    public string? Class { get; set; }
+}
+
+/// <summary>
+/// Represents the outcome of an imperative component modal opened via <see cref="IModalService"/>.
+/// </summary>
+[Since("1.0.13")]
+public class ModalResult
+{
+    /// <summary>Gets a value indicating whether the modal was cancelled or dismissed without a confirmed result.</summary>
+    public bool Cancelled { get; }
+    /// <summary>Gets the optional payload returned when the modal was closed via <see cref="TentoModalReference.Close(object?)"/>.</summary>
+    public object? Data { get; }
+
+    /// <summary>Initializes a new <see cref="ModalResult"/>.</summary>
+    /// <param name="cancelled">Whether the modal was cancelled.</param>
+    /// <param name="data">Optional result payload.</param>
+    protected ModalResult(bool cancelled, object? data = null)
+    {
+        Cancelled = cancelled;
+        Data = data;
+    }
+
+    /// <summary>Creates a confirmed modal result carrying an optional <paramref name="data"/> payload.</summary>
+    public static ModalResult Ok(object? data = null) => new(false, data);
+
+    /// <summary>Creates a cancelled modal result.</summary>
+    public static ModalResult Cancel() => new(true, null);
+}
+
+/// <summary>
+/// Represents the strongly-typed outcome of an imperative component modal opened via <see cref="IModalService"/>.
+/// </summary>
+/// <typeparam name="T">The expected result payload type.</typeparam>
+[Since("1.0.13")]
+public sealed class ModalResult<T> : ModalResult
+{
+    /// <summary>Gets the strongly-typed result value, or <c>default</c> when cancelled.</summary>
+    public new T? Data { get; }
+
+    private ModalResult(bool cancelled, T? data) : base(cancelled, data)
+    {
+        Data = data;
+    }
+
+    /// <summary>Creates a confirmed typed modal result.</summary>
+    public static ModalResult<T> Ok(T? data) => new(false, data);
+
+    /// <summary>Creates a cancelled typed modal result.</summary>
+    public new static ModalResult<T> Cancel() => new(true, default);
+}
+
+/// <summary>
+/// Cascaded reference passed into Razor components hosted by <see cref="IModalService"/>,
+/// allowing the component to close its modal with an optional result payload or cancel it.
+/// </summary>
+[Since("1.0.13")]
+public sealed class TentoModalReference
+{
+    private readonly Action<ModalResult> _resolve;
+
+    /// <summary>Gets the unique identifier of the hosted modal instance.</summary>
+    public Guid Id { get; }
+
+    internal TentoModalReference(Guid id, Action<ModalResult> resolve)
+    {
+        Id = id;
+        _resolve = resolve;
+    }
+
+    /// <summary>Closes the modal as confirmed, optionally returning <paramref name="data"/> to the caller.</summary>
+    /// <param name="data">Optional payload returned in <see cref="ModalResult.Data"/>.</param>
+    public void Close(object? data = null) => _resolve(ModalResult.Ok(data));
+
+    /// <summary>Cancels and dismisses the modal.</summary>
+    public void Cancel() => _resolve(ModalResult.Cancel());
+}
+
+/// <summary>
 /// Represents an active imperative modal instance tracked by <see cref="IModalService"/>.
 /// </summary>
 public class ModalInstance
 {
     /// <summary>Gets the unique identifier of the modal instance.</summary>
     public Guid Id { get; } = Guid.NewGuid();
-    /// <summary>Gets the configuration options for the modal.</summary>
+    /// <summary>Gets the configuration options for confirmation/alert modals.</summary>
     public ModalConfirmOptions Options { get; }
-    /// <summary>Gets the completion source resolved when the user confirms or cancels the modal.</summary>
+    /// <summary>Gets the completion source resolved when a confirmation/alert modal closes.</summary>
     public TaskCompletionSource<bool> Tcs { get; } = new(TaskCreationOptions.RunContinuationsAsynchronously);
 
+    /// <summary>Gets the hosted Razor component type when opened via <see cref="IModalService.ShowAsync{TComponent}(string, Dictionary{string, object?}?, ModalDialogOptions?)"/>.</summary>
+    [Since("1.0.13")]
+    public Type? ComponentType { get; }
+
+    /// <summary>Gets the parameters passed to the hosted Razor component.</summary>
+    [Since("1.0.13")]
+    public Dictionary<string, object?>? ComponentParameters { get; }
+
+    /// <summary>Gets the dialog options when hosting a custom Razor component.</summary>
+    [Since("1.0.13")]
+    public ModalDialogOptions? DialogOptions { get; }
+
+    /// <summary>Gets the cascaded modal reference provided to hosted Razor components.</summary>
+    [Since("1.0.13")]
+    public TentoModalReference? Reference { get; internal set; }
+
+    /// <summary>Gets the completion source resolved when a component-hosted modal closes.</summary>
+    [Since("1.0.13")]
+    public TaskCompletionSource<ModalResult> ResultTcs { get; } = new(TaskCreationOptions.RunContinuationsAsynchronously);
+
+    /// <summary>Gets a value indicating whether this modal hosts a custom Razor component.</summary>
+    [Since("1.0.13")]
+    public bool IsComponentModal => ComponentType is not null;
+
     /// <summary>
-    /// Initializes a new <see cref="ModalInstance"/> with the specified options.
+    /// Initializes a new confirmation/alert <see cref="ModalInstance"/> with the specified options.
     /// </summary>
     /// <param name="options">The modal configuration options.</param>
     public ModalInstance(ModalConfirmOptions options)
     {
         Options = options;
     }
+
+    /// <summary>
+    /// Initializes a new component-hosted <see cref="ModalInstance"/>.
+    /// </summary>
+    /// <param name="title">The modal title.</param>
+    /// <param name="componentType">The Razor component type to render.</param>
+    /// <param name="parameters">Optional parameters to pass to the component.</param>
+    /// <param name="dialogOptions">Optional dialog presentation options.</param>
+    [Since("1.0.13")]
+    public ModalInstance(
+        string title,
+        Type componentType,
+        Dictionary<string, object?>? parameters = null,
+        ModalDialogOptions? dialogOptions = null)
+    {
+        ArgumentNullException.ThrowIfNull(componentType);
+        DialogOptions = dialogOptions ?? new ModalDialogOptions();
+        ComponentType = componentType;
+        ComponentParameters = parameters;
+        Options = new ModalConfirmOptions
+        {
+            Title = title,
+            Width = DialogOptions.Width,
+            MaskClosable = DialogOptions.MaskClosable,
+            OkText = DialogOptions.OkText,
+            CancelText = DialogOptions.CancelText
+        };
+    }
 }
 
 /// <summary>
-/// Service for displaying imperative confirmation and alert modal dialogs.
+/// Service for displaying imperative confirmation, alert, and custom Razor component modal dialogs.
 /// </summary>
 public interface IModalService
 {
@@ -94,40 +246,58 @@ public interface IModalService
     /// <returns>A task resolving to <c>true</c> if confirmed, or <c>false</c> if cancelled.</returns>
     Task<bool> ConfirmAsync(string title, string content, ModalType type = ModalType.Confirm);
 
-    /// <summary>
-    /// Opens an informational alert modal.
-    /// </summary>
-    /// <param name="title">The modal title.</param>
-    /// <param name="content">The modal body text.</param>
-    /// <returns>A task that completes when the modal is dismissed.</returns>
+    /// <summary>Opens an informational alert modal.</summary>
     Task InfoAsync(string title, string content);
 
-    /// <summary>
-    /// Opens a success alert modal.
-    /// </summary>
-    /// <param name="title">The modal title.</param>
-    /// <param name="content">The modal body text.</param>
-    /// <returns>A task that completes when the modal is dismissed.</returns>
+    /// <summary>Opens a success alert modal.</summary>
     Task SuccessAsync(string title, string content);
 
-    /// <summary>
-    /// Opens a warning alert modal.
-    /// </summary>
-    /// <param name="title">The modal title.</param>
-    /// <param name="content">The modal body text.</param>
-    /// <returns>A task that completes when the modal is dismissed.</returns>
+    /// <summary>Opens a warning alert modal.</summary>
     Task WarningAsync(string title, string content);
 
-    /// <summary>
-    /// Opens an error alert modal.
-    /// </summary>
-    /// <param name="title">The modal title.</param>
-    /// <param name="content">The modal body text.</param>
-    /// <returns>A task that completes when the modal is dismissed.</returns>
+    /// <summary>Opens an error alert modal.</summary>
     Task ErrorAsync(string title, string content);
 
     /// <summary>
-    /// Resolves and closes a modal by its identifier.
+    /// Opens a custom Razor component inside a modal dialog hosted by <see cref="ModalHost"/>.
+    /// The hosted component receives a cascaded <see cref="TentoModalReference"/> to close or cancel the dialog.
+    /// </summary>
+    /// <typeparam name="TComponent">The Razor component type to render inside the modal.</typeparam>
+    /// <param name="title">The modal header title.</param>
+    /// <param name="parameters">Optional component parameter dictionary.</param>
+    /// <param name="options">Optional dialog presentation options.</param>
+    /// <returns>A task resolving to the <see cref="ModalResult"/> when the modal closes.</returns>
+    [Since("1.0.13")]
+    Task<ModalResult> ShowAsync<TComponent>(
+        string title,
+        Dictionary<string, object?>? parameters = null,
+        ModalDialogOptions? options = null) where TComponent : IComponent
+        => throw new NotSupportedException("ShowAsync<TComponent> is not implemented by this IModalService.");
+
+    /// <summary>
+    /// Opens a custom Razor component inside a modal dialog and returns a strongly-typed <see cref="ModalResult{TResult}"/>.
+    /// </summary>
+    /// <typeparam name="TComponent">The Razor component type to render inside the modal.</typeparam>
+    /// <typeparam name="TResult">The expected result payload type.</typeparam>
+    /// <param name="title">The modal header title.</param>
+    /// <param name="parameters">Optional component parameter dictionary.</param>
+    /// <param name="options">Optional dialog presentation options.</param>
+    /// <returns>A task resolving to the typed <see cref="ModalResult{TResult}"/>.</returns>
+    [Since("1.0.13")]
+    async Task<ModalResult<TResult>> ShowAsync<TComponent, TResult>(
+        string title,
+        Dictionary<string, object?>? parameters = null,
+        ModalDialogOptions? options = null) where TComponent : IComponent
+    {
+        var result = await ShowAsync<TComponent>(title, parameters, options);
+        if (result.Cancelled)
+            return ModalResult<TResult>.Cancel();
+
+        return ModalResult<TResult>.Ok(result.Data is TResult typed ? typed : default);
+    }
+
+    /// <summary>
+    /// Resolves and closes a confirmation/alert modal by its identifier.
     /// </summary>
     /// <param name="id">The modal instance identifier.</param>
     /// <param name="result">The dialog result (<c>true</c> for confirmed, <c>false</c> for cancelled).</param>
@@ -137,8 +307,17 @@ public interface IModalService
         if (instance != null)
         {
             instance.Tcs.TrySetResult(result);
+            instance.ResultTcs.TrySetResult(result ? ModalResult.Ok() : ModalResult.Cancel());
         }
     }
+
+    /// <summary>
+    /// Resolves and closes a component-hosted modal with a <see cref="ModalResult"/>.
+    /// </summary>
+    /// <param name="id">The modal instance identifier.</param>
+    /// <param name="result">The dialog result.</param>
+    [Since("1.0.13")]
+    void ResolveModal(Guid id, ModalResult result) => ResolveModal(id, !result.Cancelled);
 
     /// <summary>
     /// Resolves and closes the specified modal instance.
@@ -147,9 +326,7 @@ public interface IModalService
     /// <param name="result">The dialog result (<c>true</c> for confirmed, <c>false</c> for cancelled).</param>
     void ResolveModal(ModalInstance instance, bool result) => ResolveModal(instance.Id, result);
 
-    /// <summary>
-    /// Dismisses all active modals with a <c>false</c> result.
-    /// </summary>
+    /// <summary>Dismisses all active modals with a cancelled/<c>false</c> result.</summary>
     void CloseAll();
 }
 
@@ -204,6 +381,32 @@ public class ModalService : IModalService
         await ConfirmAsync(new ModalConfirmOptions { Title = title, Content = content, Type = ModalType.Error, CancelText = string.Empty, OkDanger = true });
 
     /// <inheritdoc />
+    public Task<ModalResult> ShowAsync<TComponent>(
+        string title,
+        Dictionary<string, object?>? parameters = null,
+        ModalDialogOptions? options = null) where TComponent : IComponent
+    {
+        var instance = new ModalInstance(title, typeof(TComponent), parameters, options);
+        instance.Reference = new TentoModalReference(instance.Id, res => ResolveModal(instance.Id, res));
+        _activeModals.Add(instance);
+        OnModalChanged?.Invoke();
+        return instance.ResultTcs.Task;
+    }
+
+    /// <inheritdoc />
+    public async Task<ModalResult<TResult>> ShowAsync<TComponent, TResult>(
+        string title,
+        Dictionary<string, object?>? parameters = null,
+        ModalDialogOptions? options = null) where TComponent : IComponent
+    {
+        var result = await ShowAsync<TComponent>(title, parameters, options);
+        if (result.Cancelled)
+            return ModalResult<TResult>.Cancel();
+
+        return ModalResult<TResult>.Ok(result.Data is TResult typed ? typed : default);
+    }
+
+    /// <inheritdoc />
     public void ResolveModal(Guid id, bool result)
     {
         var instance = _activeModals.FirstOrDefault(m => m.Id == id);
@@ -211,6 +414,20 @@ public class ModalService : IModalService
         {
             _activeModals.Remove(instance);
             instance.Tcs.TrySetResult(result);
+            instance.ResultTcs.TrySetResult(result ? ModalResult.Ok() : ModalResult.Cancel());
+            OnModalChanged?.Invoke();
+        }
+    }
+
+    /// <inheritdoc />
+    public void ResolveModal(Guid id, ModalResult result)
+    {
+        var instance = _activeModals.FirstOrDefault(m => m.Id == id);
+        if (instance != null)
+        {
+            _activeModals.Remove(instance);
+            instance.Tcs.TrySetResult(!result.Cancelled);
+            instance.ResultTcs.TrySetResult(result);
             OnModalChanged?.Invoke();
         }
     }
@@ -224,6 +441,7 @@ public class ModalService : IModalService
         foreach (var modal in _activeModals.ToList())
         {
             modal.Tcs.TrySetResult(false);
+            modal.ResultTcs.TrySetResult(ModalResult.Cancel());
         }
         _activeModals.Clear();
         OnModalChanged?.Invoke();

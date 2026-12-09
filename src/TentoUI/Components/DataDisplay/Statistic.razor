@@ -37,14 +37,23 @@
 </div>
 
 @code {
+    /// <summary>Gets or sets the title text displayed by the Statistic.</summary>
     [Parameter] public string? Title { get; set; }
+    /// <summary>Gets or sets a custom template for rendering the Statistic title.</summary>
     [Parameter] public RenderFragment? TitleTemplate { get; set; }
+    /// <summary>Gets or sets the current value bound to the Statistic.</summary>
     [Parameter] public object? Value { get; set; }
+    /// <summary>Gets or sets the precision for the Statistic.</summary>
     [Parameter] public int? Precision { get; set; }
+    /// <summary>Gets or sets the custom render template for prefix in the Statistic.</summary>
     [Parameter] public RenderFragment? Prefix { get; set; }
+    /// <summary>Gets or sets the custom render template for suffix in the Statistic.</summary>
     [Parameter] public RenderFragment? Suffix { get; set; }
+    /// <summary>Gets or sets the prefix text for the Statistic.</summary>
     [Parameter] public string? PrefixText { get; set; }
+    /// <summary>Gets or sets the suffix text for the Statistic.</summary>
     [Parameter] public string? SuffixText { get; set; }
+    /// <summary>Gets or sets the value style for the Statistic.</summary>
     [Parameter] public string? ValueStyle { get; set; }
 
     private string FormattedValue

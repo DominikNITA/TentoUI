@@ -56,14 +56,23 @@
 </div>
 
 @code {
+    /// <summary>Gets or sets the data collection rendered by the ListView.</summary>
     [Parameter] public IEnumerable<TItem>? DataSource { get; set; }
+    /// <summary>Gets or sets the custom render template for render item in the ListView.</summary>
     [Parameter] public RenderFragment<TItem>? RenderItem { get; set; }
+    /// <summary>Gets or sets the custom render template for item template in the ListView.</summary>
     [Parameter] public RenderFragment<TItem>? ItemTemplate { get => RenderItem; set => RenderItem = value; }
+    /// <summary>Gets or sets custom header content rendered at the top of the ListView.</summary>
     [Parameter] public RenderFragment? Header { get; set; }
+    /// <summary>Gets or sets the header text for the ListView.</summary>
     [Parameter] public string? HeaderText { get; set; }
+    /// <summary>Gets or sets custom footer content rendered at the bottom of the ListView.</summary>
     [Parameter] public RenderFragment? Footer { get; set; }
+    /// <summary>Gets or sets the footer text for the ListView.</summary>
     [Parameter] public string? FooterText { get; set; }
+    /// <summary>Gets or sets whether the ListView renders an outer border.</summary>
     [Parameter] public bool Bordered { get; set; }
+    /// <summary>Gets or sets the child content rendered inside the ListView.</summary>
     [Parameter] public RenderFragment? ChildContent { get; set; }
 
     private string ComputedListClass()

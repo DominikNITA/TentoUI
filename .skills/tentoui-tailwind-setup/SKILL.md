@@ -3,8 +3,8 @@ name: tentoui-tailwind-setup
 description: Production-grade Tailwind CSS v4 setup for any Blazor app that consumes the TentoUI NuGet package. Use right after installing TentoUI, or whenever TentoUI components render unstyled, theme colors are missing, dark mode does not work, or the Tailwind build/CI/publish pipeline must be configured.
 framework: net10.0
 metadata:
-  version: 1.0.0
-  author: TentoTemplate
+  version: 1.0.13
+  author: TentoUI
   tags: [tailwind, tailwindcss, blazor, tentoui, build, msbuild, ci, theming]
 ---
 
@@ -35,9 +35,9 @@ The NuGet package ships **compiled assemblies, not Razor sources**, and `tentoui
    - `tentoui.theme.css` - `@theme` bridge mapping `primary-50..950` to the runtime `--tento-primary-*` variables, plus the `dark` variant (`.dark` or `[data-theme="dark"]`).
    - `tentoui.classes.txt` - every utility class candidate used by the components, for `@source`.
    - Opt out of syncing with `<TentoUISyncTailwind>false</TentoUISyncTailwind>`; change the destination with `<TentoUITailwindTarget>`.
-4. **Load order in `<head>`**: `tentoui.min.css` (tokens) first, then the generated `tailwind.css`, then app CSS. Do not also load Bootstrap: Tailwind's preflight replaces it, and both together cause conflicts. Remove the template's `bootstrap.min.css` link and `bootstrap/` folder.
+4. **Load order in `<head>`**: `tentoui.min.css` (tokens) first, then the generated `css/tailwind.min.css`, then app CSS. Do not also load Bootstrap: Tailwind's preflight replaces it, and both together cause conflicts. Remove the template's `bootstrap.min.css` link and `wwwroot/lib/bootstrap/` folder.
 5. **Colors stay runtime-themable.** Never hardcode hex colors in components or wrappers. Brand changes go through `TentoTheme` (C#) or by overriding `--tento-primary-*` variables, not by editing `@theme` palette values.
-6. **Generated CSS is a build artifact.** Add `wwwroot/tailwind.css` and `node_modules/` to `.gitignore`; always regenerate it in CI.
+6. **Generated CSS is a build artifact.** Add `wwwroot/css/tailwind.min.css` and `node_modules/` to `.gitignore`; always regenerate it in CI.
 7. **Pin versions.** Commit `package-lock.json`, pin `tailwindcss` and `@tailwindcss/cli` to the same version, and use `npm ci` (never `npm install`) in CI.
 
 ## API & Architecture Reference
@@ -48,14 +48,14 @@ The NuGet package ships **compiled assemblies, not Razor sources**, and `tentoui
 |---|---|
 | `Styles/app.tailwind.css` | Tailwind entry: imports Tailwind, TentoUI theme bridge, and `@source` globs |
 | `tailwind/tentoui/*` | Synced from the NuGet package at build (do not edit; may be gitignored) |
-| `wwwroot/tailwind.css` | Generated, minified output served to the browser |
+| `wwwroot/css/tailwind.min.css` | Generated, minified output served to the browser |
 | `package.json` | `css:build` and `css:watch` scripts, pinned Tailwind packages |
 
 ### MSBuild properties (from the TentoUI package)
 
 | Property | Default | Meaning |
 |---|---|---|
-| `TentoUISyncTailwind` | `true` | Copy theme + manifest into the project before build |
+| `TentoUISyncTailwind` | `true` (web/WASM projects), `false` (test/class libs) | Copy theme + manifest into the project before build |
 | `TentoUITailwindTarget` | `$(MSBuildProjectDirectory)\tailwind\tentoui\` | Destination folder |
 
 ## Usage Patterns & Code Examples
@@ -70,15 +70,15 @@ dotnet msbuild -t:TentoUIInstallSkills -p:TentoUISkillsTarget=.gemini/config/ski
 ```
 
 Or keep them updated on every build with `<TentoUISyncSkills>true</TentoUISyncSkills>` in the `.csproj`.
-Pick the folder your AI agent reads (`.skills/`, `.gemini/config/skills/`, `.claude/skills/`, ...). Projects scaffolded with `dotnet new tento-clean --enable-ai-skills true` already contain them.
+Pick the folder your AI agent reads (`.skills/`, `.gemini/config/skills/`, `.claude/skills/`, ...). All 3 skills (`tentoui-components`, `tentoui-tailwind-setup`, `tentoui-design-system`) are unpacked automatically.
 
 ### 1. Install Tailwind
 
 ```powershell
 npm init -y
 npm install -D tailwindcss @tailwindcss/cli
-npm pkg set scripts.css:build="tailwindcss -i Styles/app.tailwind.css -o wwwroot/tailwind.css --minify"
-npm pkg set scripts.css:watch="tailwindcss -i Styles/app.tailwind.css -o wwwroot/tailwind.css --watch"
+npm pkg set scripts.css:build="tailwindcss -i Styles/app.tailwind.css -o wwwroot/css/tailwind.min.css --minify"
+npm pkg set scripts.css:watch="tailwindcss -i Styles/app.tailwind.css -o wwwroot/css/tailwind.min.css --watch"
 ```
 
 Run `dotnet build` once first so TentoUI syncs `tailwind/tentoui/` into the project.
@@ -111,7 +111,7 @@ Add one `@source` per additional project or wrapper library that uses utility cl
 </Target>
 ```
 
-- Verified behavior: with `wwwroot/tailwind.css` deleted, `dotnet publish -c Release` regenerates it and includes it in the published `wwwroot`.
+- Verified behavior: with `wwwroot/css/tailwind.min.css` deleted, `dotnet publish -c Release` regenerates it and includes it in the published `wwwroot`.
 - Fast inner loop: pass `-p:SkipTailwind=true` and run `npm run css:watch` in a second terminal next to `dotnet watch`.
 - CI: install Node (LTS), run `dotnet publish -c Release`; the target runs `npm ci` automatically.
 
@@ -123,18 +123,19 @@ Add one `@source` per additional project or wrapper library that uses utility cl
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <base href="/" />
     <link rel="stylesheet" href="_content/TentoUI/tentoui.min.css" />
-    <link rel="stylesheet" href="@Assets["tailwind.css"]" />
+    <link rel="stylesheet" href="@Assets["css/tailwind.min.css"]" />
     <ImportMap />
     <HeadOutlet />
 </head>
 <body>
     <Routes />
-    <script src="_content/TentoUI/tentoui.js"></script>
+    <!-- Optional: TentoJsModule auto-imports tentoui.js as an ES module on demand. If preloading manually, type="module" is required: -->
+    <!-- <script type="module" src="_content/TentoUI/tentoui.js"></script> -->
     <script src="@Assets["_framework/blazor.web.js"]"></script>
 </body>
 ```
 
-`@Assets[...]` (with `app.MapStaticAssets()`) fingerprints the file, giving immutable caching and automatic cache busting in production. Use `href="tailwind.css"` only if the app does not call `MapStaticAssets()`.
+`@Assets[...]` (with `app.MapStaticAssets()`) fingerprints the file, giving immutable caching and automatic cache busting in production. Use `href="css/tailwind.min.css"` in Blazor WebAssembly standalone or if the app does not call `MapStaticAssets()`.
 
 ### 5. Layout
 
@@ -160,7 +161,7 @@ Or override tokens in CSS loaded after `tentoui.min.css`:
 
 ```css
 :root { --tento-primary-500: #7c3aed; --tento-primary-600: #6d28d9; }
-[data-theme="dark"], .dark { --tento-primary-500: #a78bfa; --tento-primary-600: #c4b5fd; }
+[data-theme="dark"], .dark { --tento-primary-500: #7c3aed; --tento-primary-600: #6d28d9; }
 ```
 
 ### 7. Dynamic class names (safelisting)
@@ -206,15 +207,15 @@ Create `tailwind.config.js` with `content` listing `./**/*.razor`, `./tailwind/t
 After setup, confirm each of these:
 
 ```powershell
-dotnet build                      # tailwind/tentoui/ exists, wwwroot/tailwind.css generated
+dotnet build                      # tailwind/tentoui/ exists, wwwroot/css/tailwind.min.css generated
 dotnet publish -c Release -o out  # out/wwwroot contains the fingerprinted tailwind css
 ```
 
-1. `wwwroot/tailwind.css` is non-trivial (tens of KB) and contains `focus-visible\:ring-2`, `text-primary-500`, and `var(--tento-primary-600)`.
+1. `wwwroot/css/tailwind.min.css` is non-trivial (tens of KB) and contains `focus-visible\:ring-2`, `bg-primary-600`, and `var(--tento-primary-600)`.
 2. Rendering `<Button Type="ButtonType.Primary">Hi</Button>` shows a filled primary button, with a visible focus ring on keyboard focus.
 3. Toggling `DarkMode` on `<TentoConfigProvider>` switches surfaces and `dark:` variants.
 4. A change to a class in your own `.razor` file appears after `npm run css:build`.
-5. In the browser dev tools, no `404` for `tailwind.css`, `tentoui.min.css` or `tentoui.js`.
-6. CI starts from a clean checkout and still produces the stylesheet (`node_modules` and `wwwroot/tailwind.css` are not committed).
+5. In the browser dev tools, no `404` for `css/tailwind.min.css` or `tentoui.min.css` and zero `SyntaxError` messages.
+6. CI starts from a clean checkout and still produces the stylesheet (`node_modules` and `wwwroot/css/tailwind.min.css` are not committed).
 
 If components are still unstyled, check in this order: `@source` paths (relative to the CSS file), the synced `tailwind/tentoui/` folder, the `<link>` order, and that no Bootstrap stylesheet is loaded.

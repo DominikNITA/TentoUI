@@ -6,6 +6,7 @@
 </header>
 
 @code {
+    /// <summary>Gets or sets the child content rendered inside the Header.</summary>
     [Parameter] public RenderFragment? ChildContent { get; set; }
 
     private string ComputedClass => new CssBuilder("tento-header h-16 bg-white dark:bg-slate-900 border-b border-slate-200 dark:border-slate-800 px-6 flex items-center shrink-0 z-10")

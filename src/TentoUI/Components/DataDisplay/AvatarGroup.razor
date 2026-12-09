@@ -6,6 +6,7 @@
 </div>
 
 @code {
+    /// <summary>Gets or sets the child content rendered inside the AvatarGroup.</summary>
     [Parameter] public RenderFragment? ChildContent { get; set; }
 
     private string ComputedClass => new CssBuilder("tento-avatar-group inline-flex items-center -space-x-2 *:ring-2 *:ring-white dark:*:ring-slate-900")

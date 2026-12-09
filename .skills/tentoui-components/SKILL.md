@@ -3,8 +3,8 @@ name: tentoui-components
 description: TentoUI Blazor components styled with Tailwind CSS, focused on clean design, themes, full WCAG 2.1 AA accessibility, and component extendability in .NET 10.
 framework: net10.0
 metadata:
-  version: 1.0.0
-  author: TentoTemplate
+  version: 1.0.13
+  author: TentoUI
   tags: [blazor, tentoui, tailwindcss, wcag, ui, theming, accessibility]
 ---
 
@@ -14,20 +14,18 @@ Authoritative guide for building, styling, extending, and theme-customizing Tent
 
 ## Use this skill when
 
-- Developing frontend UI in TentoTemplate Blazor applications (.NET 10).
+- Developing frontend UI in Blazor applications using TentoUI (.NET 10).
 - Building responsive pages, forms, data tables, dialogs, alerts, and navigation menus.
 - Creating reusable UI wrappers or compound design system components on top of TentoUI.
-- Implementing dark mode, custom color themes, and CSS custom property token cascade (`--tento-*`).
+- Implementing dark mode, custom color themes, localization (`TentoLocale`), and CSS custom property token cascade (`--tento-*`).
 - Ensuring full WCAG 2.1 AA accessibility compliance (keyboard navigation, ARIA attributes, focus trapping).
 - Writing bUnit / xUnit automated component tests for UI interactions and state bindings.
 
 ## Do not use this skill when
 
-- Writing backend CQRS domain entities, commands, queries, or database migrations (use `template-architecture-cqrs`).
-- Configuring authentication, user identity tokens, or role authorization handlers (use `module-auth-users`).
-- Implementing payment gateways such as Stripe or PayU (use `module-payments`).
-- Generating PDF documents or QR code barcodes (use `module-documents-qr`).
-- Modifying raw server infrastructure, Dockerfiles, or CI/CD pipelines.
+- Configuring the Tailwind CSS v4 build pipeline or MSBuild sync (use `tentoui-tailwind-setup`).
+- Translating `DESIGN.md` tokens or authoring custom component extension libraries (use `tentoui-design-system`).
+- Writing backend domain entities, database migrations, authentication middleware, or infrastructure/Docker files.
 
 ## Core Architecture & Rules
 
@@ -69,7 +67,9 @@ Authoritative guide for building, styling, extending, and theme-customizing Tent
 - `Splitter` & `SplitterPanel`: Resizable horizontal/vertical split panes with keyboard arrow adjustments, `Min`/`Max` bounds, and `Collapsible` toggle.
 - `Layout`, `Header`, `Sider`, `Content`, `Footer`: Flexbox responsive layout with collapsible sidebar, trigger, and breakpoint listener.
 - `Row` & `Col`: 24-column grid system with `Gutter` (horizontal/vertical tuple), `Justify`, `Align`, and responsive span breakpoints (`Xs`, `Sm`, `Md`, `Lg`, `Xl`, `Xxl`).
-- `Space`: Direction (`Horizontal`, `Vertical`), `Size` (`Small`, `Middle`, `Large`, or custom px), `Align`, `Wrap`.
+- `Space` & `SpaceCompact`: Horizontal/vertical spacing (`Space`) and joined border/radius-collapsed control groups (`SpaceCompact`).
+- `Masonry`: Responsive multi-column masonry layout container.
+- `TentoConfigProvider` & `TentoLocale`: Global theme/dark-mode/density/direction provider and cascading localization (`TentoLocale.EnUS`, `DeDE`, `FrFR`, `EsES`, `PlPL`, `FromCulture`, `TentoLocaleOptions.FromStringLocalizer`).
 
 ### 2. Navigation
 - `CommandPalette`: Spotlight-style global command menu (`Ctrl+K`) with grouped `CommandItem` entries, keyboard navigation, shortcut badges, and `OnSelect` callback.
@@ -83,6 +83,7 @@ Authoritative guide for building, styling, extending, and theme-customizing Tent
 - `Dropdown`: Menu dropdown with `Click` or `Hover` triggers, placements (`BottomLeft`, `BottomRight`, `TopLeft`, etc.), `DropdownMenuItem` list, or custom `Overlay` fragment.
 - `Anchor` & `AnchorLink`: Scroll-spy table of contents navigation with active indicator line and smooth target scrolling.
 - `Affix`: Sticky pinned viewport container supporting `OffsetTop` and `OffsetBottom`.
+- `PageHeader`: Structured page header with title, subtitle, back button, breadcrumb, tags, and action slots.
 
 ### 3. Data Entry
 - `Form<TModel>`: Seamless integration with Blazor `EditContext`, `DataAnnotationsValidator`, layouts (`Vertical`, `Horizontal`, `Inline`), unified submission handling.
@@ -114,10 +115,15 @@ Authoritative guide for building, styling, extending, and theme-customizing Tent
 - `SignaturePad`: Vector SVG digital signature capture pad supporting mouse/touch/pen strokes, `Undo`, `Clear`, and SVG data-URI export.
 - `AvatarUpload`: Profile picture uploader with circular/square framing, zoom slider (`1.0x`–`2.5x`), 90° rotation, and instant data-URI preview.
 - `PromptInput`: AI copilot prompt input with suggestion chips (`Suggestions`, `SuggestionsString`), `Enter` submission, and loading/stop state.
-- `Upload`: File selector and drag-and-drop dropzone (`DragDrop="true"`) wrapping Blazor `InputFile` with file list management and size validation.
+- `Upload` & `FileDropzone`: File selector and rich drag-and-drop dropzone with image thumbnails, size validation, and file list management.
+- `FormWizard` (`WizardStep`) & `StepperForm` (`StepperFormStep`): Multi-step guided wizard and validated multi-step `EditForm` containers.
 
 ### 4. Data Display
-- `Card` & `CardGrid`: Structured container with title, extra action slot, cover image, and card grid layouts.
+- `Card`, `CardGrid` & `CardMeta`: Structured container with title, extra action slot, cover image, metadata block, and card grid layouts.
+- `Badge`, `BadgeRibbon`, `Tag` & `CheckableTag`: Numeric/dot status badges, corner ribbons, colored tags, and toggleable checkable tags.
+- `Statistic` & `StatisticCountdown`: Formatted KPI metrics and live countdown timers.
+- `Segmented` & `SegmentedItem`: Segmented option control with declarative item children.
+- `AudioPlayer` & `Voiceform`: Accessible audio player and interactive voice-note waveform scrubber.
 - `Table<TItem>` & `DataGridVirtual<TItem>`: Customizable data table with manual column definitions (`TableColumn<TItem>`, `Column<TItem>`, `PropertyColumn<TItem, TProp>`, `TemplateColumn<TItem>`), virtualized scrolling (`Virtualize="true"`, `ItemSize`, `ScrollHeight`), sticky columns (`Fixed="ColumnFixed.Left"` / `Right`), resizable headers (`Resizable="true"`), sorting, filtering, pagination, expandable rows, and row selection.
 - `CodeBlock`: Syntax-highlighted code block with line numbers, line range highlighting (`HighlightLines="2,4-6"`), collapsible body, and embedded `CopyButton`.
 - `DiffViewer`: Side-by-side (`SplitView="true"`) and unified diff comparison viewer with `+N` / `-M` change stats.
@@ -256,7 +262,7 @@ Authoritative guide for building, styling, extending, and theme-customizing Tent
                     SortBy="@(u => u.IsActive)"
                     Filterable="true"
                     FilterBy="@(u => u.IsActive ? "Active" : "Inactive")">
-        <Tag Color="@(context.IsActive ? TagColor.Success : TagColor.Default)">
+        <Tag TagColor="@(context.IsActive ? TagColor.Success : TagColor.Default)">
             @(context.IsActive ? "Active" : "Inactive")
         </Tag>
     </TemplateColumn>
@@ -295,11 +301,13 @@ When wrapping TentoUI components into domain-specific building blocks:
             @if (Closable)
             {
                 <Button Type="ButtonType.Text" Size="ComponentSize.Small" OnClick="@OnClose">
-                    <Icon Name="IconNames.X" Size="14" />
+                    <Icon Name="@IconNames.X" Size="14" />
                 </Button>
             }
         </Extra>
-        @ChildContent
+        <ChildContent>
+            @ChildContent
+        </ChildContent>
     </Card>
 </div>
 

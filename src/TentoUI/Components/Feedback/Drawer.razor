@@ -72,22 +72,35 @@
 }
 
 @code {
+    /// <summary>Gets or sets whether the Drawer is currently visible.</summary>
     [Parameter] public bool Open { get; set; }
+    /// <summary>Gets or sets the callback invoked when <see cref="Open"/> changes.</summary>
     [Parameter] public EventCallback<bool> OpenChanged { get; set; }
+    /// <summary>Gets or sets the event callback invoked on close in the Drawer.</summary>
     [Parameter] public EventCallback OnClose { get; set; }
+    /// <summary>Gets or sets the title text displayed by the Drawer.</summary>
     [Parameter] public string? Title { get; set; }
+    /// <summary>Gets or sets the positioning placement of the Drawer.</summary>
     [Parameter] public DrawerPlacement Placement { get; set; } = DrawerPlacement.Right;
+    /// <summary>Gets or sets the width of the Drawer.</summary>
     [Parameter] public string Width { get; set; } = "378px";
+    /// <summary>Gets or sets the height of the Drawer.</summary>
     [Parameter] public string Height { get; set; } = "320px";
+    /// <summary>Gets or sets whether the Drawer can be dismissed by the user.</summary>
     [Parameter] public bool Closable { get; set; } = true;
+    /// <summary>Gets or sets whether a backdrop mask is displayed behind the Drawer.</summary>
     [Parameter] public bool Mask { get; set; } = true;
+    /// <summary>Gets or sets whether clicking the backdrop mask closes the Drawer.</summary>
     [Parameter] public bool MaskClosable { get; set; } = true;
     /// <summary>Gets or sets whether pressing Escape closes the drawer.</summary>
     [Parameter, Since("1.0.11")] public bool Keyboard { get; set; } = true;
     /// <summary>Gets or sets the CSS z-index for the drawer overlay.</summary>
     [Parameter, Since("1.0.11")] public int ZIndex { get; set; } = 50;
+    /// <summary>Gets or sets extra action content rendered in the drawer header.</summary>
     [Parameter] public RenderFragment? Extra { get; set; }
+    /// <summary>Gets or sets custom footer content rendered at the bottom of the drawer.</summary>
     [Parameter] public RenderFragment? Footer { get; set; }
+    /// <summary>Gets or sets the child content rendered inside the Drawer.</summary>
     [Parameter] public RenderFragment? ChildContent { get; set; }
 
     [Inject] private IServiceProvider? ServiceProvider { get; set; }

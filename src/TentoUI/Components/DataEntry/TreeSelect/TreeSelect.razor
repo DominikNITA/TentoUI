@@ -43,9 +43,13 @@
 </div>
 
 @code {
+    /// <summary>Gets or sets the tree data for the TreeSelect.</summary>
     [Parameter] public IEnumerable<TreeDataNode>? TreeData { get; set; }
+    /// <summary>Gets or sets the placeholder text shown when no value is entered.</summary>
     [Parameter] public string? Placeholder { get; set; } = "Please select";
+    /// <summary>Gets or sets whether a clear button is displayed to reset the current value.</summary>
     [Parameter] public bool AllowClear { get; set; } = true;
+    /// <summary>Gets or sets whether to show search in the TreeSelect.</summary>
     [Parameter] public bool ShowSearch { get; set; }
 
     private bool _isOpen;

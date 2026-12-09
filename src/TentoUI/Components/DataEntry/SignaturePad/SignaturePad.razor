@@ -8,7 +8,7 @@
          style="height: @(Height)px;">
         <svg class="w-full h-full cursor-crosshair"
              role="img"
-             aria-label="@(Placeholder ?? "Signature pad")"
+             aria-label="@EffectivePlaceholder"
              @onpointerdown="HandlePointerDown"
              @onpointermove="HandlePointerMove"
              @onpointerup="HandlePointerUp"
@@ -37,22 +37,22 @@
 
         @if (_strokes.Count == 0 && string.IsNullOrEmpty(_activeStroke))
         {
-            <div class="pointer-events-none absolute inset-0 flex items-center justify-center text-xs text-slate-400 dark:text-slate-500">
-                @(Placeholder ?? "Sign here using mouse or touch")
+            <div class="pointer-events-none absolute inset-0 flex items-center justify-center text-xs text-slate-500 dark:text-slate-400">
+                @EffectivePlaceholder
             </div>
         }
     </div>
 
     <div class="flex items-center justify-between px-3 py-2 bg-slate-50 dark:bg-slate-900 border-t border-slate-200 dark:border-slate-800 text-xs">
-        <span class="text-slate-500 dark:text-slate-400">
-            @(_strokes.Count == 0 ? "No signature captured" : $"{_strokes.Count} stroke(s) recorded")
+        <span class="text-slate-600 dark:text-slate-300">
+            @(_strokes.Count == 0 ? EffectiveEmptyStatusText : $"{_strokes.Count} stroke(s) recorded")
         </span>
         <div class="flex items-center gap-1.5">
             <Button Type="ButtonType.Default" Size="ComponentSize.Small" Disabled="@(Disabled || _strokes.Count == 0)" OnClick="UndoStroke">
-                Undo
+                @EffectiveUndoText
             </Button>
             <Button Type="ButtonType.Default" Size="ComponentSize.Small" Disabled="@(Disabled || _strokes.Count == 0)" OnClick="ClearSignature">
-                Clear
+                @EffectiveClearText
             </Button>
         </div>
     </div>
@@ -63,10 +63,19 @@
     private string? _activeStroke;
     private bool _isDrawing;
 
+    /// <summary>Gets or sets the width of the SignaturePad.</summary>
     [Parameter] public int Width { get; set; } = 480;
+    /// <summary>Gets or sets the height of the SignaturePad.</summary>
     [Parameter] public int Height { get; set; } = 160;
+    /// <summary>Gets or sets the stroke width for the SignaturePad.</summary>
     [Parameter] public int StrokeWidth { get; set; } = 2;
-    [Parameter] public string? Placeholder { get; set; } = "Sign here using mouse or touch";
+    /// <summary>Gets or sets the placeholder text shown when no value is entered.</summary>
+    [Parameter] public string? Placeholder { get; set; }
+    private string EffectivePlaceholder => Placeholder ?? ConfigContext?.Locale?.SignaturePad.Placeholder ?? "Sign here using mouse or touch";
+    private string EffectiveUndoText => ConfigContext?.Locale?.SignaturePad.UndoText ?? "Undo";
+    private string EffectiveClearText => ConfigContext?.Locale?.SignaturePad.ClearText ?? "Clear";
+    private string EffectiveEmptyStatusText => ConfigContext?.Locale?.SignaturePad.EmptyStatusText ?? "No signature captured";
+    /// <summary>Gets or sets the event callback invoked on clear in the SignaturePad.</summary>
     [Parameter] public EventCallback OnClear { get; set; }
 
     private string ComputedClass => new CssBuilder("rounded-xl border overflow-hidden shadow-2xs")

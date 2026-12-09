@@ -22,9 +22,13 @@
 </li>
 
 @code {
+    /// <summary>Gets or sets the custom color value applied to the TimelineItem.</summary>
     [Parameter] public string Color { get; set; } = "primary";
+    /// <summary>Gets or sets the display label associated with the TimelineItem.</summary>
     [Parameter] public string? Label { get; set; }
+    /// <summary>Gets or sets the custom render template for dot in the TimelineItem.</summary>
     [Parameter] public RenderFragment? Dot { get; set; }
+    /// <summary>Gets or sets the child content rendered inside the TimelineItem.</summary>
     [Parameter] public RenderFragment? ChildContent { get; set; }
 
     private string ComputedClass => new CssBuilder("tento-timeline-item ml-4 relative")

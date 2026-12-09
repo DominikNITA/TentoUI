@@ -14,7 +14,7 @@
                         disabled="@Disabled"
                         class="px-2.5 py-1 rounded-lg text-xs font-medium transition-colors cursor-pointer @(active ? "bg-primary-600 text-white" : "text-slate-600 dark:text-slate-300 hover:bg-slate-200/70 dark:hover:bg-slate-800")"
                         @onclick="() => SelectMode(mode)">
-                    @mode
+                    @GetModeLabel(mode)
                 </button>
             }
         </div>
@@ -27,12 +27,12 @@
         @if (_mode == CronScheduleMode.Minutes)
         {
             <div class="flex items-center gap-2">
-                <span class="text-slate-700 dark:text-slate-300">Run every</span>
+                <span class="text-slate-700 dark:text-slate-300">@EffectiveEveryText</span>
                 <input type="number" min="1" max="59" value="@_everyMinutes" disabled="@Disabled"
                        aria-label="Minutes interval"
                        class="w-20 px-2.5 py-1.5 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-sm"
                        @onchange="OnEveryMinutesChanged" />
-                <span class="text-slate-700 dark:text-slate-300">minute(s)</span>
+                <span class="text-slate-700 dark:text-slate-300">@EffectiveMinutesUnitText</span>
             </div>
         }
         else if (_mode == CronScheduleMode.Hourly)
@@ -78,7 +78,7 @@
                     }
                 </div>
                 <div class="flex items-center gap-2">
-                    <span class="text-slate-700 dark:text-slate-300">At</span>
+                    <span class="text-slate-700 dark:text-slate-300">@EffectiveAtText</span>
                     <input type="number" min="0" max="23" value="@_hour" disabled="@Disabled"
                            aria-label="Hour of day"
                            class="w-20 px-2.5 py-1.5 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-sm"
@@ -140,6 +140,20 @@
     private int _hour = 9;
     private int _dayOfMonth = 1;
     private readonly HashSet<int> _selectedDays = [1, 2, 3, 4, 5];
+
+    private string EffectiveEveryText => ConfigContext?.Locale?.CronBuilder.EveryText ?? "Run every";
+    private string EffectiveMinutesUnitText => ConfigContext?.Locale?.CronBuilder.MinutesUnitText ?? "minute(s)";
+    private string EffectiveAtText => ConfigContext?.Locale?.CronBuilder.AtText ?? "At";
+
+    private string GetModeLabel(CronScheduleMode mode) => mode switch
+    {
+        CronScheduleMode.Minutes => ConfigContext?.Locale?.CronBuilder.MinutesText ?? "Minutes",
+        CronScheduleMode.Hourly => ConfigContext?.Locale?.CronBuilder.HourlyText ?? "Hourly",
+        CronScheduleMode.Daily => ConfigContext?.Locale?.CronBuilder.DailyText ?? "Daily",
+        CronScheduleMode.Weekly => ConfigContext?.Locale?.CronBuilder.WeeklyText ?? "Weekly",
+        CronScheduleMode.Monthly => ConfigContext?.Locale?.CronBuilder.MonthlyText ?? "Monthly",
+        _ => ConfigContext?.Locale?.CronBuilder.CustomText ?? "Custom"
+    };
 
     private string ComputedClass => new CssBuilder("rounded-xl border border-slate-200 dark:border-slate-800 overflow-hidden shadow-2xs")
         .AddClass(Class)

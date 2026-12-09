@@ -5,7 +5,7 @@ namespace TentoUI.Extensibility;
 /// <summary>
 /// Indicates the TentoUI release version in which a component or parameter was introduced.
 /// </summary>
-[AttributeUsage(AttributeTargets.Class | AttributeTargets.Property | AttributeTargets.Struct | AttributeTargets.Enum, AllowMultiple = false, Inherited = true)]
+[AttributeUsage(AttributeTargets.Class | AttributeTargets.Property | AttributeTargets.Method | AttributeTargets.Constructor | AttributeTargets.Struct | AttributeTargets.Enum, AllowMultiple = false, Inherited = true)]
 public sealed class SinceAttribute : Attribute
 {
     /// <summary>Gets the release version in which the member was introduced.</summary>

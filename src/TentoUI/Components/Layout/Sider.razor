@@ -4,7 +4,7 @@
 
 <aside class="@ComputedClass"
        style="@ComputedStyle"
-       aria-expanded="@(Collapsed ? "false" : "true")"
+       data-collapsed="@(Collapsed ? "true" : "false")"
        @attributes="AdditionalAttributes">
     <div class="flex-1 overflow-y-auto overflow-x-hidden min-h-0">
         @ChildContent
@@ -12,8 +12,11 @@
 
     @if (Collapsible && Trigger == null)
     {
-        <div class="h-12 flex items-center justify-center cursor-pointer hover:bg-black/10 dark:hover:bg-white/10 transition-colors border-t border-slate-700/50 select-none"
-             @onclick="ToggleCollapse">
+        <button type="button"
+                aria-expanded="@(Collapsed ? "false" : "true")"
+                aria-label="@(Collapsed ? "Expand sidebar" : "Collapse sidebar")"
+                class="tento-sider-trigger w-full h-12 flex items-center justify-center cursor-pointer hover:bg-black/10 dark:hover:bg-white/10 transition-colors border-t border-slate-700/50 select-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary-500"
+                @onclick="ToggleCollapse">
             @if (Collapsed)
             {
                 <Icon Name="@IconNames.ChevronRight" Size="16" />
@@ -22,26 +25,38 @@
             {
                 <Icon Name="@IconNames.ChevronLeft" Size="16" />
             }
-        </div>
+        </button>
     }
     else if (Collapsible && Trigger != null)
     {
-        <div @onclick="ToggleCollapse">
+        <button type="button"
+                aria-expanded="@(Collapsed ? "false" : "true")"
+                aria-label="@(Collapsed ? "Expand sidebar" : "Collapse sidebar")"
+                class="tento-sider-trigger w-full text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary-500"
+                @onclick="ToggleCollapse">
             @Trigger
-        </div>
+        </button>
     }
 </aside>
 
 @code {
     [CascadingParameter] private LayoutContext? LayoutContext { get; set; }
 
+    /// <summary>Gets or sets whether the Sider is currently collapsed.</summary>
     [Parameter] public bool Collapsed { get; set; }
+    /// <summary>Gets or sets the callback invoked when <see cref="Collapsed"/> changes.</summary>
     [Parameter] public EventCallback<bool> CollapsedChanged { get; set; }
+    /// <summary>Gets or sets whether the Sider can be collapsed by the user.</summary>
     [Parameter] public bool Collapsible { get; set; }
+    /// <summary>Gets or sets the width of the Sider.</summary>
     [Parameter] public object Width { get; set; } = 200;
+    /// <summary>Gets or sets the collapsed width for the Sider.</summary>
     [Parameter] public object CollapsedWidth { get; set; } = 80;
+    /// <summary>Gets or sets the visual theme applied to the Sider.</summary>
     [Parameter] public SiderTheme Theme { get; set; } = SiderTheme.Dark;
+    /// <summary>Gets or sets the interaction trigger that activates the Sider.</summary>
     [Parameter] public RenderFragment? Trigger { get; set; }
+    /// <summary>Gets or sets the child content rendered inside the Sider.</summary>
     [Parameter] public RenderFragment? ChildContent { get; set; }
 
     protected override void OnInitialized()

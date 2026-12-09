@@ -43,12 +43,19 @@
 @code {
     [CascadingParameter] protected Collapse? ParentCollapse { get; set; }
 
+    /// <summary>Gets or sets the unique key identifying this CollapsePanel item.</summary>
     [Parameter] public string Key { get; set; } = Guid.NewGuid().ToString("N");
+    /// <summary>Gets or sets custom header content rendered at the top of the CollapsePanel.</summary>
     [Parameter] public string? Header { get; set; }
+    /// <summary>Gets or sets the custom render template for header template in the CollapsePanel.</summary>
     [Parameter] public RenderFragment? HeaderTemplate { get; set; }
+    /// <summary>Gets or sets extra action or supplementary content rendered in the CollapsePanel.</summary>
     [Parameter] public RenderFragment? Extra { get; set; }
+    /// <summary>Gets or sets the child content rendered inside the CollapsePanel.</summary>
     [Parameter] public RenderFragment? ChildContent { get; set; }
+    /// <summary>Gets or sets whether user interaction with the CollapsePanel is disabled.</summary>
     [Parameter] public bool Disabled { get; set; }
+    /// <summary>Gets or sets whether to show arrow in the CollapsePanel.</summary>
     [Parameter] public bool ShowArrow { get; set; } = true;
 
     private bool IsOpen => ParentCollapse?.IsPanelOpen(Key) ?? false;

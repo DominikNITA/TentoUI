@@ -26,20 +26,36 @@
        @attributes="AdditionalAttributes" />
 
 @code {
+    /// <summary>Gets or sets the data collection rendered by the DataGridVirtual.</summary>
     [Parameter] public IEnumerable<TItem>? DataSource { get; set; }
+    /// <summary>Gets or sets the custom render template for columns in the DataGridVirtual.</summary>
     [Parameter] public RenderFragment? Columns { get; set; }
+    /// <summary>Gets or sets the child content rendered inside the DataGridVirtual.</summary>
     [Parameter] public RenderFragment? ChildContent { get; set; }
+    /// <summary>Gets or sets the custom render template for header toolbar in the DataGridVirtual.</summary>
     [Parameter] public RenderFragment? HeaderToolbar { get; set; }
+    /// <summary>Gets or sets whether the DataGridVirtual displays a loading state.</summary>
     [Parameter] public bool Loading { get; set; }
+    /// <summary>Gets or sets whether the DataGridVirtual renders an outer border.</summary>
     [Parameter] public bool Bordered { get; set; }
+    /// <summary>Gets or sets whether striped is enabled in the DataGridVirtual.</summary>
     [Parameter] public bool Striped { get; set; }
+    /// <summary>Gets or sets whether compact is enabled in the DataGridVirtual.</summary>
     [Parameter] public bool Compact { get; set; } = true;
+    /// <summary>Gets or sets whether to show filter row in the DataGridVirtual.</summary>
     [Parameter] public bool ShowFilterRow { get; set; }
+    /// <summary>Gets or sets the search text for the DataGridVirtual.</summary>
     [Parameter] public string? SearchText { get; set; }
+    /// <summary>Gets or sets the item size for the DataGridVirtual.</summary>
     [Parameter] public float ItemSize { get; set; } = 44f;
+    /// <summary>Gets or sets the scroll height for the DataGridVirtual.</summary>
     [Parameter] public string ScrollHeight { get; set; } = "420px";
+    /// <summary>Gets or sets the row selection for the DataGridVirtual.</summary>
     [Parameter] public RowSelectionMode RowSelection { get; set; } = RowSelectionMode.None;
+    /// <summary>Gets or sets the selected rows for the DataGridVirtual.</summary>
     [Parameter] public HashSet<TItem> SelectedRows { get; set; } = new();
+    /// <summary>Gets or sets the callback invoked when <see cref="SelectedRows"/> changes.</summary>
     [Parameter] public EventCallback<HashSet<TItem>> SelectedRowsChanged { get; set; }
+    /// <summary>Gets or sets the event callback invoked on row click in the DataGridVirtual.</summary>
     [Parameter] public EventCallback<TItem> OnRowClick { get; set; }
 }

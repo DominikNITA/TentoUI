@@ -6,6 +6,7 @@
 </ol>
 
 @code {
+    /// <summary>Gets or sets the child content rendered inside the Timeline.</summary>
     [Parameter] public RenderFragment? ChildContent { get; set; }
 
     private string ComputedClass => new CssBuilder("tento-timeline relative border-l-2 border-slate-200 dark:border-slate-700 ml-3 space-y-6")

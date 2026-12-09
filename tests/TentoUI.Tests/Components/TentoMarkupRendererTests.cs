@@ -49,7 +49,7 @@ public class TentoMarkupRendererTests : BunitContext
         // Assert
         cut.Find("button").Should().NotBeNull();
         cut.Find("button").TextContent.Trim().Should().Be("Destructive Action");
-        cut.Markup.Should().Contain("bg-red-500");
+        cut.Markup.Should().Contain("bg-red-600");
     }
 
     [Fact]

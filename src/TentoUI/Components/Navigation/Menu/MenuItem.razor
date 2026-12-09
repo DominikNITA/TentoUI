@@ -5,8 +5,9 @@
 <div class="@ComputedClass"
      role="menuitem"
      data-key="@Key"
+     data-selected="@(IsSelected ? "true" : "false")"
      tabindex="@(IsSelected ? 0 : -1)"
-     aria-selected="@(IsSelected ? "true" : "false")"
+     aria-current="@(IsSelected ? "page" : null)"
      aria-disabled="@(Disabled ? "true" : null)"
      style="@Style"
      @onclick="HandleClickAsync"
@@ -61,12 +62,19 @@
 @code {
     [CascadingParameter] private MenuContext? MenuContext { get; set; }
 
+    /// <summary>Gets or sets the unique key identifying this MenuItem item.</summary>
     [Parameter] public string Key { get; set; } = string.Empty;
+    /// <summary>Gets or sets the title text displayed by the MenuItem.</summary>
     [Parameter] public string? Title { get; set; }
+    /// <summary>Gets or sets the navigation URL when rendered as an anchor link.</summary>
     [Parameter] public string? Href { get; set; }
+    /// <summary>Gets or sets whether user interaction with the MenuItem is disabled.</summary>
     [Parameter] public bool Disabled { get; set; }
+    /// <summary>Gets or sets the icon rendered within the MenuItem.</summary>
     [Parameter] public RenderFragment? Icon { get; set; }
+    /// <summary>Gets or sets the child content rendered inside the MenuItem.</summary>
     [Parameter] public RenderFragment? ChildContent { get; set; }
+    /// <summary>Gets or sets the event callback invoked on click in the MenuItem.</summary>
     [Parameter] public EventCallback<MouseEventArgs> OnClick { get; set; }
 
     private bool IsSelected => MenuContext?.IsSelected(Key) ?? false;
@@ -131,9 +139,14 @@
     {
         get
         {
-            var selectedClass = IsSelected
-                ? "text-primary-600 bg-primary-50 font-medium dark:bg-primary-950/40 dark:text-primary-400"
-                : "text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800";
+            var isDarkMenu = MenuContext?.Theme == MenuTheme.Dark;
+            var selectedClass = isDarkMenu
+                ? (IsSelected
+                    ? "bg-primary-950/70 text-primary-300 font-medium"
+                    : "text-slate-200 hover:bg-slate-800 hover:text-white")
+                : (IsSelected
+                    ? "text-primary-600 bg-primary-50 font-medium dark:bg-primary-950/60 dark:text-primary-300"
+                    : "text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800");
 
             var disabledClass = Disabled
                 ? "opacity-40 cursor-not-allowed pointer-events-none"

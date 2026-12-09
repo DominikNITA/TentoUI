@@ -60,14 +60,23 @@
 </div>
 
 @code {
+    /// <summary>Gets or sets the current index for the Carousel.</summary>
     [Parameter] public int CurrentIndex { get; set; }
+    /// <summary>Gets or sets the callback invoked when <see cref="CurrentIndex"/> changes.</summary>
     [Parameter] public EventCallback<int> CurrentIndexChanged { get; set; }
+    /// <summary>Gets or sets the event callback invoked after change in the Carousel.</summary>
     [Parameter] public EventCallback<int> AfterChange { get; set; }
+    /// <summary>Gets or sets whether the Carousel automatically enables play.</summary>
     [Parameter] public bool Autoplay { get; set; }
+    /// <summary>Gets or sets the autoplay speed for the Carousel.</summary>
     [Parameter] public int AutoplaySpeed { get; set; } = 3000;
+    /// <summary>Gets or sets whether dots is enabled in the Carousel.</summary>
     [Parameter] public bool Dots { get; set; } = true;
+    /// <summary>Gets or sets whether arrows is enabled in the Carousel.</summary>
     [Parameter] public bool Arrows { get; set; }
+    /// <summary>Gets or sets the dot position for the Carousel.</summary>
     [Parameter] public CarouselDotPosition DotPosition { get; set; } = CarouselDotPosition.Bottom;
+    /// <summary>Gets or sets the child content rendered inside the Carousel.</summary>
     [Parameter] public RenderFragment? ChildContent { get; set; }
 
     private readonly System.Collections.Generic.List<CarouselPanel> _panels = new();

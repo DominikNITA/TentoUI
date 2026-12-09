@@ -70,17 +70,28 @@
 </div>
 
 @code {
+    /// <summary>Gets or sets the visual style variant of the Input.</summary>
     [Parameter] public InputType Type { get; set; } = InputType.Text;
+    /// <summary>Gets or sets the placeholder text shown when no value is entered.</summary>
     [Parameter] public string? Placeholder { get; set; }
+    /// <summary>Gets or sets whether a clear button is displayed to reset the current value.</summary>
     [Parameter] public bool AllowClear { get; set; }
+    /// <summary>Gets or sets whether the Input allows show password.</summary>
     [Parameter] public bool AllowShowPassword { get; set; } = true;
+    /// <summary>Gets or sets the maximum number of characters allowed.</summary>
     [Parameter] public int? MaxLength { get; set; }
+    /// <summary>Gets or sets whether to show count in the Input.</summary>
     [Parameter] public bool ShowCount { get; set; }
+    /// <summary>Gets or sets the custom render template for prefix in the Input.</summary>
     [Parameter] public RenderFragment? Prefix { get; set; }
+    /// <summary>Gets or sets the custom render template for suffix in the Input.</summary>
     [Parameter] public RenderFragment? Suffix { get; set; }
 
+    /// <summary>Gets or sets the event callback invoked on press enter in the Input.</summary>
     [Parameter] public EventCallback<KeyboardEventArgs> OnPressEnter { get; set; }
+    /// <summary>Gets or sets the event callback invoked on focus in the Input.</summary>
     [Parameter] public EventCallback<FocusEventArgs> OnFocus { get; set; }
+    /// <summary>Gets or sets the event callback invoked on blur in the Input.</summary>
     [Parameter] public EventCallback<FocusEventArgs> OnBlur { get; set; }
 
     private bool _showPassword;

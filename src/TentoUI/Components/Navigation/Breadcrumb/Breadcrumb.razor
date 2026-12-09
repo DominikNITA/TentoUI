@@ -10,8 +10,11 @@
 </nav>
 
 @code {
+    /// <summary>Gets or sets the separator for the Breadcrumb.</summary>
     [Parameter] public string Separator { get; set; } = "/";
+    /// <summary>Gets or sets the custom render template for separator template in the Breadcrumb.</summary>
     [Parameter] public RenderFragment? SeparatorTemplate { get; set; }
+    /// <summary>Gets or sets the child content rendered inside the Breadcrumb.</summary>
     [Parameter] public RenderFragment? ChildContent { get; set; }
 
     private string ComputedClass => new CssBuilder("tento-breadcrumb")

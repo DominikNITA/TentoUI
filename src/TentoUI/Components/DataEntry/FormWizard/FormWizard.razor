@@ -62,7 +62,7 @@
                                 <span>Step @(EffectiveCurrent + 1) of @_steps.Count:</span>
                                 <span class="text-primary-600 dark:text-primary-400">@currentStepInfo.Title</span>
                             </span>
-                            <span class="text-slate-400">@progressPercent% completed</span>
+                            <span class="text-slate-600 dark:text-slate-300">@progressPercent% completed</span>
                         </div>
                         <div class="h-2 w-full rounded-full bg-slate-100 dark:bg-slate-800 overflow-hidden">
                             <div class="h-full bg-primary-500 rounded-full transition-all duration-300"
@@ -101,12 +101,12 @@
                                         }
                                     </div>
                                     <div class="hidden sm:block">
-                                        <div class="text-xs font-semibold @(isCurrent ? "text-primary-600 dark:text-primary-400" : isCompleted ? "text-slate-900 dark:text-white" : "text-slate-400 dark:text-slate-500")">
+                                        <div class="text-xs font-semibold @(isCurrent ? "text-primary-600 dark:text-primary-400" : isCompleted ? "text-slate-900 dark:text-white" : "text-slate-600 dark:text-slate-300")">
                                             @step.Title
                                         </div>
                                         @if (!string.IsNullOrEmpty(step.Description))
                                         {
-                                            <div class="text-[11px] text-slate-400 dark:text-slate-500">
+                                            <div class="text-[11px] text-slate-600 dark:text-slate-300">
                                                 @step.Description
                                             </div>
                                         }
@@ -147,7 +147,7 @@
                 @if (ShowCancel)
                 {
                     <Button Type="ButtonType.Text" OnClick="CancelAsync" Disabled="@_isTransitioning">
-                        @CancelText
+                        @EffectiveCancelText
                     </Button>
                 }
             </div>
@@ -156,20 +156,20 @@
                 @if (!isFirst)
                 {
                     <Button Type="ButtonType.Default" OnClick="PreviousStepAsync" Disabled="@_isTransitioning">
-                        @PreviousText
+                        @EffectivePreviousText
                     </Button>
                 }
 
                 @if (!isLast)
                 {
                     <Button Type="ButtonType.Primary" OnClick="NextStepAsync" Loading="@_isTransitioning">
-                        @NextText
+                        @EffectiveNextText
                     </Button>
                 }
                 else
                 {
                     <Button Type="ButtonType.Primary" OnClick="FinishAsync" Loading="@_isTransitioning">
-                        @FinishText
+                        @EffectiveFinishText
                     </Button>
                 }
             </div>
@@ -217,17 +217,17 @@
     /// <summary>
     /// Label for the next button.
     /// </summary>
-    [Parameter, Since("1.0.3")] public string NextText { get; set; } = "Next";
+    [Parameter, Since("1.0.3")] public string? NextText { get; set; }
 
     /// <summary>
     /// Label for the previous button.
     /// </summary>
-    [Parameter, Since("1.0.3")] public string PreviousText { get; set; } = "Previous";
+    [Parameter, Since("1.0.3")] public string? PreviousText { get; set; }
 
     /// <summary>
     /// Label for the finish button on the last step.
     /// </summary>
-    [Parameter, Since("1.0.3")] public string FinishText { get; set; } = "Finish";
+    [Parameter, Since("1.0.3")] public string? FinishText { get; set; }
 
     /// <summary>
     /// Whether to show the Cancel button in the footer.
@@ -237,12 +237,17 @@
     /// <summary>
     /// Label for the Cancel button.
     /// </summary>
-    [Parameter, Since("1.0.3")] public string CancelText { get; set; } = "Cancel";
+    [Parameter, Since("1.0.3")] public string? CancelText { get; set; }
 
     /// <summary>
     /// WizardStep children components.
     /// </summary>
     [Parameter, Since("1.0.3")] public RenderFragment? ChildContent { get; set; }
+
+    private string EffectivePreviousText => PreviousText ?? ConfigContext?.Locale?.FormWizard.PreviousText ?? "Previous";
+    private string EffectiveNextText => NextText ?? ConfigContext?.Locale?.FormWizard.NextText ?? "Next";
+    private string EffectiveFinishText => FinishText ?? ConfigContext?.Locale?.FormWizard.FinishText ?? "Finish";
+    private string EffectiveCancelText => CancelText ?? ConfigContext?.Locale?.FormWizard.CancelText ?? "Cancel";
 
     private readonly List<WizardStep> _steps = new();
     private bool _isTransitioning;
@@ -347,16 +352,16 @@
 
     private string GetStepCircleClass(bool isCurrent, bool isCompleted) =>
         new CssBuilder("w-8 h-8 rounded-full flex items-center justify-center text-xs font-bold transition-all")
-            .AddClass("bg-primary-500 text-white shadow-md shadow-primary-500/20 ring-4 ring-primary-100 dark:ring-primary-950", isCurrent)
+            .AddClass("bg-primary-600 text-white shadow-md shadow-primary-600/20 ring-4 ring-primary-100 dark:ring-primary-950", isCurrent)
             .AddClass("bg-primary-600 text-white", isCompleted && !isCurrent)
-            .AddClass("bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400 border border-slate-200 dark:border-slate-700", !isCurrent && !isCompleted)
+            .AddClass("bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-700", !isCurrent && !isCompleted)
             .Build();
 
     private string GetPillClass(bool isCurrent, bool isCompleted, bool isDisabled) =>
         new CssBuilder("px-3 py-1.5 rounded-lg text-xs font-medium transition-all cursor-pointer")
-            .AddClass("bg-primary-500 text-white shadow-xs font-semibold", isCurrent)
+            .AddClass("bg-primary-600 text-white shadow-xs font-semibold", isCurrent)
             .AddClass("bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700", !isCurrent && isCompleted)
-            .AddClass("bg-transparent text-slate-400 dark:text-slate-500 hover:text-slate-700 dark:hover:text-slate-300", !isCurrent && !isCompleted && !isDisabled)
+            .AddClass("bg-transparent text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white", !isCurrent && !isCompleted && !isDisabled)
             .AddClass("opacity-40 cursor-not-allowed", isDisabled)
             .Build();
 

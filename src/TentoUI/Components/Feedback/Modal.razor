@@ -107,28 +107,51 @@
 
     [Inject] private IServiceProvider? ServiceProvider { get; set; }
 
+    /// <summary>Gets or sets whether the Modal is currently visible.</summary>
     [Parameter] public bool Visible { get; set; }
+    /// <summary>Gets or sets the callback invoked when <see cref="Visible"/> changes.</summary>
     [Parameter] public EventCallback<bool> VisibleChanged { get; set; }
+    /// <summary>Gets or sets the title text displayed by the Modal.</summary>
     [Parameter] public string? Title { get; set; }
+    /// <summary>Gets or sets a custom template for rendering the Modal title.</summary>
     [Parameter] public RenderFragment? TitleTemplate { get; set; }
+    /// <summary>Gets or sets the child content rendered inside the Modal.</summary>
     [Parameter] public RenderFragment? ChildContent { get; set; }
+    /// <summary>Gets or sets custom footer content rendered at the bottom of the Modal.</summary>
     [Parameter] public RenderFragment? Footer { get; set; }
+    /// <summary>Gets or sets whether to hide footer in the Modal.</summary>
     [Parameter] public bool HideFooter { get; set; }
+    /// <summary>Gets or sets the ok text for the Modal.</summary>
     [Parameter] public string? OkText { get; set; }
+    /// <summary>Gets or sets the cancel text for the Modal.</summary>
     [Parameter] public string? CancelText { get; set; }
+    /// <summary>Gets or sets the ok type for the Modal.</summary>
     [Parameter] public ButtonType OkType { get; set; } = ButtonType.Primary;
+    /// <summary>Gets or sets whether destructive danger styling is applied.</summary>
     [Parameter] public bool Danger { get; set; }
+    /// <summary>Gets or sets whether confirm loading is enabled in the Modal.</summary>
     [Parameter] public bool ConfirmLoading { get; set; }
+    /// <summary>Gets or sets whether the Modal can be dismissed by the user.</summary>
     [Parameter] public bool Closable { get; set; } = true;
+    /// <summary>Gets or sets whether keyboard is enabled in the Modal.</summary>
     [Parameter] public bool Keyboard { get; set; } = true;
+    /// <summary>Gets or sets whether a backdrop mask is displayed behind the Modal.</summary>
     [Parameter] public bool Mask { get; set; } = true;
+    /// <summary>Gets or sets whether clicking the backdrop mask closes the Modal.</summary>
     [Parameter] public bool MaskClosable { get; set; } = true;
+    /// <summary>Gets or sets whether the Modal is centered within the viewport or container.</summary>
     [Parameter] public bool Centered { get; set; } = true;
+    /// <summary>Gets or sets the width of the Modal.</summary>
     [Parameter] public string Width { get; set; } = "520px";
+    /// <summary>Gets or sets the CSS <c>z-index</c> stacking order of the Modal.</summary>
     [Parameter] public int ZIndex { get; set; } = 1000;
+    /// <summary>Gets or sets the event callback invoked on ok in the Modal.</summary>
     [Parameter] public EventCallback OnOk { get; set; }
+    /// <summary>Gets or sets the event callback invoked on cancel in the Modal.</summary>
     [Parameter] public EventCallback OnCancel { get; set; }
+    /// <summary>Gets or sets the event callback invoked after close in the Modal.</summary>
     [Parameter] public EventCallback AfterClose { get; set; }
+    /// <summary>Gets or sets the body class for the Modal.</summary>
     [Parameter] public string? BodyClass { get; set; }
 
     private string EffectiveOkText => OkText ?? ConfigContext?.Locale?.Modal.OkText ?? "OK";

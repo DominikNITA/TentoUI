@@ -10,10 +10,11 @@
     <!-- Razor Settings -->
     <AddRazorSupportForMvc>false</AddRazorSupportForMvc>
     <GenerateDocumentationFile>true</GenerateDocumentationFile>
+    <WarningsAsErrors>$(WarningsAsErrors);CS1591</WarningsAsErrors>
     
     <!-- Package Metadata -->
     <PackageId>TentoUI</PackageId>
-    <Version>1.0.12</Version>
+    <Version>1.0.13</Version>
     <Authors>Tento Team</Authors>
     <Description>Modern Blazor UI Component Library styled with Tailwind CSS for .NET 10, focused on clean design, themes, accessibility, and extendability.</Description>
     <PackageTags>blazor;tailwind;components;ui;theming;accessibility;extendability;net10</PackageTags>
@@ -31,6 +32,7 @@
 
   <ItemGroup>
     <PackageReference Include="Microsoft.AspNetCore.Components.Web" Version="10.0.11" />
+    <PackageReference Include="Microsoft.Extensions.Localization.Abstractions" Version="10.0.0" />
     <PackageReference Include="QRCoder" Version="1.8.1" />
     <PackageReference Include="YamlDotNet" Version="18.1.0" />
   </ItemGroup>

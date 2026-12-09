@@ -5,6 +5,7 @@
   --tento-bg-subtle: #f1f5f9;
   --tento-bg-muted: #e2e8f0;
   --tento-bg-elevated: #ffffff;
+  --tento-bg-surface-elevated: #ffffff;
 
   --tento-text-base: #0f172a;
   --tento-text-secondary: #475569;
@@ -63,6 +64,7 @@
   --tento-bg-subtle: #1f2937;
   --tento-bg-muted: #374151;
   --tento-bg-elevated: #1f2937;
+  --tento-bg-surface-elevated: #1f2937;
 
   --tento-text-base: #f9fafb;
   --tento-text-secondary: #cbd5e1;
@@ -74,17 +76,17 @@
   --tento-border-subtle: #374151;
   --tento-border-focus: #c084fc;
 
-  --tento-primary-50: #3b0764;
-  --tento-primary-100: #581c87;
-  --tento-primary-200: #6b21a8;
-  --tento-primary-300: #7e22ce;
-  --tento-primary-400: #9333ea;
+  --tento-primary-50: #faf5ff;
+  --tento-primary-100: #f3e8ff;
+  --tento-primary-200: #e9d5ff;
+  --tento-primary-300: #d8b4fe;
+  --tento-primary-400: #c084fc;
   --tento-primary-500: #a855f7;
-  --tento-primary-600: #c084fc;
-  --tento-primary-700: #d8b4fe;
-  --tento-primary-800: #e9d5ff;
-  --tento-primary-900: #f3e8ff;
-  --tento-primary-950: #faf5ff;
+  --tento-primary-600: #9333ea;
+  --tento-primary-700: #7e22ce;
+  --tento-primary-800: #6b21a8;
+  --tento-primary-900: #581c87;
+  --tento-primary-950: #3b0764;
 
   --tento-success-bg: #064e3b;
   --tento-success-border: #047857;

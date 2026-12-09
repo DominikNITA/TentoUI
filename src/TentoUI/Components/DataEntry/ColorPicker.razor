@@ -5,12 +5,13 @@
     <button type="button"
             class="@ComputedTriggerClass"
             disabled="@IsDisabled"
-            aria-label="Pick color"
+            aria-label="@(ShowText ? null : "Pick color")"
             @onclick="TogglePopupAsync">
         <span class="w-5 h-5 rounded border border-black/10 dark:border-white/10 shrink-0 shadow-inner"
               style="@($"background-color: {CurrentHex};")"></span>
         @if (ShowText)
         {
+            <span class="sr-only">Pick color </span>
             <span class="text-xs font-mono text-slate-700 dark:text-slate-300">@CurrentHex</span>
         }
     </button>
@@ -23,11 +24,13 @@
             
             <div class="flex items-center gap-2 mb-3">
                 <input type="color"
+                       aria-label="Color swatch"
                        value="@CurrentHex"
                        class="w-8 h-8 rounded border-0 cursor-pointer bg-transparent p-0"
                        @oninput="HandleNativeColorChange"
                        @onchange="HandleNativeColorChange" />
                 <input type="text"
+                       aria-label="Hex color value"
                        value="@CurrentHex"
                        class="flex-1 px-2 py-1 text-xs font-mono border rounded border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-900 text-slate-800 dark:text-slate-100"
                        @oninput="HandleTextInputChange"
@@ -56,7 +59,7 @@
 
             <div class="pt-2 border-t border-slate-100 dark:border-slate-700 flex justify-end">
                 <button type="button"
-                        class="px-2.5 py-1 text-xs rounded bg-primary-500 text-white font-medium hover:bg-primary-600"
+                        class="px-2.5 py-1 text-xs rounded bg-primary-600 text-white font-medium hover:bg-primary-700"
                         @onclick="@(() => _isOpen = false)">
                     Done
                 </button>
@@ -66,7 +69,9 @@
 </div>
 
 @code {
+    /// <summary>Gets or sets whether to show text in the ColorPicker.</summary>
     [Parameter] public bool ShowText { get; set; } = true;
+    /// <summary>Gets or sets the presets for the ColorPicker.</summary>
     [Parameter] public IEnumerable<string>? Presets { get; set; } = new[]
     {
         "#1677ff", "#52c41a", "#faad14", "#ff4d4f", "#722ed1", "#13c2c2", "#2f54eb", "#000000"

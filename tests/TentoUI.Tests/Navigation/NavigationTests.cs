@@ -62,12 +62,12 @@ public class NavigationTests : BunitContext
                 builder.CloseComponent();
             }));
 
-        var trigger = cut.Find("[aria-haspopup='true']");
+        var trigger = cut.Find("[aria-haspopup='menu']");
         trigger.Should().NotBeNull();
         trigger.GetAttribute("aria-expanded").Should().Be("false");
 
         trigger.Click();
-        cut.Find("[aria-haspopup='true']").GetAttribute("aria-expanded").Should().Be("true");
+        cut.Find("[aria-haspopup='menu']").GetAttribute("aria-expanded").Should().Be("true");
     }
 
     [Fact]

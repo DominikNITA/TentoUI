@@ -43,11 +43,17 @@
 </div>
 
 @code {
+    /// <summary>Gets or sets the semantic status state of the Result.</summary>
     [Parameter] public ResultStatus Status { get; set; } = ResultStatus.Info;
+    /// <summary>Gets or sets the title text displayed by the Result.</summary>
     [Parameter] public string? Title { get; set; }
+    /// <summary>Gets or sets the secondary subtitle text for the Result.</summary>
     [Parameter] public string? SubTitle { get; set; }
+    /// <summary>Gets or sets the icon rendered within the Result.</summary>
     [Parameter] public RenderFragment? Icon { get; set; }
+    /// <summary>Gets or sets extra action or supplementary content rendered in the Result.</summary>
     [Parameter] public RenderFragment? Extra { get; set; }
+    /// <summary>Gets or sets the child content rendered inside the Result.</summary>
     [Parameter] public RenderFragment? ChildContent { get; set; }
 
     private string ResolveIconName() => Status switch

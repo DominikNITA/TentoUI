@@ -49,20 +49,20 @@
             <div class="absolute inset-0 bg-white/85 dark:bg-slate-900/85 backdrop-blur-[2px] rounded-lg flex flex-col items-center justify-center p-3 text-center z-10 transition-opacity">
                 @if (Status == QRCodeStatus.Loading)
                 {
-                    <span class="animate-spin text-primary-500 mb-1.5">
+                    <span class="animate-spin text-primary-600 mb-1.5">
                         <Icon Name="@IconNames.Loader2" Size="24" />
                     </span>
-                    <span class="text-xs text-slate-500 font-medium">Loading...</span>
+                    <span class="text-xs text-slate-600 dark:text-slate-300 font-medium">@EffectiveLoadingText</span>
                 }
                 else if (Status == QRCodeStatus.Expired)
                 {
                     <Icon Name="@IconNames.AlertCircle" Size="24" Class="text-amber-500 mb-1.5" />
-                    <span class="text-xs text-slate-600 dark:text-slate-300 mb-2 font-medium">QR code expired</span>
+                    <span class="text-xs text-slate-600 dark:text-slate-300 mb-2 font-medium">@EffectiveExpiredText</span>
                     <button type="button"
-                            class="px-2.5 py-1 text-xs rounded bg-primary-500 text-white font-medium hover:bg-primary-600 transition-colors inline-flex items-center gap-1.5 shadow-sm"
+                            class="px-2.5 py-1 text-xs rounded bg-primary-600 text-white font-medium hover:bg-primary-700 transition-colors inline-flex items-center gap-1.5 shadow-sm"
                             @onclick="OnRefresh">
                         <Icon Name="@IconNames.RefreshCw" Size="12" />
-                        <span>Refresh</span>
+                        <span>@EffectiveRefreshText</span>
                     </button>
                 }
             </div>
@@ -71,16 +71,30 @@
 </div>
 
 @code {
+    /// <summary>Gets or sets the current value bound to the QRCode.</summary>
     [Parameter] public string Value { get; set; } = string.Empty;
+    /// <summary>Gets or sets the size variant of the QRCode.</summary>
     [Parameter] public int Size { get; set; } = 160;
+    /// <summary>Gets or sets the custom color value applied to the QRCode.</summary>
     [Parameter] public string Color { get; set; } = "#000000";
+    /// <summary>Gets or sets the bg color for the QRCode.</summary>
     [Parameter] public string BgColor { get; set; } = "#ffffff";
+    /// <summary>Gets or sets whether the QRCode renders an outer border.</summary>
     [Parameter] public bool Bordered { get; set; } = true;
+    /// <summary>Gets or sets the semantic status state of the QRCode.</summary>
     [Parameter] public QRCodeStatus Status { get; set; } = QRCodeStatus.Active;
+    /// <summary>Gets or sets the error level for the QRCode.</summary>
     [Parameter] public QRCodeErrorLevel ErrorLevel { get; set; } = QRCodeErrorLevel.M;
+    /// <summary>Gets or sets the icon rendered within the QRCode.</summary>
     [Parameter] public string? Icon { get; set; }
+    /// <summary>Gets or sets the icon size for the QRCode.</summary>
     [Parameter] public int IconSize { get; set; } = 40;
+    /// <summary>Gets or sets the event callback invoked on refresh in the QRCode.</summary>
     [Parameter] public EventCallback OnRefresh { get; set; }
+
+    private string EffectiveLoadingText => ConfigContext?.Locale?.QRCode.LoadingText ?? "Loading...";
+    private string EffectiveExpiredText => ConfigContext?.Locale?.QRCode.ExpiredText ?? "QR code expired";
+    private string EffectiveRefreshText => ConfigContext?.Locale?.QRCode.RefreshText ?? "Refresh";
 
     private int _matrixSize;
     private string _svgPathData = string.Empty;

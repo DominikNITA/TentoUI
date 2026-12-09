@@ -11,14 +11,23 @@
 </div>
 
 @code {
+    /// <summary>Gets or sets the content for the Watermark.</summary>
     [Parameter] public string Content { get; set; } = "TentoUI";
+    /// <summary>Gets or sets the width of the Watermark.</summary>
     [Parameter] public int Width { get; set; } = 140;
+    /// <summary>Gets or sets the height of the Watermark.</summary>
     [Parameter] public int Height { get; set; } = 70;
+    /// <summary>Gets or sets the rotate for the Watermark.</summary>
     [Parameter] public int Rotate { get; set; } = -22;
+    /// <summary>Gets or sets the font size for the Watermark.</summary>
     [Parameter] public int FontSize { get; set; } = 14;
+    /// <summary>Gets or sets the font color for the Watermark.</summary>
     [Parameter] public string FontColor { get; set; } = "rgba(100, 116, 139, 0.18)";
+    /// <summary>Gets or sets the gap x for the Watermark.</summary>
     [Parameter] public int GapX { get; set; } = 80;
+    /// <summary>Gets or sets the gap y for the Watermark.</summary>
     [Parameter] public int GapY { get; set; } = 80;
+    /// <summary>Gets or sets the child content rendered inside the Watermark.</summary>
     [Parameter] public RenderFragment? ChildContent { get; set; }
 
     private string ComputedWrapperClass => new CssBuilder("tento-watermark relative overflow-hidden")

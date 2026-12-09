@@ -9,7 +9,9 @@
 </CascadingValue>
 
 @code {
+    /// <summary>Gets or sets whether has sider is enabled in the Layout.</summary>
     [Parameter] public bool HasSider { get; set; }
+    /// <summary>Gets or sets the child content rendered inside the Layout.</summary>
     [Parameter] public RenderFragment? ChildContent { get; set; }
 
     private readonly LayoutContext _layoutContext = new();

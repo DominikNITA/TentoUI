@@ -1,4 +1,6 @@
 using System.Reflection;
+using System.Text.RegularExpressions;
+using System.Xml.Linq;
 using Microsoft.AspNetCore.Components;
 using TentoUI.Docs.Components;
 using TentoUI.Extensibility;
@@ -11,6 +13,76 @@ namespace TentoUI.Docs.Services;
 /// </summary>
 public static class ComponentApiRegistry
 {
+    private static readonly Dictionary<string, string> s_xmlSummaries = LoadXmlSummaries();
+
+    private static Dictionary<string, string> LoadXmlSummaries()
+    {
+        var map = new Dictionary<string, string>(StringComparer.Ordinal);
+        try
+        {
+            using var stream = typeof(ComponentApiRegistry).Assembly.GetManifestResourceStream("TentoUI.Docs.TentoUI.xml");
+            if (stream is null) return map;
+
+            var doc = XDocument.Load(stream);
+            foreach (var member in doc.Descendants("member"))
+            {
+                var name = member.Attribute("name")?.Value;
+                var summaryEl = member.Element("summary");
+                if (string.IsNullOrWhiteSpace(name) || summaryEl is null) continue;
+
+                var text = FormatXmlSummary(summaryEl);
+                if (!string.IsNullOrWhiteSpace(text))
+                {
+                    map[name] = text;
+                }
+            }
+        }
+        catch
+        {
+            // Graceful fallback to generated descriptions
+        }
+        return map;
+    }
+
+    private static string FormatXmlSummary(XElement summaryEl)
+    {
+        var sb = new System.Text.StringBuilder();
+        foreach (var node in summaryEl.Nodes())
+        {
+            if (node is XText txt)
+            {
+                sb.Append(txt.Value);
+            }
+            else if (node is XElement el)
+            {
+                if (el.Name.LocalName is "see" or "paramref" or "typeparamref")
+                {
+                    var cref = el.Attribute("cref")?.Value ?? el.Attribute("name")?.Value ?? el.Value;
+                    if (!string.IsNullOrEmpty(cref))
+                    {
+                        var clean = cref.Contains(':') ? cref[(cref.IndexOf(':') + 1)..] : cref;
+                        var lastDot = clean.LastIndexOf('.');
+                        if (lastDot >= 0) clean = clean[(lastDot + 1)..];
+                        sb.Append(clean.Replace("{", "<").Replace("}", ">"));
+                    }
+                }
+                else
+                {
+                    sb.Append(el.Value);
+                }
+            }
+        }
+        return Regex.Replace(sb.ToString(), @"\s+", " ").Trim();
+    }
+
+    private static string? GetPropertyXmlSummary(PropertyInfo prop)
+    {
+        var declaring = prop.DeclaringType;
+        if (declaring is null) return null;
+        var typeName = (declaring.IsGenericType ? declaring.GetGenericTypeDefinition().FullName : declaring.FullName) ?? declaring.Name;
+        return s_xmlSummaries.TryGetValue($"P:{typeName}.{prop.Name}", out var summary) ? summary : null;
+    }
+
     private static readonly Dictionary<string, Type> s_tentoTypesByName = typeof(Button).Assembly
         .GetTypes()
         .Where(t => t.IsPublic && !t.IsNested)
@@ -124,7 +196,7 @@ public static class ComponentApiRegistry
             {
                 var typeName = FormatTypeName(prop.PropertyType);
                 var defaultVal = FormatDefaultValue(prop, defaultInstance, ctorDefaults);
-                var desc = GenerateDescription(prop.Name, typeName);
+                var desc = GetPropertyXmlSummary(prop) ?? GenerateDescription(prop.Name, typeName);
                 reflected.Add(new ApiTable.ApiProp(
                     prop.Name,
                     desc,

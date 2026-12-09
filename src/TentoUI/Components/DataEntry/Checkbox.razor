@@ -1,15 +1,17 @@
 @namespace TentoUI
 @inherits TentoInputBase<bool>
+@implements IAsyncDisposable
+@inject IJSRuntime JSRuntime
 
 <label class="@ComputeLabelClass()" style="@Style">
-    <input id="@ElementId"
+    <input @ref="_inputRef"
+           id="@ElementId"
            type="checkbox"
            checked="@CurrentValue"
            disabled="@IsDisabled"
            @onchange="@HandleChange"
-           aria-checked="@(Indeterminate ? "mixed" : (CurrentValue ? "true" : "false"))"
            data-indeterminate="@(Indeterminate ? "true" : null)"
-           class="rounded border-slate-300 text-primary-500 focus:ring-primary-500 w-4 h-4"
+           class="rounded border-slate-300 text-primary-600 focus:ring-primary-600 w-4 h-4"
            @attributes="AdditionalAttributes" />
 
     @if (ChildContent != null)
@@ -23,17 +25,45 @@
 </label>
 
 @code {
+    /// <summary>Gets or sets whether the Checkbox is checked.</summary>
     [Parameter]
     public bool Checked
     {
         get => CurrentValue;
         set => CurrentValue = value;
     }
+    /// <summary>Gets or sets the callback invoked when <see cref="Checked"/> changes.</summary>
     [Parameter] public EventCallback<bool> CheckedChanged { get; set; }
+    /// <summary>Gets or sets the display label associated with the Checkbox.</summary>
     [Parameter] public string? Label { get; set; }
+    /// <summary>Gets or sets whether the Checkbox is in an indeterminate mixed state.</summary>
     [Parameter] public bool Indeterminate { get; set; }
+    /// <summary>Gets or sets the callback invoked when <see cref="Indeterminate"/> changes.</summary>
     [Parameter] public EventCallback<bool> IndeterminateChanged { get; set; }
+    /// <summary>Gets or sets the child content rendered inside the Checkbox.</summary>
     [Parameter] public RenderFragment? ChildContent { get; set; }
+
+    private ElementReference _inputRef;
+    private TentoJsModule? _jsModule;
+    private bool _lastIndeterminate;
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender || _lastIndeterminate != Indeterminate)
+        {
+            _lastIndeterminate = Indeterminate;
+            _jsModule ??= new TentoJsModule(JSRuntime);
+            await _jsModule.InvokeVoidAsync("tentoDom.setIndeterminate", _inputRef, Indeterminate);
+        }
+    }
+
+    public async ValueTask DisposeAsync()
+    {
+        if (_jsModule is not null)
+        {
+            await _jsModule.DisposeAsync();
+        }
+    }
 
     private async Task HandleChange(ChangeEventArgs e)
     {

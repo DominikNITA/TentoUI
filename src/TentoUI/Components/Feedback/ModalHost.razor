@@ -5,55 +5,81 @@
 @for (var i = 0; i < ModalService.ActiveModals.Count; i++)
 {
     var currentModal = ModalService.ActiveModals[i];
-    <Modal @key="currentModal.Id"
-           Visible="true"
-           Title="@currentModal.Options.Title"
-           Width="@currentModal.Options.Width"
-           ZIndex="@(1000 + i * 10)"
-           MaskClosable="@currentModal.Options.MaskClosable"
-           OkText="@currentModal.Options.OkText"
-           CancelText="@currentModal.Options.CancelText"
-           OkType="@currentModal.Options.OkType"
-           Danger="@currentModal.Options.OkDanger"
-           OnOk="@(() => ModalService.ResolveModal(currentModal.Id, true))"
-           OnCancel="@(() => ModalService.ResolveModal(currentModal.Id, false))">
+    if (currentModal.IsComponentModal && currentModal.ComponentType is not null)
+    {
+        var dialogOptions = currentModal.DialogOptions ?? new ModalDialogOptions();
+        <Modal @key="currentModal.Id"
+               Visible="true"
+               Title="@currentModal.Options.Title"
+               Width="@dialogOptions.Width"
+               ZIndex="@(1000 + i * 10)"
+               Centered="@dialogOptions.Centered"
+               Closable="@dialogOptions.Closable"
+               MaskClosable="@dialogOptions.MaskClosable"
+               HideFooter="@(!dialogOptions.ShowFooter)"
+               OkText="@dialogOptions.OkText"
+               CancelText="@dialogOptions.CancelText"
+               Class="@dialogOptions.Class"
+               OnOk="@(() => ModalService.ResolveModal(currentModal.Id, ModalResult.Ok()))"
+               OnCancel="@(() => ModalService.ResolveModal(currentModal.Id, ModalResult.Cancel()))">
+            <CascadingValue Value="@currentModal.Reference" IsFixed="true">
+                <DynamicComponent Type="@currentModal.ComponentType" Parameters="@currentModal.ComponentParameters" />
+            </CascadingValue>
+        </Modal>
+    }
+    else
+    {
+        <Modal @key="currentModal.Id"
+               Visible="true"
+               Title="@currentModal.Options.Title"
+               Width="@currentModal.Options.Width"
+               ZIndex="@(1000 + i * 10)"
+               MaskClosable="@currentModal.Options.MaskClosable"
+               OkText="@currentModal.Options.OkText"
+               CancelText="@currentModal.Options.CancelText"
+               OkType="@currentModal.Options.OkType"
+               Danger="@currentModal.Options.OkDanger"
+               OnOk="@(() => ModalService.ResolveModal(currentModal.Id, true))"
+               OnCancel="@(() => ModalService.ResolveModal(currentModal.Id, false))">
 
-        <div class="flex items-start gap-4">
-            <div class="mt-0.5">
-                @switch (currentModal.Options.Type)
-                {
-                    case ModalType.Success:
-                        <Icon Name="@IconNames.CheckCircle" Class="text-emerald-500" Size="22" />
-                        break;
-                    case ModalType.Warning:
-                        <Icon Name="@IconNames.AlertTriangle" Class="text-amber-500" Size="22" />
-                        break;
-                    case ModalType.Error:
-                        <Icon Name="@IconNames.XCircle" Class="text-rose-500" Size="22" />
-                        break;
-                    case ModalType.Info:
-                        <Icon Name="@IconNames.Info" Class="text-sky-500" Size="22" />
-                        break;
-                    default:
-                        <Icon Name="@IconNames.HelpCircle" Class="text-primary-500" Size="22" />
-                        break;
-                }
+            <div class="flex items-start gap-4">
+                <div class="mt-0.5">
+                    @switch (currentModal.Options.Type)
+                    {
+                        case ModalType.Success:
+                            <Icon Name="@IconNames.CheckCircle" Class="text-emerald-500" Size="22" />
+                            break;
+                        case ModalType.Warning:
+                            <Icon Name="@IconNames.AlertTriangle" Class="text-amber-500" Size="22" />
+                            break;
+                        case ModalType.Error:
+                            <Icon Name="@IconNames.XCircle" Class="text-rose-500" Size="22" />
+                            break;
+                        case ModalType.Info:
+                            <Icon Name="@IconNames.Info" Class="text-sky-500" Size="22" />
+                            break;
+                        default:
+                            <Icon Name="@IconNames.HelpCircle" Class="text-primary-600" Size="22" />
+                            break;
+                    }
+                </div>
+                <div class="flex-1">
+                    @if (currentModal.Options.ContentTemplate != null)
+                    {
+                        @currentModal.Options.ContentTemplate
+                    }
+                    else
+                    {
+                        <p class="text-sm text-slate-600 dark:text-slate-300">@currentModal.Options.Content</p>
+                    }
+                </div>
             </div>
-            <div class="flex-1">
-                @if (currentModal.Options.ContentTemplate != null)
-                {
-                    @currentModal.Options.ContentTemplate
-                }
-                else
-                {
-                    <p class="text-sm text-slate-600 dark:text-slate-300">@currentModal.Options.Content</p>
-                }
-            </div>
-        </div>
-    </Modal>
+        </Modal>
+    }
 }
 
 @code {
+    /// <inheritdoc />
     protected override void OnInitialized()
     {
         ModalService.OnModalChanged += HandleModalChanged;
@@ -64,6 +90,7 @@
         InvokeAsync(StateHasChanged);
     }
 
+    /// <inheritdoc />
     public void Dispose()
     {
         ModalService.OnModalChanged -= HandleModalChanged;

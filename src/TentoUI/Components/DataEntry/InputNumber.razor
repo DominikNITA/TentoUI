@@ -46,11 +46,17 @@
 </div>
 
 @code {
+    /// <summary>Gets or sets the increment step size.</summary>
     [Parameter] public TValue? Step { get; set; }
+    /// <summary>Gets or sets the minimum allowed value.</summary>
     [Parameter] public TValue? Min { get; set; }
+    /// <summary>Gets or sets the maximum allowed value.</summary>
     [Parameter] public TValue? Max { get; set; }
+    /// <summary>Gets or sets the placeholder text shown when no value is entered.</summary>
     [Parameter] public string? Placeholder { get; set; }
+    /// <summary>Gets or sets whether controls is enabled in the InputNumber.</summary>
     [Parameter] public bool Controls { get; set; } = true;
+    /// <summary>Gets or sets the custom render template for prefix in the InputNumber.</summary>
     [Parameter] public RenderFragment? Prefix { get; set; }
 
     private string? ResolvedMin => Min != null ? Convert.ToString(Min, CultureInfo.InvariantCulture) : null;

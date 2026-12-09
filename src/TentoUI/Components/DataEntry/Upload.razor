@@ -18,10 +18,10 @@
         {
             <div class="flex flex-col items-center justify-center py-6 px-4 text-center">
                 <Icon Name="@IconNames.Upload" Size="32" Class="text-primary-500 mb-2" />
-                <p class="text-sm font-medium text-slate-700 dark:text-slate-200">@ButtonText</p>
+                <p class="text-sm font-medium text-slate-700 dark:text-slate-200">@EffectiveButtonText</p>
                 @if (!string.IsNullOrEmpty(Hint))
                 {
-                    <p class="text-xs text-slate-400 dark:text-slate-500 mt-1">@Hint</p>
+                    <p class="text-xs text-slate-600 dark:text-slate-300 mt-1">@Hint</p>
                 }
             </div>
         }
@@ -29,7 +29,7 @@
         {
             <span class="inline-flex items-center gap-2 px-3 py-1.5 text-sm font-medium rounded-md border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-700 transition-colors">
                 <Icon Name="@IconNames.Upload" Size="16" />
-                <span>@ButtonText</span>
+                <span>@EffectiveButtonText</span>
             </span>
         }
     </label>
@@ -59,19 +59,34 @@
 </div>
 
 @code {
-    [Parameter] public string ButtonText { get; set; } = "Click to Upload";
+    /// <summary>Gets or sets the button text for the Upload.</summary>
+    [Parameter] public string? ButtonText { get; set; }
+    private string EffectiveButtonText => ButtonText ?? ConfigContext?.Locale?.Upload.UploadText ?? "Click to Upload";
+    /// <summary>Gets or sets the hint for the Upload.</summary>
     [Parameter] public string? Hint { get; set; }
+    /// <summary>Gets or sets the accept for the Upload.</summary>
     [Parameter] public string? Accept { get; set; }
+    /// <summary>Gets or sets whether multiple items or files can be selected.</summary>
     [Parameter] public bool Multiple { get; set; }
+    /// <summary>Gets or sets whether drag drop is enabled in the Upload.</summary>
     [Parameter] public bool DragDrop { get; set; }
+    /// <summary>Gets or sets whether user interaction with the Upload is disabled.</summary>
     [Parameter] public bool Disabled { get; set; }
+    /// <summary>Gets or sets whether to show upload list in the Upload.</summary>
     [Parameter] public bool ShowUploadList { get; set; } = true;
+    /// <summary>Gets or sets the max file size for the Upload.</summary>
     [Parameter] public long MaxFileSize { get; set; } = 10 * 1024 * 1024;
+    /// <summary>Gets or sets the accessible ARIA label for the Upload.</summary>
     [Parameter] public string? AriaLabel { get; set; }
+    /// <summary>Gets or sets the file list for the Upload.</summary>
     [Parameter] public System.Collections.Generic.List<UploadFileItem> FileList { get; set; } = new();
+    /// <summary>Gets or sets the callback invoked when <see cref="FileList"/> changes.</summary>
     [Parameter] public EventCallback<System.Collections.Generic.List<UploadFileItem>> FileListChanged { get; set; }
+    /// <summary>Gets or sets the event callback invoked on change in the Upload.</summary>
     [Parameter] public EventCallback<InputFileChangeEventArgs> OnChange { get; set; }
+    /// <summary>Gets or sets the event callback invoked on remove in the Upload.</summary>
     [Parameter] public EventCallback<UploadFileItem> OnRemove { get; set; }
+    /// <summary>Gets or sets the child content rendered inside the Upload.</summary>
     [Parameter] public RenderFragment? ChildContent { get; set; }
 
     private async Task HandleFilesSelectedAsync(InputFileChangeEventArgs e)

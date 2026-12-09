@@ -4,9 +4,9 @@
 <span class="@ComputeBadgeWrapperClass()" style="@Style" @attributes="AdditionalAttributes">
     @ChildContent
 
-    @if (Dot || IsDot || (Status != null && !Count.HasValue))
+    @if (Dot || (Status != null && !Count.HasValue))
     {
-        <span class="@ComputeDotClass()" style="@(!string.IsNullOrEmpty(Color) ? $"background-color: {Color};" : null)" aria-label="Status indicator"></span>
+        <span class="@ComputeDotClass()" style="@(!string.IsNullOrEmpty(Color) ? $"background-color: {Color};" : null)" role="status" aria-label="Status indicator"></span>
         @if (!string.IsNullOrEmpty(Text))
         {
             <span class="ml-2 text-xs text-slate-700 dark:text-slate-300">@Text</span>
@@ -14,21 +14,28 @@
     }
     else if (Count.HasValue && (Count.Value > 0 || ShowZero))
     {
-        <sup class="@ComputeCountClass()" style="@(!string.IsNullOrEmpty(Color) ? $"background-color: {Color};" : null)" aria-label="@($"{Count.Value} notifications")">
+        <sup class="@ComputeCountClass()" style="@(!string.IsNullOrEmpty(Color) ? $"background-color: {Color};" : null)" role="status" aria-label="@($"{Count.Value} notifications")">
             @(Count.Value > OverflowCount ? $"{OverflowCount}+" : Count.Value.ToString())
         </sup>
     }
 </span>
 
 @code {
+    /// <summary>Gets or sets the numeric count displayed by the Badge.</summary>
     [Parameter] public int? Count { get; set; }
+    /// <summary>Gets or sets the overflow count for the Badge.</summary>
     [Parameter] public int OverflowCount { get; set; } = 99;
+    /// <summary>Gets or sets whether dot is enabled in the Badge.</summary>
     [Parameter] public bool Dot { get; set; }
-    [Parameter] public bool IsDot { get; set; }
+    /// <summary>Gets or sets whether to show zero in the Badge.</summary>
     [Parameter] public bool ShowZero { get; set; }
+    /// <summary>Gets or sets the semantic status state of the Badge.</summary>
     [Parameter] public object? Status { get; set; }
+    /// <summary>Gets or sets the text content displayed by the Badge.</summary>
     [Parameter] public string? Text { get; set; }
+    /// <summary>Gets or sets the custom color value applied to the Badge.</summary>
     [Parameter] public string? Color { get; set; }
+    /// <summary>Gets or sets the child content rendered inside the Badge.</summary>
     [Parameter] public RenderFragment? ChildContent { get; set; }
 
     private BadgeStatus ResolvedStatus

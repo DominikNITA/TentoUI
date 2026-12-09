@@ -34,21 +34,21 @@
                     aria-selected="@(Mode == MarkdownEditorMode.Write ? "true" : "false")"
                     class="px-2.5 py-1 rounded-md text-xs font-medium transition-colors cursor-pointer @(Mode == MarkdownEditorMode.Write ? "bg-primary-600 text-white" : "text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-700")"
                     @onclick="() => SetMode(MarkdownEditorMode.Write)">
-                Write
+                @EffectiveWriteText
             </button>
             <button type="button"
                     role="tab"
                     aria-selected="@(Mode == MarkdownEditorMode.Preview ? "true" : "false")"
                     class="px-2.5 py-1 rounded-md text-xs font-medium transition-colors cursor-pointer @(Mode == MarkdownEditorMode.Preview ? "bg-primary-600 text-white" : "text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-700")"
                     @onclick="() => SetMode(MarkdownEditorMode.Preview)">
-                Preview
+                @EffectivePreviewText
             </button>
             <button type="button"
                     role="tab"
                     aria-selected="@(Mode == MarkdownEditorMode.Split ? "true" : "false")"
                     class="px-2.5 py-1 rounded-md text-xs font-medium transition-colors cursor-pointer @(Mode == MarkdownEditorMode.Split ? "bg-primary-600 text-white" : "text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-700")"
                     @onclick="() => SetMode(MarkdownEditorMode.Split)">
-                Split
+                @EffectiveSplitText
             </button>
         </div>
     </div>
@@ -58,10 +58,10 @@
         {
             <textarea class="w-full p-4 text-sm font-mono bg-transparent text-slate-900 dark:text-slate-100 placeholder-slate-400 focus:outline-none resize-y"
                       rows="@Rows"
-                      placeholder="@Placeholder"
+                      placeholder="@EffectivePlaceholder"
                       disabled="@Disabled"
                       readonly="@ReadOnly"
-                      aria-label="@(Placeholder ?? "Markdown content")"
+                      aria-label="@EffectivePlaceholder"
                       aria-invalid="@(EffectiveStatus == ComponentStatus.Error ? "true" : "false")"
                       aria-describedby="@(EffectiveStatus == ComponentStatus.Error ? $"{ElementId}-error" : null)"
                       value="@CurrentValueAsString"
@@ -79,18 +79,31 @@
 
     @if (ShowFooter)
     {
-        <div class="flex items-center justify-between px-3 py-1.5 bg-slate-50 dark:bg-slate-900 border-t border-slate-200 dark:border-slate-800 text-[11px] text-slate-500 dark:text-slate-400">
-            <span>Markdown supported</span>
-            <span>@GetWordCount() words • @(CurrentValue?.Length ?? 0) chars</span>
+        <div class="flex items-center justify-between px-3 py-1.5 bg-slate-50 dark:bg-slate-900 border-t border-slate-200 dark:border-slate-800 text-[11px] text-slate-600 dark:text-slate-300">
+            <span>@EffectiveSupportedHintText</span>
+            <span>@GetWordCount() @EffectiveWordsText • @(CurrentValue?.Length ?? 0) @EffectiveCharsText</span>
         </div>
     }
 </div>
 
 @code {
-    [Parameter] public string? Placeholder { get; set; } = "Write markdown content...";
+    /// <summary>Gets or sets the placeholder text shown when no value is entered.</summary>
+    [Parameter] public string? Placeholder { get; set; }
+    private string EffectivePlaceholder => Placeholder ?? ConfigContext?.Locale?.MarkdownEditor.Placeholder ?? "Write markdown content...";
+    private string EffectiveWriteText => ConfigContext?.Locale?.MarkdownEditor.WriteText ?? "Write";
+    private string EffectivePreviewText => ConfigContext?.Locale?.MarkdownEditor.PreviewText ?? "Preview";
+    private string EffectiveSplitText => ConfigContext?.Locale?.MarkdownEditor.SplitText ?? "Split";
+    private string EffectiveSupportedHintText => ConfigContext?.Locale?.MarkdownEditor.SupportedHintText ?? "Markdown supported";
+    private string EffectiveWordsText => ConfigContext?.Locale?.MarkdownEditor.WordsText ?? "words";
+    private string EffectiveCharsText => ConfigContext?.Locale?.MarkdownEditor.CharsText ?? "chars";
+    private string EffectiveEmptyPreviewText => ConfigContext?.Locale?.MarkdownEditor.EmptyPreviewText ?? "Nothing to preview yet.";
+    /// <summary>Gets or sets the number of visible text rows.</summary>
     [Parameter] public int Rows { get; set; } = 8;
+    /// <summary>Gets or sets the display or interaction mode of the MarkdownEditor.</summary>
     [Parameter] public MarkdownEditorMode Mode { get; set; } = MarkdownEditorMode.Write;
+    /// <summary>Gets or sets the callback invoked when <see cref="Mode"/> changes.</summary>
     [Parameter] public EventCallback<MarkdownEditorMode> ModeChanged { get; set; }
+    /// <summary>Gets or sets whether to show footer in the MarkdownEditor.</summary>
     [Parameter] public bool ShowFooter { get; set; } = true;
 
     private string ToolbarBtnClass => "px-2 py-1 rounded text-xs text-slate-700 dark:text-slate-300 hover:bg-slate-200/70 dark:hover:bg-slate-800 transition-colors cursor-pointer disabled:opacity-50";
@@ -144,7 +157,7 @@
         {
             builder.OpenElement(0, "p");
             builder.AddAttribute(1, "class", "text-slate-400 italic text-sm");
-            builder.AddContent(2, "Nothing to preview yet.");
+            builder.AddContent(2, EffectiveEmptyPreviewText);
             builder.CloseElement();
             return;
         }

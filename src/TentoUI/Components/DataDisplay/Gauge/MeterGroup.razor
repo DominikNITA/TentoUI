@@ -68,15 +68,21 @@
         "bg-rose-500"
     ];
 
+    /// <summary>Gets or sets the segments for the MeterGroup.</summary>
     [Parameter] public IReadOnlyList<MeterSegment>? Segments { get; set; }
     /// <summary>
     /// Shorthand string format: "System:35,Apps:25,Media:15".
     /// </summary>
     [Parameter] public string? SegmentsString { get; set; }
+    /// <summary>Gets or sets the total capacity for the MeterGroup.</summary>
     [Parameter] public double TotalCapacity { get; set; } = 100;
+    /// <summary>Gets or sets the display label associated with the MeterGroup.</summary>
     [Parameter] public string? Label { get; set; }
+    /// <summary>Gets or sets the unit for the MeterGroup.</summary>
     [Parameter] public string? Unit { get; set; } = "GB";
+    /// <summary>Gets or sets whether to show legend in the MeterGroup.</summary>
     [Parameter] public bool ShowLegend { get; set; } = true;
+    /// <summary>Gets or sets whether to show summary in the MeterGroup.</summary>
     [Parameter] public bool ShowSummary { get; set; } = true;
 
     private string ComputedClass => new CssBuilder("w-full")

@@ -12,7 +12,7 @@
     <div class="flex flex-wrap items-center justify-between gap-2 px-4 py-2.5 bg-slate-50 dark:bg-slate-900 border-b border-slate-200 dark:border-slate-800 text-xs">
         <div class="flex items-center gap-3">
             <span class="font-mono font-semibold text-slate-700 dark:text-slate-200">
-                @(OldTitle ?? "Original") → @(NewTitle ?? "Modified")
+                @EffectiveOldTitle → @EffectiveNewTitle
             </span>
             <span class="inline-flex items-center gap-1.5 font-mono">
                 <span class="px-1.5 py-0.5 rounded bg-emerald-100 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-400 font-semibold" aria-label="Added lines">+@addedCount</span>
@@ -26,12 +26,12 @@
                 <button type="button"
                         class="px-2.5 py-1 rounded-md text-xs font-medium transition-colors cursor-pointer @(SplitView ? "bg-primary-600 text-white" : "text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-700")"
                         @onclick="() => SetSplitView(true)">
-                    Split
+                    @EffectiveSplitText
                 </button>
                 <button type="button"
                         class="px-2.5 py-1 rounded-md text-xs font-medium transition-colors cursor-pointer @(!SplitView ? "bg-primary-600 text-white" : "text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-700")"
                         @onclick="() => SetSplitView(false)">
-                    Unified
+                    @EffectiveUnifiedText
                 </button>
             </div>
         }
@@ -121,13 +121,25 @@
 </div>
 
 @code {
+    /// <summary>Gets or sets the old text for the DiffViewer.</summary>
     [Parameter] public string? OldText { get; set; }
+    /// <summary>Gets or sets the new text for the DiffViewer.</summary>
     [Parameter] public string? NewText { get; set; }
-    [Parameter] public string? OldTitle { get; set; } = "Original";
-    [Parameter] public string? NewTitle { get; set; } = "Modified";
+    /// <summary>Gets or sets the old title for the DiffViewer.</summary>
+    [Parameter] public string? OldTitle { get; set; }
+    /// <summary>Gets or sets the new title for the DiffViewer.</summary>
+    [Parameter] public string? NewTitle { get; set; }
+    private string EffectiveOldTitle => OldTitle ?? ConfigContext?.Locale?.DiffViewer.OriginalTitle ?? "Original";
+    private string EffectiveNewTitle => NewTitle ?? ConfigContext?.Locale?.DiffViewer.ModifiedTitle ?? "Modified";
+    private string EffectiveSplitText => ConfigContext?.Locale?.DiffViewer.SplitText ?? "Split";
+    private string EffectiveUnifiedText => ConfigContext?.Locale?.DiffViewer.UnifiedText ?? "Unified";
+    /// <summary>Gets or sets whether split view is enabled in the DiffViewer.</summary>
     [Parameter] public bool SplitView { get; set; } = true;
+    /// <summary>Gets or sets the callback invoked when <see cref="SplitView"/> changes.</summary>
     [Parameter] public EventCallback<bool> SplitViewChanged { get; set; }
+    /// <summary>Gets or sets whether to show line numbers in the DiffViewer.</summary>
     [Parameter] public bool ShowLineNumbers { get; set; } = true;
+    /// <summary>Gets or sets whether the DiffViewer allows mode switch.</summary>
     [Parameter] public bool AllowModeSwitch { get; set; } = true;
 
     private string ComputedClass => new CssBuilder("rounded-xl border border-slate-200 dark:border-slate-800 overflow-hidden shadow-xs")

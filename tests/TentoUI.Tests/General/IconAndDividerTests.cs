@@ -14,7 +14,8 @@ public class IconAndDividerTests : BunitContext
         svg.GetAttribute("width").Should().Be("20");
         svg.GetAttribute("height").Should().Be("20");
         svg.GetAttribute("aria-label").Should().Be("Completed successfully");
-        svg.InnerHtml.Should().Contain("path");
+        svg.GetAttribute("data-icon").Should().Be(IconNames.Check);
+        svg.InnerHtml.Should().Contain("polyline");
     }
 
     [Theory]

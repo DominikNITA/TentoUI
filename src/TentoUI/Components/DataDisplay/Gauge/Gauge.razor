@@ -51,15 +51,25 @@
 </div>
 
 @code {
+    /// <summary>Gets or sets the current value bound to the Gauge.</summary>
     [Parameter] public double Value { get; set; } = 68;
+    /// <summary>Gets or sets the minimum allowed value.</summary>
     [Parameter] public double Min { get; set; } = 0;
+    /// <summary>Gets or sets the maximum allowed value.</summary>
     [Parameter] public double Max { get; set; } = 100;
+    /// <summary>Gets or sets the unit for the Gauge.</summary>
     [Parameter] public string? Unit { get; set; } = "%";
+    /// <summary>Gets or sets the display label associated with the Gauge.</summary>
     [Parameter] public string? Label { get; set; }
+    /// <summary>Gets or sets the accessible ARIA label for the Gauge.</summary>
     [Parameter] public string? AriaLabel { get; set; }
+    /// <summary>Gets or sets the size variant of the Gauge.</summary>
     [Parameter] public int Size { get; set; } = 160;
+    /// <summary>Gets or sets the stroke width for the Gauge.</summary>
     [Parameter] public int StrokeWidth { get; set; } = 10;
+    /// <summary>Gets or sets the semantic status state of the Gauge.</summary>
     [Parameter] public GaugeStatus Status { get; set; } = GaugeStatus.Default;
+    /// <summary>Gets or sets whether the Gauge automatically enables threshold color.</summary>
     [Parameter] public bool AutoThresholdColor { get; set; } = true;
 
     private string ComputedClass => new CssBuilder("inline-flex flex-col items-center justify-center p-2")

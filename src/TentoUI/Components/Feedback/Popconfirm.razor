@@ -40,20 +40,31 @@
 </div>
 
 @code {
+    /// <summary>Gets or sets the title text displayed by the Popconfirm.</summary>
     [Parameter] public string? Title { get; set; }
+    /// <summary>Gets or sets the descriptive text displayed by the Popconfirm.</summary>
     [Parameter] public string? Description { get; set; }
+    /// <summary>Gets or sets the ok text for the Popconfirm.</summary>
     [Parameter] public string? OkText { get; set; }
+    /// <summary>Gets or sets the cancel text for the Popconfirm.</summary>
     [Parameter] public string? CancelText { get; set; }
 
     private string EffectiveTitle => Title ?? ConfigContext?.Locale?.Popconfirm.Title ?? "Are you sure?";
     private string EffectiveOkText => OkText ?? ConfigContext?.Locale?.Popconfirm.OkText ?? "Yes";
     private string EffectiveCancelText => CancelText ?? ConfigContext?.Locale?.Popconfirm.CancelText ?? "No";
+    /// <summary>Gets or sets the icon rendered within the Popconfirm.</summary>
     [Parameter] public string Icon { get; set; } = IconNames.AlertCircle;
+    /// <summary>Gets or sets whether user interaction with the Popconfirm is disabled.</summary>
     [Parameter] public bool Disabled { get; set; }
+    /// <summary>Gets or sets whether the Popconfirm is currently visible.</summary>
     [Parameter] public bool Open { get; set; }
+    /// <summary>Gets or sets the callback invoked when <see cref="Open"/> changes.</summary>
     [Parameter] public EventCallback<bool> OpenChanged { get; set; }
+    /// <summary>Gets or sets the event callback invoked on confirm in the Popconfirm.</summary>
     [Parameter] public EventCallback OnConfirm { get; set; }
+    /// <summary>Gets or sets the event callback invoked on cancel in the Popconfirm.</summary>
     [Parameter] public EventCallback OnCancel { get; set; }
+    /// <summary>Gets or sets the child content rendered inside the Popconfirm.</summary>
     [Parameter] public RenderFragment? ChildContent { get; set; }
 
     private bool _internalOpen;

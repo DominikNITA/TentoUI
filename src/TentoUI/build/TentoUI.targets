@@ -5,7 +5,8 @@
     Opt out with <TentoUISyncTailwind>false</TentoUISyncTailwind>.
   -->
   <PropertyGroup>
-    <TentoUISyncTailwind Condition="'$(TentoUISyncTailwind)' == ''">true</TentoUISyncTailwind>
+    <TentoUISyncTailwind Condition="'$(TentoUISyncTailwind)' == '' And ('$(UsingMicrosoftNETSdkWeb)' == 'true' Or '$(UsingMicrosoftNETSdkBlazorWebAssembly)' == 'true')">true</TentoUISyncTailwind>
+    <TentoUISyncTailwind Condition="'$(TentoUISyncTailwind)' == ''">false</TentoUISyncTailwind>
     <TentoUITailwindSource>$(MSBuildThisFileDirectory)..\tailwind\</TentoUITailwindSource>
     <TentoUITailwindTarget Condition="'$(TentoUITailwindTarget)' == ''">$(MSBuildProjectDirectory)\tailwind\tentoui\</TentoUITailwindTarget>
   </PropertyGroup>

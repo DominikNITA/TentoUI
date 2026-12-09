@@ -64,11 +64,16 @@
 </div>
 
 @code {
+    /// <summary>Gets or sets the data collection rendered by the Cascader.</summary>
     [Parameter] public IEnumerable<CascaderOption>? Options { get; set; }
+    /// <summary>Gets or sets the placeholder text shown when no value is entered.</summary>
     [Parameter] public string? Placeholder { get; set; } = "Please select";
+    /// <summary>Gets or sets whether a clear button is displayed to reset the current value.</summary>
     [Parameter] public bool AllowClear { get; set; } = true;
+    /// <summary>Gets or sets whether change on select is enabled in the Cascader.</summary>
     [Parameter] public bool ChangeOnSelect { get; set; }
 
+    /// <summary>Gets or sets the collection of selected values bound to the Cascader.</summary>
     [Parameter]
     public IReadOnlyList<string>? Values
     {
@@ -76,6 +81,7 @@
         set => Value = value;
     }
 
+    /// <summary>Gets or sets the callback invoked when <see cref="Values"/> changes.</summary>
     [Parameter]
     public EventCallback<IReadOnlyList<string>> ValuesChanged
     {

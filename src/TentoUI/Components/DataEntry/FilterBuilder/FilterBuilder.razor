@@ -7,15 +7,15 @@
     <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-slate-100 dark:border-slate-800">
         <div class="flex items-center gap-2">
             <Icon Name="@IconNames.Filter" Size="15" Class="text-primary-500" />
-            <span class="text-xs font-bold text-slate-800 dark:text-slate-100">@Title</span>
+            <span class="text-xs font-bold text-slate-800 dark:text-slate-100">@EffectiveTitle</span>
             <div class="inline-flex rounded-md border border-slate-200 dark:border-slate-700 p-0.5 bg-slate-50 dark:bg-slate-800 text-[11px]">
                 <button type="button"
-                        class="px-2 py-0.5 rounded font-semibold transition-colors @(LogicalOperator == FilterLogicalOperator.And ? "bg-primary-500 text-white" : "text-slate-600 dark:text-slate-400")"
+                        class="px-2 py-0.5 rounded font-semibold transition-colors @(LogicalOperator == FilterLogicalOperator.And ? "bg-primary-600 text-white" : "text-slate-600 dark:text-slate-300")"
                         @onclick="@(() => SetLogicalOperatorAsync(FilterLogicalOperator.And))">
                     AND
                 </button>
                 <button type="button"
-                        class="px-2 py-0.5 rounded font-semibold transition-colors @(LogicalOperator == FilterLogicalOperator.Or ? "bg-primary-500 text-white" : "text-slate-600 dark:text-slate-400")"
+                        class="px-2 py-0.5 rounded font-semibold transition-colors @(LogicalOperator == FilterLogicalOperator.Or ? "bg-primary-600 text-white" : "text-slate-600 dark:text-slate-300")"
                         @onclick="@(() => SetLogicalOperatorAsync(FilterLogicalOperator.Or))">
                     OR
                 </button>
@@ -25,12 +25,12 @@
         <div class="flex items-center gap-2">
             <Button Size="ComponentSize.Small" Type="ButtonType.Dashed" OnClick="AddRuleAsync">
                 <Icon Name="@IconNames.Plus" Size="12" />
-                <span>Add Condition</span>
+                <span>@EffectiveAddRuleText</span>
             </Button>
             @if (EffectiveRules.Count > 0)
             {
                 <Button Size="ComponentSize.Small" Type="ButtonType.Text" Danger="true" OnClick="ClearRulesAsync">
-                    Clear All
+                    @EffectiveClearAllText
                 </Button>
             }
         </div>
@@ -40,8 +40,8 @@
     <div class="py-3 space-y-2">
         @if (EffectiveRules.Count == 0)
         {
-            <div class="text-xs text-slate-400 dark:text-slate-500 py-2 text-center">
-                No active filter rules. Click "Add Condition" to filter records.
+            <div class="text-xs text-slate-600 dark:text-slate-300 py-2 text-center">
+                @EffectiveEmptyText
             </div>
         }
         else
@@ -51,7 +51,7 @@
                 var idx = i;
                 var rule = EffectiveRules[i];
                 <div class="tento-filter-rule-row flex flex-wrap items-center gap-2 p-2 rounded-lg bg-slate-50/70 dark:bg-slate-800/40 border border-slate-200/70 dark:border-slate-800">
-                    <span class="text-[10px] font-mono font-bold uppercase text-slate-400 w-10 text-center">
+                    <span class="text-[10px] font-mono font-bold uppercase text-slate-600 dark:text-slate-300 w-10 text-center">
                         @(idx == 0 ? "WHERE" : LogicalOperator.ToString().ToUpperInvariant())
                     </span>
 
@@ -81,7 +81,7 @@
                     <input type="text"
                            aria-label="Filter value"
                            value="@rule.Value"
-                           placeholder="Value..."
+                           placeholder="@EffectiveValuePlaceholder"
                            class="flex-1 min-w-[140px] px-2.5 py-1.5 text-xs rounded-md border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-800 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-primary-500"
                            @oninput="@(e => HandleValueChangeAsync(rule, e.Value?.ToString()))" />
 
@@ -100,11 +100,11 @@
     @if (ShowApplyButton)
     {
         <div class="pt-2 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between">
-            <span class="text-[11px] text-slate-400">
+            <span class="text-[11px] text-slate-600 dark:text-slate-300">
                 @EffectiveRules.Count active condition(s)
             </span>
             <Button Size="ComponentSize.Small" Type="ButtonType.Primary" OnClick="ApplyAsync">
-                Apply Filters
+                @EffectiveApplyText
             </Button>
         </div>
     }
@@ -114,7 +114,7 @@
     /// <summary>
     /// Header title for the filter builder panel.
     /// </summary>
-    [Parameter] public string Title { get; set; } = "Query Filter Builder";
+    [Parameter] public string? Title { get; set; }
 
     /// <summary>
     /// Available fields that can be filtered.
@@ -150,6 +150,13 @@
     /// Callback invoked with a dictionary of field/value filters compatible with <see cref="Table{TItem}"/> when applied.
     /// </summary>
     [Parameter] public EventCallback<IReadOnlyDictionary<string, string>> OnApply { get; set; }
+
+    private string EffectiveTitle => Title ?? ConfigContext?.Locale?.FilterBuilder.Title ?? "Query Filter Builder";
+    private string EffectiveAddRuleText => ConfigContext?.Locale?.FilterBuilder.AddRuleText ?? "Add Condition";
+    private string EffectiveClearAllText => ConfigContext?.Locale?.FilterBuilder.ClearAllText ?? "Clear All";
+    private string EffectiveApplyText => ConfigContext?.Locale?.FilterBuilder.ApplyText ?? "Apply Filters";
+    private string EffectiveEmptyText => ConfigContext?.Locale?.FilterBuilder.EmptyText ?? "No active filter rules.";
+    private string EffectiveValuePlaceholder => ConfigContext?.Locale?.FilterBuilder.ValuePlaceholder ?? "Value...";
 
     private readonly System.Collections.Generic.List<FilterRule> _internalRules = new()
     {

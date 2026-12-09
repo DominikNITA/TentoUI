@@ -1,9 +1,19 @@
 [
   {
-    "version": "1.0.12",
-    "label": "v1.0.12",
+    "version": "1.0.13",
+    "label": "v1.0.13",
     "path": "/",
     "isLatest": true,
+    "isPreview": false,
+    "isLegacy": false,
+    "releaseDate": "December 2026",
+    "notes": "Full WCAG 2.1 AA remediation & Playwright axe-core CI gate, dark-mode token & contrast fixes, IModalService.ShowAsync<TComponent> dialog hosting, hardened DesignTokensParser (root scalars + Markdown/Stitch fallback + warnings), complete TentoLocale presets & IStringLocalizer bridge, 100% XML documentation coverage, cleaned tentoui.js (lazy Ctrl+K & docs TOC extraction), MSBuild web-only Tailwind sync, and verified AI skills & auto-generated llms.txt"
+  },
+  {
+    "version": "1.0.12",
+    "label": "v1.0.12",
+    "path": "/v1.0.12/",
+    "isLatest": false,
     "isPreview": false,
     "isLegacy": false,
     "releaseDate": "December 2026",

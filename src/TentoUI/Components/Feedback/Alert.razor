@@ -87,18 +87,31 @@
 @code {
     private bool _closed;
 
+    /// <summary>Gets or sets the visual style variant of the Alert.</summary>
     [Parameter] public AlertType Type { get; set; } = AlertType.Info;
+    /// <summary>Gets or sets the message for the Alert.</summary>
     [Parameter] public string? Message { get; set; }
+    /// <summary>Gets or sets the custom render template for message template in the Alert.</summary>
     [Parameter] public RenderFragment? MessageTemplate { get; set; }
+    /// <summary>Gets or sets the descriptive text displayed by the Alert.</summary>
     [Parameter] public string? Description { get; set; }
+    /// <summary>Gets or sets the custom render template for description template in the Alert.</summary>
     [Parameter] public RenderFragment? DescriptionTemplate { get; set; }
+    /// <summary>Gets or sets whether to show icon in the Alert.</summary>
     [Parameter] public bool ShowIcon { get; set; }
+    /// <summary>Gets or sets the icon rendered within the Alert.</summary>
     [Parameter] public RenderFragment? Icon { get; set; }
+    /// <summary>Gets or sets whether the Alert can be dismissed by the user.</summary>
     [Parameter] public bool Closable { get; set; }
+    /// <summary>Gets or sets the close text for the Alert.</summary>
     [Parameter] public string? CloseText { get; set; }
+    /// <summary>Gets or sets the custom render template for close text template in the Alert.</summary>
     [Parameter] public RenderFragment? CloseTextTemplate { get; set; }
+    /// <summary>Gets or sets whether banner is enabled in the Alert.</summary>
     [Parameter] public bool Banner { get; set; }
+    /// <summary>Gets or sets the event callback invoked on close in the Alert.</summary>
     [Parameter] public EventCallback<MouseEventArgs> OnClose { get; set; }
+    /// <summary>Gets or sets the event callback invoked after close in the Alert.</summary>
     [Parameter] public EventCallback AfterClose { get; set; }
 
     private bool HasDescription => Description != null || DescriptionTemplate != null;

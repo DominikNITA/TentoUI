@@ -28,12 +28,19 @@
 </span>
 
 @code {
+    /// <summary>Gets or sets the geometric shape variant of the Avatar.</summary>
     [Parameter] public AvatarShape Shape { get; set; } = AvatarShape.Circle;
+    /// <summary>Gets or sets the size variant of the Avatar.</summary>
     [Parameter] public ComponentSize? Size { get; set; }
+    /// <summary>Gets or sets the media or image source URL.</summary>
     [Parameter] public string? Src { get; set; }
+    /// <summary>Gets or sets the alternative text description for accessibility.</summary>
     [Parameter] public string? Alt { get; set; }
+    /// <summary>Gets or sets the icon rendered within the Avatar.</summary>
     [Parameter] public string? Icon { get; set; }
+    /// <summary>Gets or sets the text content displayed by the Avatar.</summary>
     [Parameter] public string? Text { get; set; }
+    /// <summary>Gets or sets the child content rendered inside the Avatar.</summary>
     [Parameter] public RenderFragment? ChildContent { get; set; }
 
     private bool _imageFailed;
@@ -63,7 +70,12 @@
 
             var shapeClass = Shape == AvatarShape.Square ? "rounded-md" : "rounded-full";
 
-            return new CssBuilder($"tento-avatar inline-flex items-center justify-center overflow-hidden select-none font-medium bg-slate-200 dark:bg-slate-700 text-slate-700 dark:text-slate-200 shrink-0 {sizeClass} {shapeClass}")
+            var hasCustomBg = !string.IsNullOrWhiteSpace(Class) && Class.Contains("bg-", StringComparison.Ordinal);
+            var hasCustomText = !string.IsNullOrWhiteSpace(Class) && Class.Contains("text-", StringComparison.Ordinal);
+
+            return new CssBuilder($"tento-avatar inline-flex items-center justify-center overflow-hidden select-none font-medium shrink-0 {sizeClass} {shapeClass}")
+                .AddClass("bg-slate-200 dark:bg-slate-700", !hasCustomBg)
+                .AddClass("text-slate-700 dark:text-slate-200", !hasCustomText)
                 .AddClass(Class)
                 .Build();
         }

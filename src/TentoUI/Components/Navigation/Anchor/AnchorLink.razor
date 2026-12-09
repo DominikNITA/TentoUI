@@ -26,9 +26,13 @@
 @code {
     [CascadingParameter] protected Anchor? ParentAnchor { get; set; }
 
+    /// <summary>Gets or sets the navigation URL when rendered as an anchor link.</summary>
     [Parameter] public string Href { get; set; } = "#";
+    /// <summary>Gets or sets the title text displayed by the AnchorLink.</summary>
     [Parameter] public string? Title { get; set; }
+    /// <summary>Gets or sets a custom template for rendering the AnchorLink title.</summary>
     [Parameter] public RenderFragment? TitleTemplate { get; set; }
+    /// <summary>Gets or sets the child content rendered inside the AnchorLink.</summary>
     [Parameter] public RenderFragment? ChildContent { get; set; }
 
     private bool IsActive => ParentAnchor?.CurrentActiveHref == Href;

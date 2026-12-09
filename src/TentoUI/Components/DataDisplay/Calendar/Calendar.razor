@@ -1,4 +1,5 @@
 @namespace TentoUI
+@using System.Globalization
 @inherits TentoComponentBase
 
 <div class="@ComputedWrapperClass" style="@Style" @attributes="AdditionalAttributes">
@@ -6,25 +7,25 @@
     <div class="tento-calendar-header flex items-center justify-between p-3 border-b border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/50">
         <div class="flex items-center gap-2">
             <span class="text-sm font-semibold text-slate-800 dark:text-white">
-                @CurrentMonthDate.ToString("MMMM yyyy")
+                @CurrentMonthDate.ToString("MMMM yyyy", EffectiveCulture)
             </span>
         </div>
 
         <div class="flex items-center gap-1.5">
             <button type="button"
                     class="p-1 rounded text-slate-500 hover:bg-slate-200 dark:hover:bg-slate-700 transition-colors"
-                    aria-label="Previous month"
+                    aria-label="@EffectivePreviousMonthText"
                     @onclick="PrevMonthAsync">
                 <Icon Name="@IconNames.ChevronLeft" Size="16" />
             </button>
             <button type="button"
                     class="px-2 py-0.5 text-xs rounded border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 font-medium hover:bg-slate-50 dark:hover:bg-slate-700"
                     @onclick="GoToTodayAsync">
-                Today
+                @EffectiveTodayText
             </button>
             <button type="button"
                     class="p-1 rounded text-slate-500 hover:bg-slate-200 dark:hover:bg-slate-700 transition-colors"
-                    aria-label="Next month"
+                    aria-label="@EffectiveNextMonthText"
                     @onclick="NextMonthAsync">
                 <Icon Name="@IconNames.ChevronRight" Size="16" />
             </button>
@@ -32,14 +33,11 @@
     </div>
 
     @* Weekdays Header *@
-    <div class="grid grid-cols-7 border-b border-slate-200 dark:border-slate-700 bg-slate-50/50 dark:bg-slate-800/30 text-center text-xs font-medium text-slate-500 dark:text-slate-400 py-2">
-        <span>Mon</span>
-        <span>Tue</span>
-        <span>Wed</span>
-        <span>Thu</span>
-        <span>Fri</span>
-        <span>Sat</span>
-        <span>Sun</span>
+    <div class="grid grid-cols-7 border-b border-slate-200 dark:border-slate-700 bg-slate-50/50 dark:bg-slate-800/30 text-center text-xs font-medium text-slate-600 dark:text-slate-300 py-2">
+        @foreach (var weekday in WeekdayHeaders)
+        {
+            <span>@weekday</span>
+        }
     </div>
 
     @* Month Grid Cells *@
@@ -70,14 +68,47 @@
 </div>
 
 @code {
+    /// <summary>Gets or sets the current value bound to the Calendar.</summary>
     [Parameter] public DateOnly Value { get; set; } = DateOnly.FromDateTime(DateTime.Today);
+    /// <summary>Gets or sets the callback invoked when <see cref="Value"/> changes.</summary>
     [Parameter] public EventCallback<DateOnly> ValueChanged { get; set; }
+    /// <summary>Gets or sets the event callback invoked on select in the Calendar.</summary>
     [Parameter] public EventCallback<DateOnly> OnSelect { get; set; }
+    /// <summary>Gets or sets the display or interaction mode of the Calendar.</summary>
     [Parameter] public CalendarMode Mode { get; set; } = CalendarMode.Month;
+    /// <summary>Gets or sets the custom render template for date cell template in the Calendar.</summary>
     [Parameter] public RenderFragment<DateOnly>? DateCellTemplate { get; set; }
 
     private DateOnly _currentMonth;
     private DateOnly CurrentMonthDate => _currentMonth == default ? Value : _currentMonth;
+
+    private CultureInfo EffectiveCulture
+    {
+        get
+        {
+            var cultureName = ConfigContext?.Locale?.Calendar.CultureName
+                              ?? ConfigContext?.Locale?.DatePicker.CultureName;
+            if (!string.IsNullOrWhiteSpace(cultureName))
+            {
+                try { return CultureInfo.GetCultureInfo(cultureName); } catch { }
+            }
+            return CultureInfo.CurrentCulture;
+        }
+    }
+
+    private string EffectiveTodayText => ConfigContext?.Locale?.Calendar.TodayText ?? ConfigContext?.Locale?.DatePicker.TodayText ?? "Today";
+    private string EffectivePreviousMonthText => ConfigContext?.Locale?.Calendar.PreviousMonthText ?? ConfigContext?.Locale?.DatePicker.PreviousMonthText ?? "Previous month";
+    private string EffectiveNextMonthText => ConfigContext?.Locale?.Calendar.NextMonthText ?? ConfigContext?.Locale?.DatePicker.NextMonthText ?? "Next month";
+
+    private IReadOnlyList<string> WeekdayHeaders
+    {
+        get
+        {
+            var names = EffectiveCulture.DateTimeFormat.AbbreviatedDayNames;
+            // Monday-first order: Mon..Sat, Sun
+            return [names[1], names[2], names[3], names[4], names[5], names[6], names[0]];
+        }
+    }
 
     protected override void OnInitialized()
     {
@@ -145,7 +176,7 @@
     private static string ComputeDayNumberClass(bool isToday, bool isSelected)
     {
         return new CssBuilder("w-5 h-5 flex items-center justify-center rounded-full text-xs font-semibold")
-            .AddClass("bg-primary-500 text-white", isToday || isSelected)
+            .AddClass("bg-primary-600 text-white", isToday || isSelected)
             .Build();
     }
 }

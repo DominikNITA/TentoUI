@@ -4,12 +4,19 @@
 @code {
     [CascadingParameter] protected Steps? ParentSteps { get; set; }
 
+    /// <summary>Gets or sets the title text displayed by the Step.</summary>
     [Parameter] public string? Title { get; set; }
+    /// <summary>Gets or sets the secondary subtitle text for the Step.</summary>
     [Parameter] public string? SubTitle { get; set; }
+    /// <summary>Gets or sets the descriptive text displayed by the Step.</summary>
     [Parameter] public string? Description { get; set; }
+    /// <summary>Gets or sets the icon rendered within the Step.</summary>
     [Parameter] public string? Icon { get; set; }
+    /// <summary>Gets or sets a custom template for rendering the Step icon.</summary>
     [Parameter] public RenderFragment? IconTemplate { get; set; }
+    /// <summary>Gets or sets the semantic status state of the Step.</summary>
     [Parameter] public StepStatus? Status { get; set; }
+    /// <summary>Gets or sets whether user interaction with the Step is disabled.</summary>
     [Parameter] public bool Disabled { get; set; }
 
     protected override void OnInitialized()

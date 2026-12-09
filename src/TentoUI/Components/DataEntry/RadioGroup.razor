@@ -30,11 +30,17 @@
 </div>
 
 @code {
+    /// <summary>Gets or sets the name identifier for the RadioGroup.</summary>
     [Parameter] public string Name { get; set; } = $"radio-group-{Guid.NewGuid():N}";
+    /// <summary>Gets or sets the option type for the RadioGroup.</summary>
     [Parameter] public RadioOptionType OptionType { get; set; } = RadioOptionType.Default;
+    /// <summary>Gets or sets the button style for the RadioGroup.</summary>
     [Parameter] public RadioButtonStyle ButtonStyle { get; set; } = RadioButtonStyle.Outline;
+    /// <summary>Gets or sets whether vertical is enabled in the RadioGroup.</summary>
     [Parameter] public bool Vertical { get; set; }
+    /// <summary>Gets or sets the data collection rendered by the RadioGroup.</summary>
     [Parameter] public IEnumerable<RadioOptionItem<TValue>>? Options { get; set; }
+    /// <summary>Gets or sets the child content rendered inside the RadioGroup.</summary>
     [Parameter] public RenderFragment? ChildContent { get; set; }
 
     internal async Task SelectValue(TValue value)

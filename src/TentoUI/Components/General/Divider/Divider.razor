@@ -28,10 +28,15 @@ else
 }
 
 @code {
+    /// <summary>Gets or sets the visual style variant of the Divider.</summary>
     [Parameter] public DividerType Type { get; set; } = DividerType.Horizontal;
+    /// <summary>Gets or sets the orientation for the Divider.</summary>
     [Parameter] public DividerOrientation Orientation { get; set; } = DividerOrientation.Center;
+    /// <summary>Gets or sets the title text displayed by the Divider.</summary>
     [Parameter] public string? Title { get; set; }
+    /// <summary>Gets or sets whether dashed is enabled in the Divider.</summary>
     [Parameter] public bool Dashed { get; set; }
+    /// <summary>Gets or sets the child content rendered inside the Divider.</summary>
     [Parameter] public RenderFragment? ChildContent { get; set; }
 
     private string ComputedVerticalClass => new CssBuilder("tento-divider inline-block border-l border-slate-300 dark:border-slate-600 h-4 mx-2 align-middle")

@@ -61,16 +61,27 @@
     private EditContext? CurrentEditContext => CascadedEditContext ?? FormContext?.EditContext;
     private EditContext? _subscribedEditContext;
 
+    /// <summary>Gets or sets the field id for the FormItem.</summary>
     [Parameter] public string? FieldId { get; set; }
+    /// <summary>Gets or sets the display label associated with the FormItem.</summary>
     [Parameter] public string? Label { get; set; }
+    /// <summary>Gets or sets the custom render template for label template in the FormItem.</summary>
     [Parameter] public RenderFragment? LabelTemplate { get; set; }
+    /// <summary>Gets or sets the for for the FormItem.</summary>
     [Parameter] public LambdaExpression? For { get; set; }
+    /// <summary>Gets or sets whether required is enabled in the FormItem.</summary>
     [Parameter] public bool? Required { get; set; }
+    /// <summary>Gets or sets the error for the FormItem.</summary>
     [Parameter] public string? Error { get; set; }
+    /// <summary>Gets or sets the help for the FormItem.</summary>
     [Parameter] public string? Help { get; set; }
+    /// <summary>Gets or sets extra action or supplementary content rendered in the FormItem.</summary>
     [Parameter] public string? Extra { get; set; }
+    /// <summary>Gets or sets whether has feedback is enabled in the FormItem.</summary>
     [Parameter] public bool HasFeedback { get; set; }
+    /// <summary>Gets or sets the validate status for the FormItem.</summary>
     [Parameter] public ComponentStatus ValidateStatus { get; set; } = ComponentStatus.None;
+    /// <summary>Gets or sets the child content rendered inside the FormItem.</summary>
     [Parameter] public RenderFragment? ChildContent { get; set; }
 
     private readonly FormItemContext _context = new();

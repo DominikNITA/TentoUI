@@ -29,6 +29,7 @@
     /// Plus-separated key chord, e.g., "Ctrl+Shift+P" or "⌘+K".
     /// </summary>
     [Parameter] public string? Keys { get; set; }
+    /// <summary>Gets or sets the child content rendered inside the Kbd.</summary>
     [Parameter] public RenderFragment? ChildContent { get; set; }
 
     private string ComputedClass => new CssBuilder("inline-flex items-center align-baseline")

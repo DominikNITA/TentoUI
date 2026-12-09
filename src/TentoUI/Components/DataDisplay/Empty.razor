@@ -39,10 +39,15 @@
 </div>
 
 @code {
+    /// <summary>Gets or sets the descriptive text displayed by the Empty.</summary>
     [Parameter] public string? Description { get; set; }
+    /// <summary>Gets or sets the custom render template for description template in the Empty.</summary>
     [Parameter] public RenderFragment? DescriptionTemplate { get; set; }
+    /// <summary>Gets or sets the image url for the Empty.</summary>
     [Parameter] public string? ImageUrl { get; set; }
+    /// <summary>Gets or sets the custom render template for image template in the Empty.</summary>
     [Parameter] public RenderFragment? ImageTemplate { get; set; }
+    /// <summary>Gets or sets the child content rendered inside the Empty.</summary>
     [Parameter] public RenderFragment? ChildContent { get; set; }
 
     private string EffectiveDescription => Description ?? ConfigContext?.Locale?.Empty.Description ?? "No Data";

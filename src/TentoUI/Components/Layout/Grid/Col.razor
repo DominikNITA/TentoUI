@@ -8,15 +8,25 @@
 @code {
     [CascadingParameter] private RowContext? RowContext { get; set; }
 
+    /// <summary>Gets or sets the span for the Col.</summary>
     [Parameter] public int Span { get; set; } = 24;
+    /// <summary>Gets or sets the offset for the Col.</summary>
     [Parameter] public int Offset { get; set; }
+    /// <summary>Gets or sets the order for the Col.</summary>
     [Parameter] public int? Order { get; set; }
+    /// <summary>Gets or sets the xs for the Col.</summary>
     [Parameter] public object? Xs { get; set; }
+    /// <summary>Gets or sets the sm for the Col.</summary>
     [Parameter] public object? Sm { get; set; }
+    /// <summary>Gets or sets the md for the Col.</summary>
     [Parameter] public object? Md { get; set; }
+    /// <summary>Gets or sets the lg for the Col.</summary>
     [Parameter] public object? Lg { get; set; }
+    /// <summary>Gets or sets the xl for the Col.</summary>
     [Parameter] public object? Xl { get; set; }
+    /// <summary>Gets or sets the xxl for the Col.</summary>
     [Parameter] public object? Xxl { get; set; }
+    /// <summary>Gets or sets the child content rendered inside the Col.</summary>
     [Parameter] public RenderFragment? ChildContent { get; set; }
 
     private static string GetWidthClass(int span) => span switch

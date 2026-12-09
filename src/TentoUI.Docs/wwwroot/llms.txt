@@ -1,13 +1,13 @@
 # TentoUI
 
-> Modern Blazor UI Component Library styled with Tailwind CSS v4 for .NET 10, focused on clean design, themes, full accessibility, and component extendability.
+> Modern Blazor UI Component Library styled with Tailwind CSS v4 for .NET 10, focused on clean design, runtime theming, WCAG 2.1 AA accessibility, and component extendability.
 
 ## Overview
 - Framework: .NET 10 Blazor (InteractiveServer, InteractiveWebAssembly, InteractiveAuto)
-- Styling: Tailwind CSS v4 CSS-first engine with `@theme` bridge and design tokens (`--tento-*`)
-- Component Catalog: 75+ components (General, Layout, Navigation, Data Entry, Data Display, Feedback)
-- Full LLM Reference: `/llms-full.txt`
-- Version Manifest: `/versions.json`
+- Styling: Tailwind CSS v4 CSS-first engine with @theme bridge and design tokens (--tento-*)
+- Component Catalog: 144+ components (General, Layout, Navigation, Data Entry, Data Display, Feedback, Configuration)
+- Full LLM Reference: /llms-full.txt
+- Version Manifest: /versions.json
 
 ## Quick Start
 ```bash
@@ -15,18 +15,18 @@ dotnet add package TentoUI
 npm install -D tailwindcss @tailwindcss/cli
 ```
 
-In `Program.cs`:
+In Program.cs:
 ```csharp
 builder.Services.AddTentoUI();
 ```
 
-In `_Imports.razor`:
+In _Imports.razor:
 ```razor
 @using TentoUI
 @using TentoUI.Configuration
 ```
 
-In `Styles/app.tailwind.css`:
+In Styles/app.tailwind.css:
 ```css
 @import "tailwindcss";
 @import "../tailwind/tentoui/tentoui.theme.css";
@@ -35,18 +35,22 @@ In `Styles/app.tailwind.css`:
 @source "../Pages/**/*.razor";
 ```
 
-In `<head>`:
+In <head> (App.razor or index.html):
 ```html
 <link rel="stylesheet" href="_content/TentoUI/tentoui.min.css" />
 <link rel="stylesheet" href="css/tailwind.min.css" />
-<script src="_content/TentoUI/tentoui.js"></script>
+<!-- Optional: TentoJsModule auto-imports tentoui.js on demand. If preloading manually, type="module" is required: -->
+<!-- <script type="module" src="_content/TentoUI/tentoui.js"></script> -->
 ```
 
-In `MainLayout.razor`:
+In MainLayout.razor:
 ```razor
-<ModalHost />
-<NotificationHost />
-<MessageHost />
+<TentoConfigProvider>
+    @Body
+    <ModalHost />
+    <NotificationHost />
+    <MessageHost />
+</TentoConfigProvider>
 ```
 
 ## AI Agent Skills
@@ -54,13 +58,13 @@ Run in your project root:
 ```bash
 dotnet msbuild -t:TentoUIInstallSkills
 ```
-This unpacks `tentoui-components` and `tentoui-tailwind-setup` skills for AI agents.
+This unpacks all 3 skills (	entoui-components, 	entoui-tailwind-setup, 	entoui-design-system) for AI agents.
 
-## Core Component Types & References
-- Buttons & Shortcuts: Button, CopyButton, FloatButton, FloatButtonGroup, BackTop, Kbd, HotkeyListener
-- Typography: Title, Text (Copyable, Editable, Keyboard, Code), Paragraph, Link
-- Layout: Flex, Splitter (SplitterPanel), Grid (Row, Col), Layout (Header, Sider, Content, Footer), Space, Divider
-- Navigation: CommandPalette, ContextMenu, Menu, Dropdown, Tabs, Pagination, Steps, Breadcrumb, Anchor, Affix
-- Data Entry: Input, InputNumber (NumberInput), TextArea, MarkdownEditor, Mentions, OTPInput (InputOTP), PromptInput, CronBuilder, SignaturePad, AvatarUpload, Select, AutoComplete, Checkbox, Radio, Switch, DatePicker, DateRangePicker, TimePicker, TimeRangePicker, ColorPicker, Slider, Rate, Upload, Transfer, Cascader, TreeSelect, FilterBuilder, Form (FormItem)
-- Data Display: Table, DataGridVirtual, KanbanBoard, Sparkline, Gauge, MeterGroup, CodeBlock, DiffViewer, ChatBubble, Card, List (ListView), Descriptions, Tree, Collapse, Carousel, Image, ImagePreviewGroup, Calendar, Badge, Avatar, Tag, Statistic, QRCode, Segmented, Watermark, Empty, Popover, Tooltip
-- Feedback: Modal, Drawer, Alert, Message, Notification, Popconfirm, Progress, Result, Skeleton, Spin, Tour
+## Complete Exported Component Catalog (144 Components)
+- **Configuration & Theming** (2): TentoConfigProvider, TentoLocale
+- **General** (13): BackTop, Button, CopyButton, Divider, FloatButton, FloatButtonGroup, HotkeyListener, Icon, Kbd, Link, Paragraph, Text, Title
+- **Layout** (13): Col, Content, Flex, Footer, Header, Layout, Masonry, Row, Sider, Space, SpaceCompact, Splitter, SplitterPanel
+- **Navigation** (19): Affix, Anchor, AnchorLink, Breadcrumb, BreadcrumbItem, CommandPalette, ContextMenu, Dropdown, Menu, MenuDivider, MenuGroup, MenuItem, PageHeader, Pagination, Step, Steps, SubMenu, TabPane, Tabs
+- **DataEntry** (36): AutoComplete, AvatarUpload, Cascader, Checkbox, CheckboxGroup, ColorPicker, CronBuilder, DatePicker, DateRangePicker, FileDropzone, FilterBuilder, Form, FormItem, FormWizard, Input, InputNumber, MarkdownEditor, Mentions, OTPInput, Radio, RadioGroup, Rate, SearchInput, Select, SignaturePad, Slider, StepperForm, StepperFormStep, Switch, TextArea, TimePicker, TimeRangePicker, Transfer, TreeSelect, Upload, WizardStep
+- **DataDisplay** (47): AudioPlayer, Avatar, AvatarGroup, Badge, BadgeRibbon, Calendar, Card, CardGrid, CardMeta, Carousel, CarouselPanel, ChatBubble, CheckableTag, CodeBlock, Collapse, CollapsePanel, DataGridVirtual, Descriptions, DescriptionsItem, DiffViewer, Empty, Gauge, Image, ImagePreviewGroup, KanbanBoard, ListItem, ListItemMeta, ListView, MeterGroup, Popover, PromptInput, PropertyColumn, QRCode, Segmented, SegmentedItem, Sparkline, Statistic, StatisticCountdown, Table, Tag, TemplateColumn, Timeline, TimelineItem, Tree, TreeNode, Voiceform, Watermark
+- **Feedback** (14): Alert, Drawer, MessageHost, Modal, ModalHost, NotificationHost, Popconfirm, Progress, Result, Skeleton, Spin, Tooltip, Tour, TourStep

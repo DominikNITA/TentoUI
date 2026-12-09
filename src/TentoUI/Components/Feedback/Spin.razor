@@ -49,12 +49,19 @@ else
     private bool _shouldSpin = true;
     private CancellationTokenSource? _delayCts;
 
+    /// <summary>Gets or sets whether spinning is enabled in the Spin.</summary>
     [Parameter] public bool Spinning { get; set; } = true;
+    /// <summary>Gets or sets the size variant of the Spin.</summary>
     [Parameter] public ComponentSize Size { get; set; } = ComponentSize.Middle;
+    /// <summary>Gets or sets the tip for the Spin.</summary>
     [Parameter] public string? Tip { get; set; }
+    /// <summary>Gets or sets the delay duration in milliseconds.</summary>
     [Parameter] public int Delay { get; set; }
+    /// <summary>Gets or sets the custom render template for indicator in the Spin.</summary>
     [Parameter] public RenderFragment? Indicator { get; set; }
+    /// <summary>Gets or sets whether full screen is enabled in the Spin.</summary>
     [Parameter] public bool FullScreen { get; set; }
+    /// <summary>Gets or sets the child content rendered inside the Spin.</summary>
     [Parameter] public RenderFragment? ChildContent { get; set; }
 
     private string ChildContainerClass => new CssBuilder("transition-all duration-200")

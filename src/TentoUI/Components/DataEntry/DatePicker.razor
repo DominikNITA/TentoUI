@@ -139,11 +139,17 @@
 </div>
 
 @code {
+    /// <summary>Gets or sets the display format string used by the DatePicker.</summary>
     [Parameter] public string Format { get; set; } = "yyyy-MM-dd";
+    /// <summary>Gets or sets the placeholder text shown when no value is entered.</summary>
     [Parameter] public string? Placeholder { get; set; }
+    /// <summary>Gets or sets whether a clear button is displayed to reset the current value.</summary>
     [Parameter] public bool AllowClear { get; set; }
+    /// <summary>Gets or sets whether select time is enabled in the DatePicker.</summary>
     [Parameter, Since("1.0.12")] public bool SelectTime { get; set; }
+    /// <summary>Gets or sets the min date for the DatePicker.</summary>
     [Parameter] public DateTime? MinDate { get; set; }
+    /// <summary>Gets or sets the max date for the DatePicker.</summary>
     [Parameter] public DateTime? MaxDate { get; set; }
 
     private DatePickerLocale? Locale => ConfigContext?.Locale?.DatePicker;

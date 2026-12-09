@@ -4,12 +4,19 @@
 @code {
     [CascadingParameter] private TabsContext? TabsContext { get; set; }
 
+    /// <summary>Gets or sets the unique key identifying this TabPane item.</summary>
     [Parameter] public string Key { get; set; } = string.Empty;
+    /// <summary>Gets or sets the tab for the TabPane.</summary>
     [Parameter] public string? Tab { get; set; }
+    /// <summary>Gets or sets the custom render template for tab template in the TabPane.</summary>
     [Parameter] public RenderFragment? TabTemplate { get; set; }
+    /// <summary>Gets or sets the icon rendered within the TabPane.</summary>
     [Parameter] public RenderFragment? Icon { get; set; }
+    /// <summary>Gets or sets whether user interaction with the TabPane is disabled.</summary>
     [Parameter] public bool Disabled { get; set; }
+    /// <summary>Gets or sets whether the TabPane can be dismissed by the user.</summary>
     [Parameter] public bool Closable { get; set; } = true;
+    /// <summary>Gets or sets the child content rendered inside the TabPane.</summary>
     [Parameter] public RenderFragment? ChildContent { get; set; }
 
     private TabPaneInfo? _paneInfo;

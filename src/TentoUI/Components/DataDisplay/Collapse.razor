@@ -8,12 +8,19 @@
 </CascadingValue>
 
 @code {
+    /// <summary>Gets or sets whether accordion is enabled in the Collapse.</summary>
     [Parameter] public bool Accordion { get; set; }
+    /// <summary>Gets or sets whether the Collapse renders an outer border.</summary>
     [Parameter] public bool Bordered { get; set; } = true;
+    /// <summary>Gets or sets whether transparent ghost styling is applied.</summary>
     [Parameter] public bool Ghost { get; set; }
+    /// <summary>Gets or sets the active keys for the Collapse.</summary>
     [Parameter] public IEnumerable<string>? ActiveKeys { get; set; }
+    /// <summary>Gets or sets the callback invoked when <see cref="ActiveKeys"/> changes.</summary>
     [Parameter] public EventCallback<System.Collections.Generic.List<string>> ActiveKeysChanged { get; set; }
+    /// <summary>Gets or sets the default active key for the Collapse.</summary>
     [Parameter] public string? DefaultActiveKey { get; set; }
+    /// <summary>Gets or sets the child content rendered inside the Collapse.</summary>
     [Parameter] public RenderFragment? ChildContent { get; set; }
 
     private readonly HashSet<string> _openKeys = new(StringComparer.Ordinal);

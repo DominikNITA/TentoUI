@@ -77,12 +77,19 @@
 </div>
 
 @code {
+    /// <summary>Gets or sets the current for the Steps.</summary>
     [Parameter] public int Current { get; set; }
+    /// <summary>Gets or sets the callback invoked when <see cref="Current"/> changes.</summary>
     [Parameter] public EventCallback<int> CurrentChanged { get; set; }
+    /// <summary>Gets or sets the event callback invoked on change in the Steps.</summary>
     [Parameter] public EventCallback<int> OnChange { get; set; }
+    /// <summary>Gets or sets the semantic status state of the Steps.</summary>
     [Parameter] public StepStatus Status { get; set; } = StepStatus.Process;
+    /// <summary>Gets or sets the layout flow direction of the Steps.</summary>
     [Parameter] public StepsDirection Direction { get; set; } = StepsDirection.Horizontal;
+    /// <summary>Gets or sets the size variant of the Steps.</summary>
     [Parameter] public ComponentSize? Size { get; set; }
+    /// <summary>Gets or sets the child content rendered inside the Steps.</summary>
     [Parameter] public RenderFragment? ChildContent { get; set; }
 
     private readonly System.Collections.Generic.List<Step> _steps = new();

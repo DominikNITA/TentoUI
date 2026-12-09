@@ -8,12 +8,19 @@
 </CascadingValue>
 
 @code {
+    /// <summary>Gets or sets the gutter for the Row.</summary>
     [Parameter] public object? Gutter { get; set; }
+    /// <summary>Gets or sets the gutter x for the Row.</summary>
     [Parameter] public int GutterX { get; set; }
+    /// <summary>Gets or sets the gutter y for the Row.</summary>
     [Parameter] public int GutterY { get; set; }
+    /// <summary>Gets or sets the main-axis justification of items within the Row.</summary>
     [Parameter] public RowJustify Justify { get; set; } = RowJustify.Start;
+    /// <summary>Gets or sets the cross-axis alignment of items within the Row.</summary>
     [Parameter] public RowAlign Align { get; set; } = RowAlign.Top;
+    /// <summary>Gets or sets whether items wrap onto multiple lines when overflowing.</summary>
     [Parameter] public bool Wrap { get; set; } = true;
+    /// <summary>Gets or sets the child content rendered inside the Row.</summary>
     [Parameter] public RenderFragment? ChildContent { get; set; }
 
     private readonly RowContext _rowContext = new();

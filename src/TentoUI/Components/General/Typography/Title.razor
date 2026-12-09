@@ -24,8 +24,11 @@
 }
 
 @code {
+    /// <summary>Gets or sets the level for the Title.</summary>
     [Parameter] public int Level { get; set; } = 1;
+    /// <summary>Gets or sets the visual style variant of the Title.</summary>
     [Parameter] public TypographyType Type { get; set; } = TypographyType.Default;
+    /// <summary>Gets or sets the child content rendered inside the Title.</summary>
     [Parameter] public RenderFragment? ChildContent { get; set; }
 
     private int ClampedLevel => Math.Clamp(Level, 1, 6);

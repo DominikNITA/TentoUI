@@ -1,11 +1,12 @@
 @namespace TentoUI
 @inherits TentoComponentBase
 
-<div class="@ComputedClass" role="tree" style="@Style" @attributes="AdditionalAttributes">
+<div class="@ComputedClass" style="@Style" @attributes="AdditionalAttributes">
     @if (ShowSearch)
     {
         <div class="tento-tree-search mb-2">
             <input type="text"
+                   aria-label="@(SearchPlaceholder ?? "Search tree")"
                    value="@_searchTerm"
                    placeholder="@(SearchPlaceholder ?? "Search tree...")"
                    class="w-full px-2.5 py-1 text-xs rounded border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-100 placeholder-slate-400 focus:outline-none focus:border-primary-500"
@@ -13,7 +14,7 @@
         </div>
     }
 
-    <ul class="space-y-0.5">
+    <ul role="tree" class="space-y-0.5">
         @if (Data != null)
         {
             @foreach (var node in Data)
@@ -34,19 +35,33 @@
 </div>
 
 @code {
+    /// <summary>Gets or sets the data collection rendered by the Tree.</summary>
     [Parameter] public IEnumerable<TreeDataNode>? Data { get; set; }
+    /// <summary>Gets or sets the child content rendered inside the Tree.</summary>
     [Parameter] public RenderFragment? ChildContent { get; set; }
+    /// <summary>Gets or sets whether checkable is enabled in the Tree.</summary>
     [Parameter] public bool Checkable { get; set; }
+    /// <summary>Gets or sets the checked keys for the Tree.</summary>
     [Parameter] public HashSet<string> CheckedKeys { get; set; } = new();
+    /// <summary>Gets or sets the callback invoked when <see cref="CheckedKeys"/> changes.</summary>
     [Parameter] public EventCallback<HashSet<string>> CheckedKeysChanged { get; set; }
+    /// <summary>Gets or sets the selected key for the Tree.</summary>
     [Parameter] public string? SelectedKey { get; set; }
+    /// <summary>Gets or sets the callback invoked when <see cref="SelectedKey"/> changes.</summary>
     [Parameter] public EventCallback<string> SelectedKeyChanged { get; set; }
+    /// <summary>Gets or sets the event callback invoked on select in the Tree.</summary>
     [Parameter] public EventCallback<string> OnSelect { get; set; }
+    /// <summary>Gets or sets the expanded keys for the Tree.</summary>
     [Parameter] public HashSet<string> ExpandedKeys { get; set; } = new();
+    /// <summary>Gets or sets the callback invoked when <see cref="ExpandedKeys"/> changes.</summary>
     [Parameter] public EventCallback<HashSet<string>> ExpandedKeysChanged { get; set; }
+    /// <summary>Gets or sets whether to show line in the Tree.</summary>
     [Parameter] public bool ShowLine { get; set; }
+    /// <summary>Gets or sets whether to show icon in the Tree.</summary>
     [Parameter] public bool ShowIcon { get; set; } = true;
+    /// <summary>Gets or sets whether to show search in the Tree.</summary>
     [Parameter] public bool ShowSearch { get; set; }
+    /// <summary>Gets or sets the search placeholder for the Tree.</summary>
     [Parameter] public string? SearchPlaceholder { get; set; }
 
     private string _searchTerm = string.Empty;
@@ -129,7 +144,11 @@
         var isChk = IsChecked(node.Key);
         var isSel = IsSelected(node.Key);
 
-        <li class="tento-tree-node select-none" data-tree-key="@node.Key">
+        <li class="tento-tree-node select-none"
+            role="treeitem"
+            aria-expanded="@(hasChildren && !node.IsLeaf ? (isExp ? "true" : "false") : null)"
+            aria-selected="@(isSel ? "true" : "false")"
+            data-tree-key="@node.Key">
             <div class="@ComputeNodeRowClass(isSel, node.Disabled)"
                  style="@($"padding-left: {level * 18 + 4}px;")">
                 
@@ -150,9 +169,10 @@
                 @if (Checkable)
                 {
                     <input type="checkbox"
+                           aria-label="@($"Select {node.Title}")"
                            checked="@isChk"
                            disabled="@node.Disabled"
-                           class="w-3.5 h-3.5 rounded border-slate-300 text-primary-500 focus:ring-primary-500 cursor-pointer mx-1"
+                           class="w-3.5 h-3.5 rounded border-slate-300 text-primary-600 focus:ring-primary-500 cursor-pointer mx-1"
                            @onchange="@(e => ToggleCheckAsync(node.Key, (bool)(e.Value ?? false)))" />
                 }
 
@@ -172,7 +192,7 @@
 
             @if (hasChildren && isExp && node.Children != null)
             {
-                <ul class="@(ShowLine ? "border-l border-slate-200 dark:border-slate-700 ml-3" : "")">
+                <ul role="group" class="@(ShowLine ? "border-l border-slate-200 dark:border-slate-700 ml-3" : "")">
                     @foreach (var child in node.Children)
                     {
                         if (MatchesSearchRecursive(child))

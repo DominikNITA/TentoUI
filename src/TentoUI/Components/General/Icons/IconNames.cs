@@ -351,4 +351,32 @@ public static class IconNames
     public const string Shuffle = "shuffle";
     /// <summary>Lucide "repeat" icon identifier.</summary>
     public const string Repeat = "repeat";
+
+    // Layout, Typography & Editor
+    /// <summary>Lucide "type" icon identifier.</summary>
+    public const string Type = "type";
+    /// <summary>Lucide "grid" icon identifier.</summary>
+    public const string Grid = "grid";
+    /// <summary>Lucide "layout-grid" icon identifier.</summary>
+    public const string LayoutGrid = "layout-grid";
+    /// <summary>Lucide "columns" icon identifier.</summary>
+    public const string Columns = "columns";
+    /// <summary>Lucide "columns-2" icon identifier.</summary>
+    public const string Columns2 = "columns-2";
+    /// <summary>Lucide "columns-3" icon identifier.</summary>
+    public const string Columns3 = "columns-3";
+    /// <summary>Lucide "rows" icon identifier.</summary>
+    public const string Rows = "rows";
+    /// <summary>Lucide "panel-left" icon identifier.</summary>
+    public const string PanelLeft = "panel-left";
+    /// <summary>Lucide "panel-right" icon identifier.</summary>
+    public const string PanelRight = "panel-right";
+    /// <summary>Lucide "sliders-horizontal" icon identifier.</summary>
+    public const string SlidersHorizontal = "sliders-horizontal";
+    /// <summary>Lucide "folder-open" icon identifier.</summary>
+    public const string FolderOpen = "folder-open";
+    /// <summary>Lucide "file-code" icon identifier.</summary>
+    public const string FileCode = "file-code";
+    /// <summary>Lucide "wand-2" icon identifier.</summary>
+    public const string Wand2 = "wand-2";
 }

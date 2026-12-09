@@ -5,9 +5,13 @@
 @code {
     [CascadingParameter] protected Descriptions? ParentDescriptions { get; set; }
 
+    /// <summary>Gets or sets the display label associated with the DescriptionsItem.</summary>
     [Parameter] public string? Label { get; set; }
+    /// <summary>Gets or sets the custom render template for label template in the DescriptionsItem.</summary>
     [Parameter] public RenderFragment? LabelTemplate { get; set; }
+    /// <summary>Gets or sets the span for the DescriptionsItem.</summary>
     [Parameter] public int Span { get; set; } = 1;
+    /// <summary>Gets or sets the child content rendered inside the DescriptionsItem.</summary>
     [Parameter] public RenderFragment? ChildContent { get; set; }
 
     protected override void OnInitialized()

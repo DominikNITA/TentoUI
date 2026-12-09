@@ -6,11 +6,17 @@
 </div>
 
 @code {
+    /// <summary>Gets or sets the layout flow direction of the Space.</summary>
     [Parameter] public SpaceDirection Direction { get; set; } = SpaceDirection.Horizontal;
+    /// <summary>Gets or sets the size variant of the Space.</summary>
     [Parameter] public object Size { get; set; } = SpaceSize.Middle;
+    /// <summary>Gets or sets the cross-axis alignment of items within the Space.</summary>
     [Parameter] public SpaceAlign? Align { get; set; }
+    /// <summary>Gets or sets whether items wrap onto multiple lines when overflowing.</summary>
     [Parameter] public bool Wrap { get; set; }
+    /// <summary>Gets or sets the custom render template for split in the Space.</summary>
     [Parameter] public RenderFragment? Split { get; set; }
+    /// <summary>Gets or sets the child content rendered inside the Space.</summary>
     [Parameter] public RenderFragment? ChildContent { get; set; }
 
     private string ComputedClass

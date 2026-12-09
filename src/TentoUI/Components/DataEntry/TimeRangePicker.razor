@@ -8,7 +8,6 @@
      @attributes="AdditionalAttributes">
     <div role="group"
          aria-label="Time range selector"
-         aria-expanded="@(_isOpen ? "true" : "false")"
          class="@ComputeWrapperClass()"
          @onclick="ToggleOpen">
         <span class="text-slate-400 mr-2 inline-flex items-center shrink-0">
@@ -17,26 +16,26 @@
 
         <input type="text"
                value="@FormattedStart"
-               placeholder="@PlaceholderStart"
+               placeholder="@EffectivePlaceholderStart"
                disabled="@Disabled"
                readonly="true"
-               aria-label="Start time"
+               aria-label="@EffectivePlaceholderStart"
                class="w-full bg-transparent text-xs sm:text-sm text-slate-900 dark:text-slate-100 placeholder:text-slate-400 focus:outline-none cursor-pointer" />
 
         <span class="mx-2 text-slate-400 text-xs select-none" aria-hidden="true">→</span>
 
         <input type="text"
                value="@FormattedEnd"
-               placeholder="@PlaceholderEnd"
+               placeholder="@EffectivePlaceholderEnd"
                disabled="@Disabled"
                readonly="true"
-               aria-label="End time"
+               aria-label="@EffectivePlaceholderEnd"
                class="w-full bg-transparent text-xs sm:text-sm text-slate-900 dark:text-slate-100 placeholder:text-slate-400 focus:outline-none cursor-pointer" />
 
         @if (AllowClear && (StartTime.HasValue || EndTime.HasValue) && !Disabled)
         {
             <button type="button"
-                    aria-label="Clear time range"
+                    aria-label="@EffectiveClearText"
                     class="ml-2 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 p-0.5 shrink-0"
                     @onclick:stopPropagation="true"
                     @onclick="ClearRangeAsync">
@@ -55,7 +54,7 @@
             <div class="grid grid-cols-2 gap-3 divide-x divide-slate-100 dark:divide-slate-800">
                 @* Start Time Column *@
                 <div class="space-y-1.5">
-                    <div class="text-[10px] font-bold uppercase tracking-wider text-slate-400 px-1">Start Time</div>
+                    <div class="text-[10px] font-bold uppercase tracking-wider text-slate-600 dark:text-slate-300 px-1">@EffectivePlaceholderStart</div>
                     <div class="max-h-44 overflow-y-auto space-y-0.5 pr-1">
                         @foreach (var slot in TimeSlots)
                         {
@@ -72,7 +71,7 @@
 
                 @* End Time Column *@
                 <div class="space-y-1.5 pl-3">
-                    <div class="text-[10px] font-bold uppercase tracking-wider text-slate-400 px-1">End Time</div>
+                    <div class="text-[10px] font-bold uppercase tracking-wider text-slate-600 dark:text-slate-300 px-1">@EffectivePlaceholderEnd</div>
                     <div class="max-h-44 overflow-y-auto space-y-0.5 pr-1">
                         @foreach (var slot in TimeSlots)
                         {
@@ -90,12 +89,12 @@
 
             <div class="mt-3 pt-2 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between">
                 <button type="button"
-                        class="text-xs text-primary-500 hover:underline font-medium"
+                        class="text-xs text-primary-600 dark:text-primary-400 hover:underline font-medium"
                         @onclick="SelectBusinessHoursAsync">
-                    Business Hours (09:00 - 17:00)
+                    @EffectiveBusinessHoursText
                 </button>
                 <Button Size="ComponentSize.Small" Type="ButtonType.Primary" OnClick="Close">
-                    Done
+                    @EffectiveOkText
                 </Button>
             </div>
         </div>
@@ -141,12 +140,12 @@
     /// <summary>
     /// Placeholder for start time input.
     /// </summary>
-    [Parameter] public string PlaceholderStart { get; set; } = "Start time";
+    [Parameter] public string? PlaceholderStart { get; set; }
 
     /// <summary>
     /// Placeholder for end time input.
     /// </summary>
-    [Parameter] public string PlaceholderEnd { get; set; } = "End time";
+    [Parameter] public string? PlaceholderEnd { get; set; }
 
     /// <summary>
     /// Shows a clear button when a time range is selected.
@@ -159,6 +158,12 @@
     [Parameter] public bool Disabled { get; set; }
 
     private bool _isOpen;
+
+    private string EffectivePlaceholderStart => PlaceholderStart ?? ConfigContext?.Locale?.TimePicker.StartPlaceholder ?? "Start time";
+    private string EffectivePlaceholderEnd => PlaceholderEnd ?? ConfigContext?.Locale?.TimePicker.EndPlaceholder ?? "End time";
+    private string EffectiveClearText => ConfigContext?.Locale?.TimePicker.ClearText ?? "Clear time range";
+    private string EffectiveOkText => ConfigContext?.Locale?.TimePicker.OkText ?? "Done";
+    private string EffectiveBusinessHoursText => ConfigContext?.Locale?.TimePicker.BusinessHoursText ?? "Business Hours (09:00 - 17:00)";
 
     private string FormattedStart => StartTime.HasValue ? StartTime.Value.ToString(Format) : string.Empty;
     private string FormattedEnd => EndTime.HasValue ? EndTime.Value.ToString(Format) : string.Empty;
@@ -228,7 +233,7 @@
         .Build();
 
     private static string ComputeSlotClass(bool isSelected) => new CssBuilder("w-full text-left px-2.5 py-1 rounded text-xs font-mono transition-colors")
-        .AddClass("bg-primary-500 text-white font-bold", isSelected)
+        .AddClass("bg-primary-600 text-white font-bold", isSelected)
         .AddClass("text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800", !isSelected)
         .Build();
 }

@@ -10,7 +10,7 @@ on:
         description: 'Package version to publish (e.g., 1.0.0)'
         type: string
         required: false
-        default: '1.0.12'
+        default: '1.0.13'
 
 permissions:
   contents: write
@@ -40,7 +40,7 @@ jobs:
           if [[ "${{ github.ref_name }}" =~ ^v[0-9]+\.[0-9]+\.[0-9]+ ]]; then
             VERSION="${GITHUB_REF_NAME#v}"
           else
-            VERSION="${{ github.event.inputs.version || '1.0.12' }}"
+            VERSION="${{ github.event.inputs.version || '1.0.13' }}"
           fi
           echo "version=$VERSION" >> "$GITHUB_OUTPUT"
 

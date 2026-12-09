@@ -39,14 +39,23 @@
     private readonly string _tooltipId = $"tento-tooltip-{Guid.NewGuid():N}";
     private bool _internalVisible;
 
+    /// <summary>Gets or sets the title text displayed by the Tooltip.</summary>
     [Parameter] public string? Title { get; set; }
+    /// <summary>Gets or sets a custom template for rendering the Tooltip title.</summary>
     [Parameter] public RenderFragment? TitleTemplate { get; set; }
+    /// <summary>Gets or sets the positioning placement of the Tooltip.</summary>
     [Parameter] public TooltipPlacement Placement { get; set; } = TooltipPlacement.Top;
+    /// <summary>Gets or sets the interaction trigger that activates the Tooltip.</summary>
     [Parameter] public TooltipTrigger Trigger { get; set; } = TooltipTrigger.Hover;
+    /// <summary>Gets or sets whether arrow is enabled in the Tooltip.</summary>
     [Parameter] public bool Arrow { get; set; } = true;
+    /// <summary>Gets or sets the custom color value applied to the Tooltip.</summary>
     [Parameter] public string? Color { get; set; }
+    /// <summary>Gets or sets whether the Tooltip is currently visible.</summary>
     [Parameter] public bool? Visible { get; set; }
+    /// <summary>Gets or sets the callback invoked when <see cref="Visible"/> changes.</summary>
     [Parameter] public EventCallback<bool> VisibleChanged { get; set; }
+    /// <summary>Gets or sets the child content rendered inside the Tooltip.</summary>
     [Parameter] public RenderFragment? ChildContent { get; set; }
 
     private bool IsOpen => Visible ?? _internalVisible;

@@ -4,9 +4,13 @@
 @code {
     [CascadingParameter] protected Tour? ParentTour { get; set; }
 
+    /// <summary>Gets or sets the title text displayed by the TourStep.</summary>
     [Parameter] public string Title { get; set; } = string.Empty;
+    /// <summary>Gets or sets the descriptive text displayed by the TourStep.</summary>
     [Parameter] public string? Description { get; set; }
+    /// <summary>Gets or sets the target selector for the TourStep.</summary>
     [Parameter] public string? TargetSelector { get; set; }
+    /// <summary>Gets or sets the browsing context target (for example, <c>_blank</c>) for links.</summary>
     [Parameter, Since("1.0.2")] public string? Target { get => TargetSelector; set => TargetSelector = value; }
 
     protected override void OnInitialized()

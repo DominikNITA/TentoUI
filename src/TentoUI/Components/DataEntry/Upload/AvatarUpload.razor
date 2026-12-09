@@ -63,15 +63,25 @@
     private double _zoom = 1.0;
     private int _rotation = 0;
 
+    /// <summary>Gets or sets the media or image source URL.</summary>
     [Parameter] public string? Src { get; set; }
+    /// <summary>Gets or sets the callback invoked when <see cref="Src"/> changes.</summary>
     [Parameter] public EventCallback<string?> SrcChanged { get; set; }
+    /// <summary>Gets or sets the alternative text description for accessibility.</summary>
     [Parameter] public string? Alt { get; set; }
+    /// <summary>Gets or sets the placeholder text shown when no value is entered.</summary>
     [Parameter] public string Placeholder { get; set; } = "Upload";
+    /// <summary>Gets or sets the geometric shape variant of the AvatarUpload.</summary>
     [Parameter] public AvatarShape Shape { get; set; } = AvatarShape.Circle;
+    /// <summary>Gets or sets the size variant of the AvatarUpload.</summary>
     [Parameter] public int Size { get; set; } = 96;
+    /// <summary>Gets or sets the accept for the AvatarUpload.</summary>
     [Parameter] public string Accept { get; set; } = "image/*";
+    /// <summary>Gets or sets the max file size for the AvatarUpload.</summary>
     [Parameter] public long MaxFileSize { get; set; } = 5 * 1024 * 1024;
+    /// <summary>Gets or sets whether to show crop controls in the AvatarUpload.</summary>
     [Parameter] public bool ShowCropControls { get; set; } = true;
+    /// <summary>Gets or sets whether user interaction with the AvatarUpload is disabled.</summary>
     [Parameter] public bool Disabled { get; set; }
 
     private string ComputedClass => new CssBuilder("inline-flex flex-col items-start gap-3")

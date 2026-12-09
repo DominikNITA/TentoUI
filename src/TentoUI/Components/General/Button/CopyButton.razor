@@ -5,7 +5,7 @@
 
 <button type="button"
         disabled="@Disabled"
-        aria-label="@(_copied ? CopiedLabel : CopyLabel)"
+        aria-label="@(_copied ? EffectiveCopiedLabel : EffectiveCopyLabel)"
         aria-live="polite"
         class="@ComputedClass"
         style="@Style"
@@ -16,7 +16,7 @@
         <Icon Name="@IconNames.Check" Size="@GetIconSize()" Class="text-emerald-500 shrink-0" />
         @if (ShowLabel)
         {
-            <span class="text-emerald-600 dark:text-emerald-400">@CopiedLabel</span>
+            <span class="text-emerald-600 dark:text-emerald-400">@EffectiveCopiedLabel</span>
         }
     }
     else
@@ -24,7 +24,7 @@
         <Icon Name="@IconNames.Copy" Size="@GetIconSize()" Class="shrink-0" />
         @if (ShowLabel)
         {
-            <span>@(ChildContent is null ? CopyLabel : "")</span>
+            <span>@(ChildContent is null ? EffectiveCopyLabel : "")</span>
             @ChildContent
         }
     }
@@ -39,12 +39,12 @@
     /// <summary>
     /// Accessible label and button text displayed before copying.
     /// </summary>
-    [Parameter] public string CopyLabel { get; set; } = "Copy";
+    [Parameter] public string? CopyLabel { get; set; }
 
     /// <summary>
     /// Accessible label and feedback text displayed after copying.
     /// </summary>
-    [Parameter] public string CopiedLabel { get; set; } = "Copied!";
+    [Parameter] public string? CopiedLabel { get; set; }
 
     /// <summary>
     /// Whether to display the text label alongside the copy icon.
@@ -82,6 +82,8 @@
     [Parameter] public RenderFragment? ChildContent { get; set; }
 
     private bool _copied;
+    private string EffectiveCopyLabel => CopyLabel ?? ConfigContext?.Locale?.CopyButton.CopyText ?? "Copy";
+    private string EffectiveCopiedLabel => CopiedLabel ?? ConfigContext?.Locale?.CopyButton.CopiedText ?? "Copied!";
 
     private int GetIconSize() => ResolvedSize(Size) switch
     {
@@ -130,7 +132,7 @@
             var size = ResolvedSize(Size);
             var typeClass = Type switch
             {
-                ButtonType.Primary => "bg-primary-500 text-white hover:bg-primary-600 shadow-sm",
+                ButtonType.Primary => "bg-primary-600 text-white hover:bg-primary-700 shadow-sm",
                 ButtonType.Dashed => "border border-dashed border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:border-primary-500 hover:text-primary-500",
                 ButtonType.Text => "bg-transparent text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800",
                 ButtonType.Link => "bg-transparent text-primary-500 hover:underline p-0",

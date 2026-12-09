@@ -33,7 +33,7 @@
                 }
                 @if (ShowCopyButton)
                 {
-                    <CopyButton Text="@(Code ?? string.Empty)" Size="ComponentSize.Small" Type="ButtonType.Text" Class="text-slate-300 hover:text-white" />
+                    <CopyButton Text="@(Code ?? string.Empty)" Size="ComponentSize.Small" Type="ButtonType.Text" Class="!text-slate-200 hover:!text-white hover:!bg-slate-800" />
                 }
             </div>
         </div>
@@ -59,7 +59,7 @@
                         <tr class="@rowClass">
                             @if (ShowLineNumbers)
                             {
-                                <td class="select-none text-right pr-4 pl-4 text-slate-500 w-10 align-top font-mono">@lineNumber</td>
+                                <td class="select-none text-right pr-4 pl-4 text-slate-400 w-10 align-top font-mono">@lineNumber</td>
                             }
                             <td class="pr-4 @(ShowLineNumbers ? "" : "pl-4") whitespace-pre font-mono">@RenderTokenizedLine(lines[i])</td>
                         </tr>
@@ -82,15 +82,25 @@
 
     private bool _isCollapsed;
 
+    /// <summary>Gets or sets the code for the CodeBlock.</summary>
     [Parameter] public string? Code { get; set; }
+    /// <summary>Gets or sets the language for the CodeBlock.</summary>
     [Parameter] public string? Language { get; set; } = "csharp";
+    /// <summary>Gets or sets the title text displayed by the CodeBlock.</summary>
     [Parameter] public string? Title { get; set; }
+    /// <summary>Gets or sets whether to show line numbers in the CodeBlock.</summary>
     [Parameter] public bool ShowLineNumbers { get; set; } = true;
+    /// <summary>Gets or sets the start line number for the CodeBlock.</summary>
     [Parameter] public int StartLineNumber { get; set; } = 1;
+    /// <summary>Gets or sets the highlight lines for the CodeBlock.</summary>
     [Parameter] public string? HighlightLines { get; set; }
+    /// <summary>Gets or sets whether to show copy button in the CodeBlock.</summary>
     [Parameter] public bool ShowCopyButton { get; set; } = true;
+    /// <summary>Gets or sets whether the CodeBlock can be collapsed by the user.</summary>
     [Parameter] public bool Collapsible { get; set; }
+    /// <summary>Gets or sets whether default collapsed is enabled in the CodeBlock.</summary>
     [Parameter] public bool DefaultCollapsed { get; set; }
+    /// <summary>Gets or sets the max height for the CodeBlock.</summary>
     [Parameter] public string? MaxHeight { get; set; }
 
     private string ComputedClass => new CssBuilder("rounded-xl border border-slate-800 overflow-hidden shadow-sm")
@@ -157,7 +167,7 @@
         if (trimmed.StartsWith("//") || trimmed.StartsWith("#"))
         {
             builder.OpenElement(0, "span");
-            builder.AddAttribute(1, "class", "text-slate-500 italic");
+            builder.AddAttribute(1, "class", "text-slate-400 italic");
             builder.AddContent(2, line);
             builder.CloseElement();
             return;

@@ -28,7 +28,8 @@
                        aria-controls="@($"{_listboxId}")"
                        aria-autocomplete="list"
                        value="@_searchQuery"
-                       placeholder="@Placeholder"
+                       placeholder="@EffectivePlaceholder"
+                       aria-label="@EffectivePlaceholder"
                        autofocus
                        class="tento-command-palette-input flex-1 bg-transparent text-sm text-slate-900 dark:text-slate-100 placeholder:text-slate-400 focus:outline-none"
                        @oninput="HandleSearchInput" />
@@ -56,8 +57,8 @@
                 }
                 @if (filtered.Count == 0)
                 {
-                    <div class="py-8 text-center text-xs text-slate-400 dark:text-slate-500">
-                        @EmptyText
+                    <div class="py-8 text-center text-xs text-slate-600 dark:text-slate-300">
+                        @EffectiveEmptyText
                     </div>
                 }
                 else
@@ -108,11 +109,11 @@
             </div>
 
             @* Footer Hints *@
-            <div class="px-4 py-2 border-t border-slate-100 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-900/60 flex items-center justify-between text-[11px] text-slate-400">
+            <div class="px-4 py-2 border-t border-slate-100 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-900/60 flex items-center justify-between text-[11px] text-slate-600 dark:text-slate-300">
                 <div class="flex items-center gap-3">
-                    <span><kbd class="font-mono font-semibold">↑↓</kbd> Navigate</span>
-                    <span><kbd class="font-mono font-semibold">↵</kbd> Select</span>
-                    <span><kbd class="font-mono font-semibold">Esc</kbd> Close</span>
+                    <span><kbd class="font-mono font-semibold">↑↓</kbd> @EffectiveNavigateHint</span>
+                    <span><kbd class="font-mono font-semibold">↵</kbd> @EffectiveSelectHint</span>
+                    <span><kbd class="font-mono font-semibold">Esc</kbd> @EffectiveCloseHint</span>
                 </div>
                 <span>@FilteredItems.Count command(s)</span>
             </div>
@@ -139,12 +140,12 @@
     /// <summary>
     /// Placeholder text displayed inside the search input.
     /// </summary>
-    [Parameter] public string Placeholder { get; set; } = "Type a command or search...";
+    [Parameter] public string? Placeholder { get; set; }
 
     /// <summary>
     /// Text displayed when no command matches the search query.
     /// </summary>
-    [Parameter] public string EmptyText { get; set; } = "No matching commands found.";
+    [Parameter] public string? EmptyText { get; set; }
 
     /// <summary>
     /// Accessible label for the command palette dialog.
@@ -160,6 +161,12 @@
     /// Whether clicking the backdrop closes the command palette.
     /// </summary>
     [Parameter] public bool MaskClosable { get; set; } = true;
+
+    private string EffectivePlaceholder => Placeholder ?? ConfigContext?.Locale?.CommandPalette.Placeholder ?? "Type a command or search...";
+    private string EffectiveEmptyText => EmptyText ?? ConfigContext?.Locale?.CommandPalette.EmptyText ?? "No matching commands found.";
+    private string EffectiveNavigateHint => ConfigContext?.Locale?.CommandPalette.NavigateHint ?? "Navigate";
+    private string EffectiveSelectHint => ConfigContext?.Locale?.CommandPalette.SelectHint ?? "Select";
+    private string EffectiveCloseHint => ConfigContext?.Locale?.CommandPalette.CloseHint ?? "Close";
 
     private readonly string _listboxId = $"tento-cmd-listbox-{Guid.NewGuid():N}";
     private string _searchQuery = string.Empty;

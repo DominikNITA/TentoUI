@@ -46,10 +46,16 @@
         </div>
     }
 
-    <div class="overflow-x-auto @( !string.IsNullOrWhiteSpace(ScrollHeight) || Virtualize ? "overflow-y-auto" : "" )"
+    @{
+        var isScrollable = !string.IsNullOrWhiteSpace(ScrollHeight) || Virtualize;
+    }
+    <div class="overflow-x-auto @(isScrollable ? "overflow-y-auto focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary-500" : "")"
+         tabindex="@(isScrollable ? 0 : (int?)null)"
+         role="@(isScrollable ? "region" : null)"
+         aria-label="@(isScrollable ? "Scrollable data table" : null)"
          style="@ComputeScrollViewportStyle()">
         <table class="min-w-full divide-y divide-[var(--tento-table-border,var(--tento-border-base,#e2e8f0))] text-sm text-left">
-            <thead class="bg-[var(--tento-table-header-bg,var(--tento-bg-subtle,#f8fafc))] text-xs font-medium text-[var(--tento-table-header-text,var(--tento-text-muted,#64748b))] uppercase tracking-wider @( !string.IsNullOrWhiteSpace(ScrollHeight) || Virtualize ? "sticky top-0 z-20" : "" )">
+            <thead class="bg-[var(--tento-table-header-bg,var(--tento-bg-subtle,#f8fafc))] text-xs font-medium text-[var(--tento-table-header-text,#475569)] dark:text-[var(--tento-table-header-text,#cbd5e1)] uppercase tracking-wider @( !string.IsNullOrWhiteSpace(ScrollHeight) || Virtualize ? "sticky top-0 z-20" : "" )">
                 <tr>
                     @if (ExpandedRowTemplate != null)
                     {
@@ -398,7 +404,7 @@
 
     private RenderFragment RenderPaginationBar() => __builder =>
     {
-        <span class="text-xs text-slate-500">
+        <span class="text-xs text-slate-600 dark:text-slate-300">
             @EffectiveTotalText
         </span>
 
@@ -449,7 +455,7 @@
 
             @if (ShowQuickJumper)
             {
-                <div class="tento-pagination-jumper inline-flex items-center gap-1 text-xs text-slate-500">
+                <div class="tento-pagination-jumper inline-flex items-center gap-1 text-xs text-slate-600 dark:text-slate-300">
                     <span>@EffectiveJumpToText</span>
                     <input type="number"
                            min="1"

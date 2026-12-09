@@ -75,7 +75,7 @@ public class A11yContractTests : BunitContext
             }));
 
         var markup = cut.Markup;
-        markup.Should().Contain("aria-haspopup=\"true\"");
+        markup.Should().Contain("aria-haspopup=\"menu\"");
         markup.Should().Contain("aria-expanded");
     }
 
@@ -135,7 +135,8 @@ public class A11yContractTests : BunitContext
 
         var markup = cut.Markup;
         markup.Should().Contain("type=\"checkbox\"");
-        markup.Should().Contain("aria-checked");
+        markup.Should().Contain("checked");
+        markup.Should().NotContain("aria-checked");
     }
 
     [Fact]

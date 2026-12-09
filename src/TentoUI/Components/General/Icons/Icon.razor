@@ -13,24 +13,33 @@
      stroke-linejoin="round"
      class="@ComputedClass"
      style="@ComputedStyle"
+     data-icon="@Name"
      role="@(AriaLabel != null ? "img" : null)"
      aria-label="@AriaLabel"
      aria-hidden="@(AriaLabel == null ? "true" : null)"
      @onclick="OnClick"
      @attributes="AdditionalAttributes">
-    <path data-name="@Name" d="" class="hidden" />
     @((MarkupString)SvgPathContent)
 </svg>
 
 @code {
+    /// <summary>Gets or sets the name identifier for the Icon.</summary>
     [Parameter] public string Name { get; set; } = string.Empty;
+    /// <summary>Gets or sets the size variant of the Icon.</summary>
     [Parameter] public object Size { get; set; } = 16;
+    /// <summary>Gets or sets the custom color value applied to the Icon.</summary>
     [Parameter] public string? Color { get; set; }
+    /// <summary>Gets or sets whether spin is enabled in the Icon.</summary>
     [Parameter] public bool Spin { get; set; }
+    /// <summary>Gets or sets the spin speed for the Icon.</summary>
     [Parameter, Since("1.0.1")] public IconSpinSpeed SpinSpeed { get; set; } = IconSpinSpeed.Normal;
+    /// <summary>Gets or sets the spin duration for the Icon.</summary>
     [Parameter, Since("1.0.1")] public string? SpinDuration { get; set; }
+    /// <summary>Gets or sets the rotate for the Icon.</summary>
     [Parameter] public double Rotate { get; set; }
+    /// <summary>Gets or sets the accessible ARIA label for the Icon.</summary>
     [Parameter] public string? AriaLabel { get; set; }
+    /// <summary>Gets or sets the event callback invoked on click in the Icon.</summary>
     [Parameter] public EventCallback<MouseEventArgs> OnClick { get; set; }
 
     private string RenderSize => Size?.ToString() ?? "16";

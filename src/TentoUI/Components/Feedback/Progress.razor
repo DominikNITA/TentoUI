@@ -61,14 +61,23 @@
 </div>
 
 @code {
+    /// <summary>Gets or sets the percent for the Progress.</summary>
     [Parameter] public int Percent { get; set; }
+    /// <summary>Gets or sets the accessible ARIA label for the Progress.</summary>
     [Parameter] public string? AriaLabel { get; set; }
+    /// <summary>Gets or sets the visual style variant of the Progress.</summary>
     [Parameter] public ProgressType Type { get; set; } = ProgressType.Line;
+    /// <summary>Gets or sets the semantic status state of the Progress.</summary>
     [Parameter] public ProgressStatus? Status { get; set; }
+    /// <summary>Gets or sets whether to show info in the Progress.</summary>
     [Parameter] public bool ShowInfo { get; set; } = true;
+    /// <summary>Gets or sets the stroke color for the Progress.</summary>
     [Parameter] public string? StrokeColor { get; set; }
+    /// <summary>Gets or sets the circle size for the Progress.</summary>
     [Parameter] public int CircleSize { get; set; } = 96;
+    /// <summary>Gets or sets the size variant of the Progress.</summary>
     [Parameter] public ComponentSize? Size { get; set; }
+    /// <summary>Gets or sets the display format string used by the Progress.</summary>
     [Parameter] public Func<int, string>? Format { get; set; }
 
     private int ClampedPercent => Math.Clamp(Percent, 0, 100);

@@ -68,16 +68,27 @@
 @code {
     [Inject] private IServiceProvider? ServiceProvider { get; set; }
 
+    /// <summary>Gets or sets the visual style variant of the Paragraph.</summary>
     [Parameter] public TypographyType Type { get; set; } = TypographyType.Default;
+    /// <summary>Gets or sets whether ellipsis is enabled in the Paragraph.</summary>
     [Parameter] public bool Ellipsis { get; set; }
+    /// <summary>Gets or sets the number of visible text rows.</summary>
     [Parameter] public int Rows { get; set; } = 1;
+    /// <summary>Gets or sets whether strong is enabled in the Paragraph.</summary>
     [Parameter] public bool Strong { get; set; }
+    /// <summary>Gets or sets whether copyable is enabled in the Paragraph.</summary>
     [Parameter, Since("1.0.0")] public bool Copyable { get; set; }
+    /// <summary>Gets or sets the copy text for the Paragraph.</summary>
     [Parameter, Since("1.0.0")] public string? CopyText { get; set; }
+    /// <summary>Gets or sets the event callback invoked on copy in the Paragraph.</summary>
     [Parameter, Since("1.0.0")] public EventCallback<string> OnCopy { get; set; }
+    /// <summary>Gets or sets whether editable is enabled in the Paragraph.</summary>
     [Parameter, Since("1.0.0")] public bool Editable { get; set; }
+    /// <summary>Gets or sets the edit text for the Paragraph.</summary>
     [Parameter, Since("1.0.0")] public string? EditText { get; set; }
+    /// <summary>Gets or sets the callback invoked when <see cref="EditText"/> changes.</summary>
     [Parameter, Since("1.0.0")] public EventCallback<string> EditTextChanged { get; set; }
+    /// <summary>Gets or sets the child content rendered inside the Paragraph.</summary>
     [Parameter] public RenderFragment? ChildContent { get; set; }
 
     private bool _copied;

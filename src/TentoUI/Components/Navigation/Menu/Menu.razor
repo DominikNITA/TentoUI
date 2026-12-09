@@ -12,14 +12,23 @@
 </CascadingValue>
 
 @code {
+    /// <summary>Gets or sets the display or interaction mode of the Menu.</summary>
     [Parameter] public MenuMode Mode { get; set; } = MenuMode.Inline;
+    /// <summary>Gets or sets the visual theme applied to the Menu.</summary>
     [Parameter] public MenuTheme Theme { get; set; } = MenuTheme.Light;
+    /// <summary>Gets or sets the selected key for the Menu.</summary>
     [Parameter] public string? SelectedKey { get; set; }
+    /// <summary>Gets or sets the callback invoked when <see cref="SelectedKey"/> changes.</summary>
     [Parameter] public EventCallback<string> SelectedKeyChanged { get; set; }
+    /// <summary>Gets or sets the open keys for the Menu.</summary>
     [Parameter] public System.Collections.Generic.List<string> OpenKeys { get; set; } = new();
+    /// <summary>Gets or sets the callback invoked when <see cref="OpenKeys"/> changes.</summary>
     [Parameter] public EventCallback<System.Collections.Generic.List<string>> OpenKeysChanged { get; set; }
+    /// <summary>Gets or sets whether the Menu is currently collapsed.</summary>
     [Parameter] public bool Collapsed { get; set; }
+    /// <summary>Gets or sets the event callback invoked on select in the Menu.</summary>
     [Parameter] public EventCallback<MenuSelectEventArgs> OnSelect { get; set; }
+    /// <summary>Gets or sets the child content rendered inside the Menu.</summary>
     [Parameter] public RenderFragment? ChildContent { get; set; }
 
     private readonly MenuContext _menuContext = new();

@@ -30,8 +30,8 @@
                 <Icon Name="@IconNames.Copy" Size="12" /> Copy Command
             </button>
         </div>
-        <p class="text-xs text-slate-500 dark:text-slate-400">
-            TentoUI ships with built-in AI skills (<code class="font-mono">SKILL.md</code>) for Tailwind setup and component usage. Run this MSBuild target in your project to extract them into your local <code class="font-mono">.skills/</code> directory:
+        <p class="text-xs text-slate-600 dark:text-slate-300">
+            TentoUI ships with 3 built-in AI skills (<code class="font-mono">tentoui-components</code>, <code class="font-mono">tentoui-tailwind-setup</code>, and <code class="font-mono">tentoui-design-system</code>). Run this MSBuild target in your project to extract them into your local <code class="font-mono">.skills/</code> directory:
         </p>
         <div class="p-3.5 rounded-lg bg-slate-950 text-slate-200 font-mono text-xs overflow-x-auto">
             <code>dotnet msbuild -t:TentoUIInstallSkills</code>
@@ -96,18 +96,19 @@
 
         1. Framework & Imports:
            - In _Imports.razor: Ensure '@using TentoUI' and '@using TentoUI.Configuration' are present.
-           - Do not use 'Microsoft.AspNetCore.Components.Forms.InputNumber' or 'System.Collections.Generic.List' blindly without namespace disambiguation, as TentoUI provides <TentoUI.InputNumber> and <TentoUI.List>.
+           - Use <NumberInput TValue="decimal?" /> (instead of <InputNumber>) to avoid colliding with Microsoft.AspNetCore.Components.Forms.InputNumber, and use <ListView TItem="..." /> for list views.
 
         2. Styling & Layout:
            - TentoUI is styled with Tailwind CSS v4. Never inject Bootstrap CSS into TentoUI projects.
            - All brand theming is driven by CSS variables (--tento-primary-500, etc.) or <TentoConfigProvider Theme="@theme">.
            - Do not hardcode raw hex codes into component class attributes; use semantic classes (e.g. text-primary-600, bg-slate-50 dark:bg-slate-900).
+           - TentoUI auto-imports tentoui.js as an ES module on demand; if you manually add a script tag, you MUST include type="module".
 
         3. Component Syntax:
-           - Buttons: <Button Type="ButtonType.Primary" Size="ComponentSize.Middle">Label</Button>
-           - Icons: <Icon Name="@IconNames.Check" Size="16" />. When passing icon to Button or Menu, use child markup: <Icon><TentoUI.Icon Name="@IconNames.Home" Size="14" /></Icon>.
+           - Buttons: <Button Type="ButtonType.Primary" Size="ComponentSize.Middle" IconName="@IconNames.Check">Label</Button> (or use <IconTemplate> for custom icon markup; <Icon> child slot is for MenuItem).
+           - Icons: <Icon Name="@IconNames.Check" Size="16" />.
            - Feedback hosts: Ensure <ModalHost />, <NotificationHost />, and <MessageHost /> are in MainLayout.razor.
-           - Modals: Use IModalService.OpenAsync<TComponent>(title, parameters) or declarative <Modal IsVisible="@_open" Title="Title">...</Modal>.
+           - Modals: Use IModalService.ShowAsync<TComponent>(title, parameters) for custom component dialogs, IModalService.ConfirmAsync(...) for confirmations, or declarative <Modal @bind-Visible="_open" Title="Title">...</Modal>.
         """;
 
     private async Task CopyTextAsync(string text)

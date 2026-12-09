@@ -5,10 +5,15 @@
 @code {
     [CascadingParameter] protected Segmented<TValue>? ParentSegmented { get; set; }
 
+    /// <summary>Gets or sets the current value bound to the SegmentedItem.</summary>
     [Parameter] public TValue Value { get; set; } = default!;
+    /// <summary>Gets or sets the display label associated with the SegmentedItem.</summary>
     [Parameter] public string? Label { get; set; }
+    /// <summary>Gets or sets the icon rendered within the SegmentedItem.</summary>
     [Parameter] public string? Icon { get; set; }
+    /// <summary>Gets or sets whether user interaction with the SegmentedItem is disabled.</summary>
     [Parameter] public bool Disabled { get; set; }
+    /// <summary>Gets or sets the child content rendered inside the SegmentedItem.</summary>
     [Parameter] public RenderFragment? ChildContent { get; set; }
 
     private TValue? _prevValue;

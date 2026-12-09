@@ -3,6 +3,7 @@
 
 @code {
     [CascadingParameter] protected Carousel? ParentCarousel { get; set; }
+    /// <summary>Gets or sets the child content rendered inside the CarouselPanel.</summary>
     [Parameter] public RenderFragment? ChildContent { get; set; }
 
     protected override void OnInitialized()

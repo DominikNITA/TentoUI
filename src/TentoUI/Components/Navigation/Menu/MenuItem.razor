@@ -2,24 +2,17 @@
 @inherits TentoComponentBase
 @implements IDisposable
 
-<div class="@ComputedClass"
-     role="menuitem"
-     data-key="@Key"
-     data-selected="@(IsSelected ? "true" : "false")"
-     tabindex="@(IsSelected ? 0 : -1)"
-     aria-current="@(IsSelected ? "page" : null)"
-     aria-disabled="@(Disabled ? "true" : null)"
-     style="@Style"
-     @onclick="HandleClickAsync"
-     @onkeydown="HandleKeyDownAsync"
-     @attributes="AdditionalAttributes">
+<div class="@ComputedClass" role="menuitem" data-key="@Key" data-selected="@(IsSelected ? "true" : "false")"
+     tabindex="@(IsSelected ? 0 : -1)" aria-current="@(IsSelected ? "page" : null)"
+     aria-disabled="@(Disabled ? "true" : null)" style="@Style" @onclick="HandleClickAsync"
+     @onkeydown="HandleKeyDownAsync" @attributes="AdditionalAttributes">
     @if (!string.IsNullOrEmpty(Href))
     {
         <a href="@(Disabled ? null : Href)" class="flex items-center gap-2 w-full h-full text-inherit">
-            @if (EffectiveIcon != null)
-            {
-                <span class="inline-flex items-center">@EffectiveIcon</span>
-            }
+                @if (EffectiveIcon != null)
+                {
+                    <span class="inline-flex items-center">@EffectiveIcon</span>
+                }
             @if (!(MenuContext?.Collapsed ?? false) || MenuContext?.Mode == MenuMode.Horizontal)
             {
                 <span class="flex-1 truncate">
@@ -38,10 +31,10 @@
     else
     {
         <div class="flex items-center gap-2 w-full">
-            @if (EffectiveIcon != null)
-            {
-                <span class="inline-flex items-center">@EffectiveIcon</span>
-            }
+                @if (EffectiveIcon != null)
+                {
+                    <span class="inline-flex items-center">@EffectiveIcon</span>
+                }
             @if (!(MenuContext?.Collapsed ?? false) || MenuContext?.Mode == MenuMode.Horizontal)
             {
                 <span class="flex-1 truncate">

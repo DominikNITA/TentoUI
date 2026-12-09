@@ -6,9 +6,7 @@
 @implements IDisposable
 @implements IAsyncDisposable
 
-<aside class="@ComputedClass"
-       style="@ComputedStyle"
-       data-collapsed="@(Collapsed ? "true" : "false")"
+<aside class="@ComputedClass" style="@ComputedStyle" data-collapsed="@(Collapsed ? "true" : "false")"
        data-breakpoint="@(Breakpoint != Breakpoint.None ? Breakpoint.ToString().ToLowerInvariant() : null)"
        @attributes="AdditionalAttributes">
     <div class="flex-1 overflow-y-auto overflow-x-hidden min-h-0">
@@ -17,8 +15,7 @@
 
     @if (Collapsible && Trigger == null)
     {
-        <button type="button"
-                aria-expanded="@(Collapsed ? "false" : "true")"
+        <button type="button" aria-expanded="@(Collapsed ? "false" : "true")"
                 aria-label="@(Collapsed ? "Expand sidebar" : "Collapse sidebar")"
                 class="tento-sider-trigger w-full h-12 flex items-center justify-center cursor-pointer hover:bg-black/10 dark:hover:bg-white/10 transition-colors border-t border-slate-700/50 select-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary-500"
                 @onclick="ToggleCollapse">
@@ -34,8 +31,7 @@
     }
     else if (Collapsible && Trigger != null)
     {
-        <button type="button"
-                aria-expanded="@(Collapsed ? "false" : "true")"
+        <button type="button" aria-expanded="@(Collapsed ? "false" : "true")"
                 aria-label="@(Collapsed ? "Expand sidebar" : "Collapse sidebar")"
                 class="tento-sider-trigger w-full text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary-500"
                 @onclick="ToggleCollapse">

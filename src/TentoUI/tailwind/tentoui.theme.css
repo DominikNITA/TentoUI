@@ -266,6 +266,62 @@
   }
 }
 
+/* 24-Column Responsive Grid (Row & Col) — CSS-variable driven with exact pixel gutters and breakpoint cascade */
+.tento-row {
+  display: flex;
+  flex-wrap: wrap;
+  margin-inline: calc(var(--tento-row-gutter-x, 0px) / -2);
+  row-gap: var(--tento-row-gutter-y, 0px);
+}
+
+.tento-row.flex-nowrap {
+  flex-wrap: nowrap;
+}
+
+.tento-col {
+  box-sizing: border-box;
+  flex: 0 0 auto;
+  min-width: 0;
+  padding-inline: calc(var(--tento-row-gutter-x, 0px) / 2);
+  width: calc(100% * var(--tento-col-span, 24) / 24);
+  margin-inline-start: calc(100% * var(--tento-col-offset, 0) / 24);
+}
+
+@media (min-width: 576px) {
+  .tento-col {
+    width: calc(100% * var(--tento-col-sm, var(--tento-col-span, 24)) / 24);
+    margin-inline-start: calc(100% * var(--tento-col-offset-sm, var(--tento-col-offset, 0)) / 24);
+  }
+}
+
+@media (min-width: 768px) {
+  .tento-col {
+    width: calc(100% * var(--tento-col-md, var(--tento-col-sm, var(--tento-col-span, 24))) / 24);
+    margin-inline-start: calc(100% * var(--tento-col-offset-md, var(--tento-col-offset-sm, var(--tento-col-offset, 0))) / 24);
+  }
+}
+
+@media (min-width: 992px) {
+  .tento-col {
+    width: calc(100% * var(--tento-col-lg, var(--tento-col-md, var(--tento-col-sm, var(--tento-col-span, 24)))) / 24);
+    margin-inline-start: calc(100% * var(--tento-col-offset-lg, var(--tento-col-offset-md, var(--tento-col-offset-sm, var(--tento-col-offset, 0)))) / 24);
+  }
+}
+
+@media (min-width: 1200px) {
+  .tento-col {
+    width: calc(100% * var(--tento-col-xl, var(--tento-col-lg, var(--tento-col-md, var(--tento-col-sm, var(--tento-col-span, 24))))) / 24);
+    margin-inline-start: calc(100% * var(--tento-col-offset-xl, var(--tento-col-offset-lg, var(--tento-col-offset-md, var(--tento-col-offset-sm, var(--tento-col-offset, 0))))) / 24);
+  }
+}
+
+@media (min-width: 1600px) {
+  .tento-col {
+    width: calc(100% * var(--tento-col-xxl, var(--tento-col-xl, var(--tento-col-lg, var(--tento-col-md, var(--tento-col-sm, var(--tento-col-span, 24)))))) / 24);
+    margin-inline-start: calc(100% * var(--tento-col-offset-xxl, var(--tento-col-offset-xl, var(--tento-col-offset-lg, var(--tento-col-offset-md, var(--tento-col-offset-sm, var(--tento-col-offset, 0)))))) / 24);
+  }
+}
+
 /* Restore pointer cursor on enabled buttons after Tailwind v4 Preflight */
 @layer base {
   button:not(:disabled),

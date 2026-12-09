@@ -1,21 +1,14 @@
 @namespace TentoUI
 @inherits TentoComponentBase
 
-<div class="@ComputedClass"
-     role="none"
-     style="@Style"
-     @attributes="AdditionalAttributes">
-    <button type="button"
-            role="menuitem"
-            aria-haspopup="menu"
-            aria-expanded="@(IsOpen ? "true" : "false")"
-            class="@ComputedTitleClass"
-            @onclick="ToggleOpen">
+<div class="@ComputedClass" role="none" style="@Style" @attributes="AdditionalAttributes">
+    <button type="button" role="menuitem" aria-haspopup="menu" aria-expanded="@(IsOpen ? "true" : "false")"
+            class="@ComputedTitleClass" @onclick="ToggleOpen">
         <div class="flex items-center gap-2">
-            @if (EffectiveIcon != null)
-            {
-                <span class="inline-flex items-center">@EffectiveIcon</span>
-            }
+                @if (EffectiveIcon != null)
+                {
+                    <span class="inline-flex items-center">@EffectiveIcon</span>
+                }
             <span>
                 @if (TitleTemplate != null)
                 {
@@ -27,7 +20,8 @@
                 }
             </span>
         </div>
-        <Icon Name="@IconNames.ChevronDown" Size="14" Class="@($"transition-transform duration-200 {(IsOpen ? "rotate-180" : "")}")" />
+        <Icon Name="@IconNames.ChevronDown" Size="14"
+              Class="@($"transition-transform duration-200 {(IsOpen ? "rotate-180" : "")}")" />
     </button>
 
     @if (IsOpen)

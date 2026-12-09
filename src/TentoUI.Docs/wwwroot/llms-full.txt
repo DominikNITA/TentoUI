@@ -7,7 +7,7 @@
 ## Overview
 - Framework: .NET 10 Blazor (InteractiveServer, InteractiveWebAssembly, InteractiveAuto)
 - Styling: Tailwind CSS v4 CSS-first engine with `@theme` bridge and design tokens (`--tento-*`)
-- Component Catalog: 150 components (General, Layout, Navigation, Data Entry, Data Display, Feedback, Configuration)
+- Component Catalog: 152 components (General, Layout, Navigation, Data Entry, Data Display, Feedback, Configuration)
 - Full LLM Reference: `/llms-full.txt`
 - Version Manifest: `/versions.json`
 
@@ -62,10 +62,10 @@ dotnet msbuild -t:TentoUIInstallSkills
 ```
 This unpacks all 3 skills (`tentoui-components`, `tentoui-tailwind-setup`, `tentoui-design-system`) for AI agents.
 
-## Complete Exported Component Catalog (150 Components)
+## Complete Exported Component Catalog (152 Components)
 - **Configuration & Theming** (2): TentoConfigProvider, TentoLocale
-- **General** (13): BackTop, Button, CopyButton, Divider, FloatButton, FloatButtonGroup, HotkeyListener, Icon, Kbd, Link, Paragraph, Text, Title
-- **Layout** (13): Col, Content, Flex, Footer, Header, Layout, Masonry, Row, Sider, Space, SpaceCompact, Splitter, SplitterPanel
+- **General** (14): BackTop, Button, CopyButton, Divider, FloatButton, FloatButtonGroup, HotkeyListener, Icon, Kbd, Link, Paragraph, Text, Title, TypographyLink
+- **Layout** (14): Col, Content, Flex, Footer, GridCol, Header, Layout, Masonry, Row, Sider, Space, SpaceCompact, Splitter, SplitterPanel
 - **Navigation** (19): Affix, Anchor, AnchorLink, Breadcrumb, BreadcrumbItem, CommandPalette, ContextMenu, Dropdown, Menu, MenuDivider, MenuGroup, MenuItem, PageHeader, Pagination, Step, Steps, SubMenu, TabPane, Tabs
 - **DataEntry** (40): AutoComplete, AvatarUpload, Cascader, Checkbox, CheckboxGroup, ColorPicker, CronBuilder, DatePicker, DateRangePicker, FileDropzone, FilterBuilder, Form, FormItem, FormWizard, Input, InputNumber, InputOTP, MarkdownEditor, Mentions, NumberInput, OTPInput, Radio, RadioGroup, Rate, SearchInput, Select, SelectOption, SignaturePad, SimpleSelect, Slider, StepperForm, StepperFormStep, Switch, TextArea, TimePicker, TimeRangePicker, Transfer, TreeSelect, Upload, WizardStep
 - **DataDisplay** (49): AudioPlayer, Avatar, AvatarGroup, Badge, BadgeRibbon, Calendar, Card, CardGrid, CardMeta, Carousel, CarouselPanel, ChatBubble, CheckableTag, CodeBlock, Collapse, CollapsePanel, Column, DataGridVirtual, Descriptions, DescriptionsItem, DiffViewer, Empty, Gauge, Image, ImagePreviewGroup, KanbanBoard, ListItem, ListItemMeta, ListView, MeterGroup, Popover, PromptInput, PropertyColumn, QRCode, Segmented, SegmentedItem, Sparkline, Statistic, StatisticCountdown, Table, TableColumn, Tag, TemplateColumn, Timeline, TimelineItem, Tree, TreeNode, Voiceform, Watermark
@@ -134,14 +134,14 @@ Authoritative guide for building, styling, extending, and theme-customizing Tent
 - `Button`: Primary, Default, Dashed, Text, Link variants; `Danger`, `Loading`, `Disabled`, `Size`, `Shape`, `IconName` (or child `<Icon Name="..." />`), `IconTemplate`, `HtmlType`.
 - `CopyButton`: One-click clipboard copy button with `Text`, `CopyLabel`, `CopiedLabel`, `ShowLabel`, `Type`, `Size`, transient checkmark feedback, and `OnCopy` callback.
 - `FloatButton`, `FloatButtonGroup`, `BackTop`: Corner floating action button (FAB) supporting shapes (`Circle`, `Square`), types (`Default`, `Primary`), tooltips, badges, stacked groups, and smooth window scroll-to-top.
-- `Typography`: `Title` (Level 1-5), `Text` (Type: Secondary, Success, Warning, Danger, Disabled, Mark, Code, Keyboard, Italic, Strong, `Copyable`, `Editable`), `Paragraph` (`Ellipsis`, `Rows`, `Copyable`, `Editable`), `Link`.
-- `Icon`: Embedded Lucide SVGs via `IconNames`, scalable `Size`, color inheritance, `Spin` rotation, accessible `AriaLabel`.
+- `Typography`: `Title` (Level 1-5), `Text` (Type: Secondary, Success, Warning, Danger, Disabled, Mark, Code, Keyboard, Italic, Strong, `Copyable`, `Editable`), `Paragraph` (`Ellipsis`, `Rows`, `Copyable`, `Editable`), `Link` (`TypographyLink` collision-free alias for `@if`/`@foreach` blocks on .NET 10/11 SDKs).
+- `Icon`: Full ~2,506 official Lucide SVGs via `IconNames` (two-tier fast inline core + lazy compressed embedded pack), scalable `Size`, color inheritance, `Spin` rotation, accessible `AriaLabel`.
 - `Kbd` & `HotkeyListener`: Tactile keyboard shortcut badges (`<Kbd Keys="Ctrl+Shift+P" />`) and focusable keyboard shortcut listeners (`<HotkeyListener Shortcut="Ctrl+K" OnTrigger="..." />`).
 - `Divider`: Horizontal or Vertical, optional title text with `Orientation` (Left, Center, Right), dashed style.
 - `Flex`: Declarative flexbox container supporting `Vertical`, `Wrap` (`NoWrap`, `Wrap`, `WrapReverse`), `Justify`, `Align`, `Gap` (`None`, `Small`, `Middle`, `Large`), and custom `GapSize`.
 - `Splitter` & `SplitterPanel`: Resizable horizontal/vertical split panes with keyboard arrow adjustments, `Min`/`Max` bounds, and `Collapsible` toggle.
 - `Layout`, `Header`, `Sider`, `Content`, `Footer`: Flexbox responsive layout with collapsible sidebar, trigger, and `Breakpoint` (`Xs`–`Xxl`) responsive listener (`OnBreakpoint`, `CollapsedWidth="0"`).
-- `Row` & `Col`: 24-column grid system with `Gutter` (horizontal/vertical tuple), `Justify`, `Align`, and responsive span breakpoints (`Xs`, `Sm`, `Md`, `Lg`, `Xl`, `Xxl`).
+- `Row` & `Col` (`GridCol`): 24-column responsive CSS-variable grid system with exact pixel `Gutter` (`int`, `"20"`, `"16,24"`, or `(16, 24)` tuple), `Justify`, `Align`, and responsive span breakpoints (`Xs`, `Sm`, `Md`, `Lg`, `Xl`, `Xxl`). Use `GridCol` inside `@if`/`@foreach` blocks on .NET 10/11 SDKs to avoid the HTML5 `<col>` void-element `RZ1042` compiler collision.
 - `Space` & `SpaceCompact`: Horizontal/vertical spacing (`Space`) and joined border/radius-collapsed control groups (`SpaceCompact`).
 - `Masonry`: Responsive multi-column masonry layout container.
 - `TentoConfigProvider` & `TentoLocale`: Global theme/dark-mode/density/direction provider and cascading localization (`TentoLocale.EnUS`, `DeDE`, `FrFR`, `EsES`, `PlPL`, `FromCulture`, `TentoLocaleOptions.FromStringLocalizer`).
@@ -223,7 +223,7 @@ Authoritative guide for building, styling, extending, and theme-customizing Tent
 
 ### 5. Feedback
 - `Modal`: Accessible dialog, focus trap, escape key dismiss, backdrop click toggle, header, footer, `ConfirmLoading`.
-- `IModalService`: Programmatic confirm dialogs (`modalService.ConfirmAsync(new ModalConfirmOptions { Title = "...", Content = "..." })`) and dynamic component dialog hosting (`modalService.ShowAsync<TComponent>(options, parameters)` or `modalService.ShowAsync<TComponent, TResult>(options, parameters)` with cascading `TentoModalReference`).
+- `IModalService`: Programmatic confirm dialogs (`modalService.ConfirmAsync(new ModalConfirmOptions { Title = "...", Content = "..." })`) and dynamic component dialog hosting (`modalService.ShowAsync<TComponent>(title, parameters, options)` or `modalService.ShowAsync<TComponent, TResult>(title, parameters, options)` with cascading `TentoModalReference`).
 - `Drawer`: Slide-over panel from `Right`, `Left`, `Top`, or `Bottom` with mask backdrop, header, body, and footer slots.
 - `Alert`: Alert banners (`Success`, `Info`, `Warning`, `Error`), description, icon, closable with `OnClose`.
 - `IMessageService`: Floating toast feedback: `messageService.Success("Saved successfully")`, `messageService.Error("Failed")`.

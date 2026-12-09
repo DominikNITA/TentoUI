@@ -9,49 +9,33 @@
 @if (Open)
 {
     <div class="tento-command-palette-root fixed inset-0 z-50 flex items-start justify-center pt-[12vh] px-4 bg-black/50 backdrop-blur-xs"
-         role="dialog"
-         aria-modal="true"
-         aria-label="@AriaLabel"
-         @onclick="HandleBackdropClickAsync"
+         role="dialog" aria-modal="true" aria-label="@AriaLabel" @onclick="HandleBackdropClickAsync"
          @onkeydown="HandleKeyDownAsync">
-        <div class="@ComputedClass"
-             style="@Style"
-             @onclick:stopPropagation="true"
-             @attributes="AdditionalAttributes">
+        <div class="@ComputedClass" style="@Style" @onclick:stopPropagation="true" @attributes="AdditionalAttributes">
             @* Search Input Bar *@
             <div class="flex items-center gap-3 px-4 py-3 border-b border-slate-200 dark:border-slate-800">
                 <Icon Name="@IconNames.Search" Size="16" Class="text-slate-400 shrink-0" />
-                <input @ref="_inputRef"
-                       type="text"
-                       role="combobox"
-                       aria-expanded="true"
-                       aria-controls="@($"{_listboxId}")"
-                       aria-autocomplete="list"
-                       value="@_searchQuery"
-                       placeholder="@EffectivePlaceholder"
-                       aria-label="@EffectivePlaceholder"
-                       autofocus
+                <input @ref="_inputRef" type="text" role="combobox" aria-expanded="true" aria-controls="@($"{_listboxId}")"
+                       aria-autocomplete="list" value="@_searchQuery" placeholder="@EffectivePlaceholder"
+                       aria-label="@EffectivePlaceholder" autofocus
                        class="tento-command-palette-input flex-1 bg-transparent text-sm text-slate-900 dark:text-slate-100 placeholder:text-slate-400 focus:outline-none"
                        @oninput="HandleSearchInput" />
                 @if (!string.IsNullOrEmpty(_searchQuery))
                 {
-                    <button type="button"
-                            aria-label="Clear search"
+                    <button type="button" aria-label="Clear search"
                             class="p-1 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 rounded"
                             @onclick="ClearSearch">
                         <Icon Name="@IconNames.X" Size="14" />
                     </button>
                 }
-                <kbd class="px-1.5 py-0.5 text-[10px] font-mono font-semibold text-slate-400 bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded">
+                <kbd
+                    class="px-1.5 py-0.5 text-[10px] font-mono font-semibold text-slate-400 bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded">
                     ESC
                 </kbd>
             </div>
 
             @* Results Listbox *@
-            <div id="@_listboxId"
-                 role="listbox"
-                 aria-label="Commands"
-                 class="max-h-80 overflow-y-auto p-2 space-y-3">
+            <div id="@_listboxId" role="listbox" aria-label="Commands" class="max-h-80 overflow-y-auto p-2 space-y-3">
                 @{
                     var filtered = FilteredItems;
                 }
@@ -67,25 +51,23 @@
                     foreach (var group in filtered.GroupBy(i => i.Category ?? "Commands"))
                     {
                         <div class="space-y-1">
-                            <div class="px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500">
+                            <div
+                                class="px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500">
                                 @group.Key
                             </div>
                             @foreach (var item in group)
                             {
                                 var currentIndex = flatIndex++;
                                 var isHighlighted = currentIndex == _highlightedIndex;
-                                <button type="button"
-                                        role="option"
-                                        aria-selected="@(isHighlighted ? "true" : "false")"
-                                        disabled="@item.Disabled"
-                                        data-command-key="@item.Key"
+                                <button type="button" role="option" aria-selected="@(isHighlighted ? "true" : "false")"
+                                        disabled="@item.Disabled" data-command-key="@item.Key"
                                         class="@ComputeItemClass(isHighlighted, item.Disabled)"
-                                        @onmouseenter="@(() => _highlightedIndex = currentIndex)"
-                                        @onclick="@(() => SelectItemAsync(item))">
+                                        @onmouseenter="@(() => _highlightedIndex = currentIndex)" @onclick="@(() => SelectItemAsync(item))">
                                     <div class="flex items-center gap-2.5 min-w-0">
                                         @if (!string.IsNullOrEmpty(item.Icon))
                                         {
-                                            <Icon Name="@item.Icon" Size="15" Class="@(isHighlighted ? "text-primary-600 dark:text-primary-400 shrink-0" : "text-slate-400 shrink-0")" />
+                                            <Icon Name="@item.Icon" Size="15"
+                                                  Class="@(isHighlighted ? "text-primary-600 dark:text-primary-400 shrink-0" : "text-slate-400 shrink-0")" />
                                         }
                                         <div class="min-w-0 text-left">
                                             <div class="font-medium text-xs truncate">@item.Title</div>
@@ -97,7 +79,8 @@
                                     </div>
                                     @if (!string.IsNullOrEmpty(item.Shortcut))
                                     {
-                                        <kbd class="ml-2 px-1.5 py-0.5 text-[10px] font-mono font-medium text-slate-500 dark:text-slate-400 bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded shrink-0">
+                                        <kbd
+                                            class="ml-2 px-1.5 py-0.5 text-[10px] font-mono font-medium text-slate-500 dark:text-slate-400 bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded shrink-0">
                                             @item.Shortcut
                                         </kbd>
                                     }
@@ -109,7 +92,8 @@
             </div>
 
             @* Footer Hints *@
-            <div class="px-4 py-2 border-t border-slate-100 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-900/60 flex items-center justify-between text-[11px] text-slate-600 dark:text-slate-300">
+            <div
+                class="px-4 py-2 border-t border-slate-100 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-900/60 flex items-center justify-between text-[11px] text-slate-600 dark:text-slate-300">
                 <div class="flex items-center gap-3">
                     <span><kbd class="font-mono font-semibold">↑↓</kbd> @EffectiveNavigateHint</span>
                     <span><kbd class="font-mono font-semibold">↵</kbd> @EffectiveSelectHint</span>
@@ -387,7 +371,8 @@
 
     private static string ComputeItemClass(bool isHighlighted, bool isDisabled) => new CssBuilder("tento-command-item w-full px-3 py-2 rounded-lg flex items-center justify-between transition-colors")
         .AddClass("bg-primary-50 dark:bg-primary-950/50 text-primary-700 dark:text-primary-300", isHighlighted && !isDisabled)
-        .AddClass("text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800/60", !isHighlighted && !isDisabled)
+        .AddClass("text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800/60", !isHighlighted &&
+!isDisabled)
         .AddClass("opacity-40 cursor-not-allowed", isDisabled)
         .Build();
 }

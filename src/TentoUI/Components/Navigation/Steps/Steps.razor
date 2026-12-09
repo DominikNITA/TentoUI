@@ -16,8 +16,7 @@
         var isLast = index == _steps.Count - 1;
         var isClickable = OnChange.HasDelegate && !step.Disabled;
 
-        <div role="listitem"
-             aria-current="@(index == Current ? "step" : null)"
+        <div role="listitem" aria-current="@(index == Current ? "step" : null)"
              data-step-status="@resolvedStatus.ToString().ToLowerInvariant()"
              class="@ComputeStepItemClass(isLast, isClickable, step.Disabled)"
              @onclick="@(() => HandleStepClickAsync(index, step))">
@@ -65,11 +64,15 @@
             {
                 @if (Direction == StepsDirection.Horizontal)
                 {
-                    <div class="flex-1 mx-4 h-0.5 self-center @(resolvedStatus == StepStatus.Finish ? "bg-primary-500" : "bg-slate-200 dark:bg-slate-700")"></div>
+                    <div
+                        class="flex-1 mx-4 h-0.5 self-center @(resolvedStatus == StepStatus.Finish ? "bg-primary-500" : "bg-slate-200 dark:bg-slate-700")">
+                    </div>
                 }
                 else
                 {
-                    <div class="ml-4 my-1 w-0.5 h-6 @(resolvedStatus == StepStatus.Finish ? "bg-primary-500" : "bg-slate-200 dark:bg-slate-700")"></div>
+                    <div
+                        class="ml-4 my-1 w-0.5 h-6 @(resolvedStatus == StepStatus.Finish ? "bg-primary-500" : "bg-slate-200 dark:bg-slate-700")">
+                    </div>
                 }
             }
         </div>
@@ -154,9 +157,11 @@
         var dim = ResolvedSize(Size) == ComponentSize.Small ? "w-6 h-6 text-xs" : "w-8 h-8 text-sm";
         return new CssBuilder($"{dim} rounded-full inline-flex items-center justify-center font-semibold shrink-0 transition-colors border")
             .AddClass("bg-primary-600 border-primary-600 text-[var(--tento-on-primary,#ffffff)]", status == StepStatus.Process)
-            .AddClass("bg-primary-50 border-primary-500 text-primary-600 dark:bg-primary-950/40 dark:text-primary-400", status == StepStatus.Finish)
+            .AddClass("bg-primary-50 border-primary-500 text-primary-600 dark:bg-primary-950/40 dark:text-primary-400", status ==
+StepStatus.Finish)
             .AddClass("bg-red-50 border-red-500 text-red-600 dark:bg-red-950/40 dark:text-red-400", status == StepStatus.Error)
-            .AddClass("bg-slate-100 border-slate-300 text-slate-600 dark:bg-slate-800 dark:border-slate-700 dark:text-slate-300", status == StepStatus.Wait)
+            .AddClass("bg-slate-100 border-slate-300 text-slate-600 dark:bg-slate-800 dark:border-slate-700 dark:text-slate-300",
+status == StepStatus.Wait)
             .Build();
     }
 

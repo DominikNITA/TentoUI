@@ -4,14 +4,14 @@
 <div class="tento-menu-group my-2" @attributes="AdditionalAttributes">
     @if (!string.IsNullOrEmpty(Title))
     {
-        <div class="@TitleClass">
-            @Title
+            <div class="@TitleClass">
+                @Title
+            </div>
+            }
+            <div>
+                @ChildContent
+            </div>
         </div>
-    }
-    <div>
-        @ChildContent
-    </div>
-</div>
 
 @code {
     [CascadingParameter] private MenuContext? MenuContext { get; set; }

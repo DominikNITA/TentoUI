@@ -5,7 +5,7 @@
 ## Overview
 - Framework: .NET 10 Blazor (InteractiveServer, InteractiveWebAssembly, InteractiveAuto)
 - Styling: Tailwind CSS v4 CSS-first engine with `@theme` bridge and design tokens (`--tento-*`)
-- Component Catalog: 150 components (General, Layout, Navigation, Data Entry, Data Display, Feedback, Configuration)
+- Component Catalog: 152 components (General, Layout, Navigation, Data Entry, Data Display, Feedback, Configuration)
 - Full LLM Reference: `/llms-full.txt`
 - Version Manifest: `/versions.json`
 
@@ -60,10 +60,10 @@ dotnet msbuild -t:TentoUIInstallSkills
 ```
 This unpacks all 3 skills (`tentoui-components`, `tentoui-tailwind-setup`, `tentoui-design-system`) for AI agents.
 
-## Complete Exported Component Catalog (150 Components)
+## Complete Exported Component Catalog (152 Components)
 - **Configuration & Theming** (2): TentoConfigProvider, TentoLocale
-- **General** (13): BackTop, Button, CopyButton, Divider, FloatButton, FloatButtonGroup, HotkeyListener, Icon, Kbd, Link, Paragraph, Text, Title
-- **Layout** (13): Col, Content, Flex, Footer, Header, Layout, Masonry, Row, Sider, Space, SpaceCompact, Splitter, SplitterPanel
+- **General** (14): BackTop, Button, CopyButton, Divider, FloatButton, FloatButtonGroup, HotkeyListener, Icon, Kbd, Link, Paragraph, Text, Title, TypographyLink
+- **Layout** (14): Col, Content, Flex, Footer, GridCol, Header, Layout, Masonry, Row, Sider, Space, SpaceCompact, Splitter, SplitterPanel
 - **Navigation** (19): Affix, Anchor, AnchorLink, Breadcrumb, BreadcrumbItem, CommandPalette, ContextMenu, Dropdown, Menu, MenuDivider, MenuGroup, MenuItem, PageHeader, Pagination, Step, Steps, SubMenu, TabPane, Tabs
 - **DataEntry** (40): AutoComplete, AvatarUpload, Cascader, Checkbox, CheckboxGroup, ColorPicker, CronBuilder, DatePicker, DateRangePicker, FileDropzone, FilterBuilder, Form, FormItem, FormWizard, Input, InputNumber, InputOTP, MarkdownEditor, Mentions, NumberInput, OTPInput, Radio, RadioGroup, Rate, SearchInput, Select, SelectOption, SignaturePad, SimpleSelect, Slider, StepperForm, StepperFormStep, Switch, TextArea, TimePicker, TimeRangePicker, Transfer, TreeSelect, Upload, WizardStep
 - **DataDisplay** (49): AudioPlayer, Avatar, AvatarGroup, Badge, BadgeRibbon, Calendar, Card, CardGrid, CardMeta, Carousel, CarouselPanel, ChatBubble, CheckableTag, CodeBlock, Collapse, CollapsePanel, Column, DataGridVirtual, Descriptions, DescriptionsItem, DiffViewer, Empty, Gauge, Image, ImagePreviewGroup, KanbanBoard, ListItem, ListItemMeta, ListView, MeterGroup, Popover, PromptInput, PropertyColumn, QRCode, Segmented, SegmentedItem, Sparkline, Statistic, StatisticCountdown, Table, TableColumn, Tag, TemplateColumn, Timeline, TimelineItem, Tree, TreeNode, Voiceform, Watermark

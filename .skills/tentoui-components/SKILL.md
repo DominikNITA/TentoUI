@@ -59,14 +59,14 @@ Authoritative guide for building, styling, extending, and theme-customizing Tent
 - `Button`: Primary, Default, Dashed, Text, Link variants; `Danger`, `Loading`, `Disabled`, `Size`, `Shape`, `IconName` (or child `<Icon Name="..." />`), `IconTemplate`, `HtmlType`.
 - `CopyButton`: One-click clipboard copy button with `Text`, `CopyLabel`, `CopiedLabel`, `ShowLabel`, `Type`, `Size`, transient checkmark feedback, and `OnCopy` callback.
 - `FloatButton`, `FloatButtonGroup`, `BackTop`: Corner floating action button (FAB) supporting shapes (`Circle`, `Square`), types (`Default`, `Primary`), tooltips, badges, stacked groups, and smooth window scroll-to-top.
-- `Typography`: `Title` (Level 1-5), `Text` (Type: Secondary, Success, Warning, Danger, Disabled, Mark, Code, Keyboard, Italic, Strong, `Copyable`, `Editable`), `Paragraph` (`Ellipsis`, `Rows`, `Copyable`, `Editable`), `Link`.
-- `Icon`: Embedded Lucide SVGs via `IconNames`, scalable `Size`, color inheritance, `Spin` rotation, accessible `AriaLabel`.
+- `Typography`: `Title` (Level 1-5), `Text` (Type: Secondary, Success, Warning, Danger, Disabled, Mark, Code, Keyboard, Italic, Strong, `Copyable`, `Editable`), `Paragraph` (`Ellipsis`, `Rows`, `Copyable`, `Editable`), `Link` (`TypographyLink` collision-free alias for `@if`/`@foreach` blocks on .NET 10/11 SDKs).
+- `Icon`: Full ~2,506 official Lucide SVGs via `IconNames` (two-tier fast inline core + lazy compressed embedded pack), scalable `Size`, color inheritance, `Spin` rotation, accessible `AriaLabel`.
 - `Kbd` & `HotkeyListener`: Tactile keyboard shortcut badges (`<Kbd Keys="Ctrl+Shift+P" />`) and focusable keyboard shortcut listeners (`<HotkeyListener Shortcut="Ctrl+K" OnTrigger="..." />`).
 - `Divider`: Horizontal or Vertical, optional title text with `Orientation` (Left, Center, Right), dashed style.
 - `Flex`: Declarative flexbox container supporting `Vertical`, `Wrap` (`NoWrap`, `Wrap`, `WrapReverse`), `Justify`, `Align`, `Gap` (`None`, `Small`, `Middle`, `Large`), and custom `GapSize`.
 - `Splitter` & `SplitterPanel`: Resizable horizontal/vertical split panes with keyboard arrow adjustments, `Min`/`Max` bounds, and `Collapsible` toggle.
 - `Layout`, `Header`, `Sider`, `Content`, `Footer`: Flexbox responsive layout with collapsible sidebar, trigger, and `Breakpoint` (`Xs`–`Xxl`) responsive listener (`OnBreakpoint`, `CollapsedWidth="0"`).
-- `Row` & `Col`: 24-column grid system with `Gutter` (horizontal/vertical tuple), `Justify`, `Align`, and responsive span breakpoints (`Xs`, `Sm`, `Md`, `Lg`, `Xl`, `Xxl`).
+- `Row` & `Col` (`GridCol`): 24-column responsive CSS-variable grid system with exact pixel `Gutter` (`int`, `"20"`, `"16,24"`, or `(16, 24)` tuple), `Justify`, `Align`, and responsive span breakpoints (`Xs`, `Sm`, `Md`, `Lg`, `Xl`, `Xxl`). Use `GridCol` inside `@if`/`@foreach` blocks on .NET 10/11 SDKs to avoid the HTML5 `<col>` void-element `RZ1042` compiler collision.
 - `Space` & `SpaceCompact`: Horizontal/vertical spacing (`Space`) and joined border/radius-collapsed control groups (`SpaceCompact`).
 - `Masonry`: Responsive multi-column masonry layout container.
 - `TentoConfigProvider` & `TentoLocale`: Global theme/dark-mode/density/direction provider and cascading localization (`TentoLocale.EnUS`, `DeDE`, `FrFR`, `EsES`, `PlPL`, `FromCulture`, `TentoLocaleOptions.FromStringLocalizer`).
@@ -148,7 +148,7 @@ Authoritative guide for building, styling, extending, and theme-customizing Tent
 
 ### 5. Feedback
 - `Modal`: Accessible dialog, focus trap, escape key dismiss, backdrop click toggle, header, footer, `ConfirmLoading`.
-- `IModalService`: Programmatic confirm dialogs (`modalService.ConfirmAsync(new ModalConfirmOptions { Title = "...", Content = "..." })`) and dynamic component dialog hosting (`modalService.ShowAsync<TComponent>(options, parameters)` or `modalService.ShowAsync<TComponent, TResult>(options, parameters)` with cascading `TentoModalReference`).
+- `IModalService`: Programmatic confirm dialogs (`modalService.ConfirmAsync(new ModalConfirmOptions { Title = "...", Content = "..." })`) and dynamic component dialog hosting (`modalService.ShowAsync<TComponent>(title, parameters, options)` or `modalService.ShowAsync<TComponent, TResult>(title, parameters, options)` with cascading `TentoModalReference`).
 - `Drawer`: Slide-over panel from `Right`, `Left`, `Top`, or `Bottom` with mask backdrop, header, body, and footer slots.
 - `Alert`: Alert banners (`Success`, `Info`, `Warning`, `Error`), description, icon, closable with `OnClose`.
 - `IMessageService`: Floating toast feedback: `messageService.Success("Saved successfully")`, `messageService.Error("Failed")`.

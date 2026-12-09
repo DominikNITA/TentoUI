@@ -1,9 +1,19 @@
 [
   {
-    "version": "1.0.15",
-    "label": "v1.0.15",
+    "version": "1.0.16",
+    "label": "v1.0.16",
     "path": "/",
     "isLatest": true,
+    "isPreview": false,
+    "isLegacy": false,
+    "releaseDate": "December 2026",
+    "notes": "CSS-variable 24-column responsive Row/Col grid with exact pixel gutters and string/tuple/ColSpanSettings parsing, GridCol & TypographyLink void-element aliases for .NET 10/11 SDKs, dark-mode --tento-on-primary auto-contrast & DesignTokens.DarkOnPrimaryColor, FilterBuilder/Calendar contrast fixes, PromptInput native button ARIA wrapper, and SKILL.md ShowAsync signature fix"
+  },
+  {
+    "version": "1.0.15",
+    "label": "v1.0.15",
+    "path": "/v1.0.15/",
+    "isLatest": false,
     "isPreview": false,
     "isLegacy": false,
     "releaseDate": "December 2026",

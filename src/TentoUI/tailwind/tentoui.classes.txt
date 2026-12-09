@@ -237,7 +237,6 @@
 @EffectiveTypingLabel
 @EffectiveValuePlaceholder
 @ElementId
-@entry.Value
 @F(barHeight)
 @F(barWidth)
 @F(pt.X)
@@ -602,7 +601,6 @@ bg-slate-200
 bg-slate-300
 bg-slate-400
 bg-slate-50
-bg-slate-50/30
 bg-slate-50/40
 bg-slate-50/50
 bg-slate-50/60
@@ -807,7 +805,6 @@ dark:bg-sky-950/40
 dark:bg-slate-700
 dark:bg-slate-700/80
 dark:bg-slate-800
-dark:bg-slate-800/20
 dark:bg-slate-800/30
 dark:bg-slate-800/40
 dark:bg-slate-800/50
@@ -925,6 +922,8 @@ dark-error
 dark-info
 darkmode
 dark-mode
+dark-onprimary
+dark-on-primary
 dark-primary
 dark-primary-color
 dark-success
@@ -1338,7 +1337,6 @@ left-full
 les
 let
 lewo
-lg
 lg:col-span-3
 lg:col-span-9
 lg:grid-cols-3
@@ -1409,7 +1407,6 @@ mb-2.5
 mb-3
 mb-4
 mb-6
-md
 md:border-b-0
 md:border-r
 md:col-span-4
@@ -1460,9 +1457,6 @@ ml-0.5
 ml-1
 -ml-1
 ml-1.5
-ml-1/2
-ml-1/3
-ml-1/4
 ml-2
 ml-3
 ml-4
@@ -1496,13 +1490,11 @@ mt-8
 must
 mute
 muted-text
--mx-
 mx-0.5
 mx-1
 mx-2
 mx-3
 mx-4
--my-
 my-1
 my-2
 my-4
@@ -1546,6 +1538,7 @@ option
 options
 or
 orange
+order
 ou
 out
 outline-none
@@ -1657,7 +1650,6 @@ pt-5
 public
 purple
 px
-px-
 px-[var(--tento-button-padding-x-lg,var(--tento-control-padding-x-lg,1.125rem))]
 px-[var(--tento-button-padding-x-md,var(--tento-control-padding-x-md,0.875rem))]
 px-[var(--tento-button-padding-x-sm,var(--tento-control-padding-x-sm,0.625rem))]
@@ -1816,7 +1808,6 @@ slate
 slide
 slide-in-from-top-4
 slider
-sm
 sm:block
 sm:border-b-0
 sm:border-r
@@ -1876,6 +1867,8 @@ state.DarkBg
 state.DarkBg,
 state.DarkError
 state.DarkError,
+state.DarkOnPrimary
+state.DarkOnPrimary,
 state.DarkPrimary
 state.DarkPrimary,
 state.DarkSuccess
@@ -1916,6 +1909,7 @@ string.IsNullOrWhiteSpace(Bg)
 string.IsNullOrWhiteSpace(DarkAccent)
 string.IsNullOrWhiteSpace(DarkBg)
 string.IsNullOrWhiteSpace(DarkError)
+string.IsNullOrWhiteSpace(DarkOnPrimary)
 string.IsNullOrWhiteSpace(DarkPrimary)
 string.IsNullOrWhiteSpace(DarkSuccess)
 string.IsNullOrWhiteSpace(DarkSurface)
@@ -2069,8 +2063,20 @@ tento-collapse-content
 tento-collapse-extra
 tento-collapse-header
 tento-collapse-panel
+--tento-col-lg
+--tento-col-md
+--tento-col-offset
+--tento-col-offset-lg
+--tento-col-offset-md
+--tento-col-offset-sm
+--tento-col-offset-xl
+--tento-col-offset-xxl
 tento-colorpicker
 tento-colorpicker-popup
+--tento-col-sm
+--tento-col-span
+--tento-col-xl
+--tento-col-xxl
 tento-command-item
 tento-command-palette
 tentoCommandPalette.focusInput
@@ -2287,6 +2293,8 @@ tento-result-icon
 tento-result-subtitle
 tento-result-title
 tento-row
+--tento-row-gutter-x
+--tento-row-gutter-y
 tento-search-input
 tento-segmented
 tento-segmented-item
@@ -2503,6 +2511,7 @@ theme.Dark.CustomTokens[k[5..]]
 theme.Dark.ErrorColor
 theme.Dark.InfoColor
 theme.Dark.MutedTextColor
+theme.Dark.OnPrimaryColor
 theme.Dark.PrimaryColor
 theme.Dark.SuccessColor
 theme.Dark.SurfaceBgColor
@@ -2659,9 +2668,7 @@ wpisz
 wszystkie
 wszystko
 wyboru
-xl
 xMidYMid
-xs
 year
 yet.
 you

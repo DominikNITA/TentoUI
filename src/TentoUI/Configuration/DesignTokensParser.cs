@@ -31,7 +31,8 @@ public record DesignTokens(
     string? DarkErrorColor = null,
     string? BorderRadius = null,
     string? FontFamily = null,
-    Dictionary<string, string>? AdditionalTokens = null)
+    Dictionary<string, string>? AdditionalTokens = null,
+    string? DarkOnPrimaryColor = null)
 {
     /// <summary>
     /// Converts these design tokens into a fully configured <see cref="TentoTheme"/> instance.
@@ -266,6 +267,10 @@ public static class DesignTokensParser
             case "dark-brand-primary":
                 state.DarkPrimary = val;
                 return true;
+            case "dark-on-primary":
+            case "dark-onprimary":
+                state.DarkOnPrimary = val;
+                return true;
             case "dark-background":
             case "dark-bg":
             case "dark-app-bg":
@@ -458,6 +463,7 @@ public static class DesignTokensParser
             switch (cleanKey)
             {
                 case "primary": state.DarkPrimary = value; return true;
+                case "on-primary": case "onprimary": state.DarkOnPrimary = value; return true;
                 case "background": case "bg": case "app-bg": case "canvas": state.DarkBg = value; return true;
                 case "surface": case "card": case "surface-bg": state.DarkSurface = value; return true;
                 case "text": case "foreground": case "on-surface": state.DarkText = value; return true;
@@ -516,9 +522,10 @@ public static class DesignTokensParser
         if (string.IsNullOrWhiteSpace(roleText))
             return false;
 
-        if (!isDark && Regex.IsMatch(roleText, @"\bon[\s-]*primary\b"))
+        if (Regex.IsMatch(roleText, @"\bon[\s-]*primary\b"))
         {
-            SetIfEmpty(ref state.OnPrimary, hex);
+            if (isDark) SetIfEmpty(ref state.DarkOnPrimary, hex);
+            else SetIfEmpty(ref state.OnPrimary, hex);
             return true;
         }
 
@@ -631,6 +638,7 @@ public static class DesignTokensParser
                 switch (cleanKey)
                 {
                     case "primary": state.DarkPrimary = val; break;
+                    case "on-primary": case "onprimary": state.DarkOnPrimary = val; break;
                     case "background": case "bg": case "app-bg": state.DarkBg = val; break;
                     case "surface": case "surface-bg": state.DarkSurface = val; break;
                     case "text": state.DarkText = val; break;
@@ -714,6 +722,7 @@ public static class DesignTokensParser
         public string Warning = string.Empty;
         public string Error = string.Empty;
         public string DarkPrimary = string.Empty;
+        public string DarkOnPrimary = string.Empty;
         public string DarkBg = string.Empty;
         public string DarkSurface = string.Empty;
         public string DarkText = string.Empty;
@@ -749,7 +758,8 @@ public static class DesignTokensParser
             DarkErrorColor: string.IsNullOrWhiteSpace(DarkError) ? null : DarkError,
             BorderRadius: string.IsNullOrWhiteSpace(Radius) ? null : Radius,
             FontFamily: string.IsNullOrWhiteSpace(Font) ? null : Font,
-            AdditionalTokens: Additional);
+            AdditionalTokens: Additional,
+            DarkOnPrimaryColor: string.IsNullOrWhiteSpace(DarkOnPrimary) ? null : DarkOnPrimary);
     }
 
     /// <summary>
@@ -793,6 +803,9 @@ public static class DesignTokensParser
         // Dark variants
         if (!string.IsNullOrEmpty(tokens.DarkPrimaryColor))
             theme.Dark.PrimaryColor = tokens.DarkPrimaryColor;
+
+        if (!string.IsNullOrEmpty(tokens.DarkOnPrimaryColor))
+            theme.Dark.OnPrimaryColor = tokens.DarkOnPrimaryColor;
 
         if (!string.IsNullOrEmpty(tokens.DarkBackgroundColor))
             theme.Dark.AppBgColor = tokens.DarkBackgroundColor;
@@ -923,6 +936,8 @@ public static class DesignTokensParser
         sb.AppendLine(".dark, [data-theme=\"dark\"] {");
         if (!string.IsNullOrEmpty(tokens.DarkPrimaryColor))
             sb.AppendLine($"  --tento-primary-500: {tokens.DarkPrimaryColor};");
+        if (!string.IsNullOrEmpty(tokens.DarkOnPrimaryColor))
+            sb.AppendLine($"  --tento-on-primary: {tokens.DarkOnPrimaryColor};");
         if (!string.IsNullOrEmpty(tokens.DarkBackgroundColor))
             sb.AppendLine($"  --tento-bg-app: {tokens.DarkBackgroundColor};");
         if (!string.IsNullOrEmpty(tokens.DarkSurfaceColor))

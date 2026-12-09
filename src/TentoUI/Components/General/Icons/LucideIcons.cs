@@ -14,8 +14,8 @@ public static class LucideIcons
     private const string FullPackResourceName = "TentoUI.Icons.lucide-all.tsv.gz";
 
     private sealed record VariantIndex(
-        FrozenDictionary<string, string> Variants,
-        FrozenDictionary<string, string> CanonicalNames);
+    FrozenDictionary<string, string> Variants,
+    FrozenDictionary<string, string> CanonicalNames);
 
     private sealed record FullIconPack(
         FrozenDictionary<string, string> Paths,
@@ -327,7 +327,7 @@ public static class LucideIcons
             using var gzip = new GZipStream(stream, CompressionMode.Decompress);
             using var reader = new StreamReader(gzip, Encoding.UTF8);
 
-            string? line;
+                string? line;
             while ((line = reader.ReadLine()) is not null)
             {
                 var tab = line.IndexOf('\t');

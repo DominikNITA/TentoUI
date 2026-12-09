@@ -62,7 +62,7 @@
               Description="Right-click anywhere on the calendar container to trigger contextual date actions."
               Code="@_contextCode">
         <div class="max-w-xl mx-auto space-y-3">
-            <p class="text-xs text-slate-500">Right-click on the calendar below to open the contextual action menu.</p>
+            <p class="text-xs text-slate-600 dark:text-slate-400">Right-click on the calendar below to open the contextual action menu.</p>
             <ContextMenu Id="calendar-ctx" Items="@_calendarMenuItems" OnItemClick="HandleCalendarAction">
                 <div class="bg-white dark:bg-slate-900 rounded-lg border border-slate-200 dark:border-slate-800 overflow-hidden shadow-sm">
                     <Calendar @bind-Value="_contextDate" />

@@ -11,14 +11,16 @@
 </CascadingValue>
 
 <div class="@ComputedRootClass" style="@Style" @attributes="AdditionalAttributes">
-    <EditForm Model="@EffectiveModel" OnValidSubmit="HandleSubmitAsync" OnInvalidSubmit="HandleInvalidSubmitAsync" class="w-full">
+    <EditForm Model="@EffectiveModel" OnValidSubmit="HandleSubmitAsync" OnInvalidSubmit="HandleInvalidSubmitAsync"
+              class="w-full">
         <DataAnnotationsValidator />
 
         @if (Layout == StepperFormLayout.Vertical)
         {
             <div class="grid grid-cols-1 md:grid-cols-12 gap-8 items-start">
                 @* Left Vertical Stepper Navigation *@
-                <div class="md:col-span-4 lg:col-span-3 space-y-4 pr-4 border-b md:border-b-0 md:border-r border-slate-200/80 dark:border-slate-800 pb-6 md:pb-0">
+                <div
+                    class="md:col-span-4 lg:col-span-3 space-y-4 pr-4 border-b md:border-b-0 md:border-r border-slate-200/80 dark:border-slate-800 pb-6 md:pb-0">
                     <div class="text-xs font-bold uppercase tracking-wider text-slate-600 dark:text-slate-400 mb-4">
                         Form Progress
                     </div>
@@ -30,8 +32,7 @@
                             var isCurrent = stepIndex == EffectiveCurrent;
                             var isCompleted = stepIndex < EffectiveCurrent;
 
-                            <button type="button"
-                                    disabled="@step.Disabled"
+                            <button type="button" disabled="@step.Disabled"
                                     class="w-full flex items-start gap-3 text-left p-2.5 rounded-xl transition-all cursor-pointer @(isCurrent ? "bg-primary-50 dark:bg-primary-950/40 border border-primary-200 dark:border-primary-800 shadow-xs" : "hover:bg-slate-50 dark:hover:bg-slate-800/60")"
                                     @onclick="@(() => GoToStepAsync(stepIndex))">
                                 <div class="@GetStepBadgeClass(isCurrent, isCompleted)">
@@ -49,7 +50,8 @@
                                     }
                                 </div>
                                 <div class="flex-1 min-w-0">
-                                    <div class="text-xs font-bold truncate @(isCurrent ? "text-primary-700 dark:text-primary-300" : isCompleted ? "text-slate-800 dark:text-slate-200" : "text-slate-600 dark:text-slate-400")">
+                                    <div
+                                        class="text-xs font-bold truncate @(isCurrent ? "text-primary-700 dark:text-primary-300" : isCompleted ? "text-slate-800 dark:text-slate-200" : "text-slate-600 dark:text-slate-400")">
                                         @step.Title
                                     </div>
                                     @if (!string.IsNullOrEmpty(step.SubTitle))
@@ -105,8 +107,7 @@
                         var isLast = stepIndex == _steps.Count - 1;
 
                         <div class="flex-1 flex items-center @(isLast ? "flex-none" : "")">
-                            <button type="button"
-                                    disabled="@step.Disabled"
+                            <button type="button" disabled="@step.Disabled"
                                     class="group flex items-center gap-3 text-left focus:outline-none cursor-pointer disabled:cursor-not-allowed"
                                     @onclick="@(() => GoToStepAsync(stepIndex))">
                                 <div class="@GetStepBadgeClass(isCurrent, isCompleted)">
@@ -124,7 +125,8 @@
                                     }
                                 </div>
                                 <div class="hidden sm:block">
-                                    <div class="text-xs font-semibold @(isCurrent ? "text-primary-600 dark:text-primary-400" : isCompleted ? "text-slate-900 dark:text-white" : "text-slate-600 dark:text-slate-400")">
+                                    <div
+                                        class="text-xs font-semibold @(isCurrent ? "text-primary-600 dark:text-primary-400" : isCompleted ? "text-slate-900 dark:text-white" : "text-slate-600 dark:text-slate-400")">
                                         @step.Title
                                     </div>
                                     @if (!string.IsNullOrEmpty(step.SubTitle))
@@ -138,7 +140,9 @@
 
                             @if (!isLast)
                             {
-                                <div class="flex-1 mx-3 sm:mx-4 h-0.5 @(isCompleted ? "bg-primary-500" : "bg-slate-200 dark:bg-slate-800") transition-colors"></div>
+                                <div
+                                    class="flex-1 mx-3 sm:mx-4 h-0.5 @(isCompleted ? "bg-primary-500" : "bg-slate-200 dark:bg-slate-800") transition-colors">
+                                </div>
                             }
                         </div>
                     }

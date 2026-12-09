@@ -1,15 +1,9 @@
 @namespace TentoUI
 @inherits TentoComponentBase
 
-<span class="@ComputeClass()"
-      style="@Style"
-      role="checkbox"
-      aria-checked="@Checked.ToString().ToLowerInvariant()"
-      aria-disabled="@(Disabled ? "true" : null)"
-      tabindex="@(Disabled ? -1 : 0)"
-      @onclick="HandleClickAsync"
-      @onkeydown="HandleKeyDownAsync"
-      @attributes="AdditionalAttributes">
+<span class="@ComputeClass()" style="@Style" role="checkbox" aria-checked="@Checked.ToString().ToLowerInvariant()"
+      aria-disabled="@(Disabled ? "true" : null)" tabindex="@(Disabled ? -1 : 0)" @onclick="HandleClickAsync"
+      @onkeydown="HandleKeyDownAsync" @attributes="AdditionalAttributes">
     @if (ChildContent != null)
     {
         @ChildContent

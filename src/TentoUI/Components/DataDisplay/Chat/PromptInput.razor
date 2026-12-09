@@ -12,13 +12,14 @@
         <div class="flex flex-wrap items-center gap-1.5 mb-2" role="list" aria-label="Prompt suggestions">
             @foreach (var chip in suggestions)
             {
-                <button type="button"
-                        role="listitem"
-                        class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-medium bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-primary-50 hover:text-primary-600 dark:hover:bg-primary-950/40 dark:hover:text-primary-400 border border-slate-200 dark:border-slate-700 transition-colors cursor-pointer"
-                        @onclick="() => ApplySuggestion(chip)">
-                    <Icon Name="sparkles" Class="w-3 h-3 text-primary-500" />
-                    <span>@chip</span>
-                </button>
+                <div role="listitem">
+                    <button type="button"
+                            class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-medium bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-primary-50 hover:text-primary-600 dark:hover:bg-primary-950/40 dark:hover:text-primary-400 border border-slate-200 dark:border-slate-700 transition-colors cursor-pointer"
+                            @onclick="() => ApplySuggestion(chip)">
+                        <Icon Name="sparkles" Class="w-3 h-3 text-primary-500" />
+                        <span>@chip</span>
+                    </button>
+                </div>
             }
         </div>
     }

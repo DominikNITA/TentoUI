@@ -59,7 +59,8 @@
   --tento-font-family: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
 }
 
-[data-theme="dark"], .dark {
+[data-theme="dark"],
+.dark {
   --tento-bg-app: #090d16;
   --tento-bg-surface: #111827;
   --tento-bg-subtle: #1f2937;
@@ -107,15 +108,66 @@
 }
 
 /* Animations */
-@keyframes spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
-@keyframes ping { 75%, 100% { transform: scale(2); opacity: 0; } }
-@keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: .5; } }
-@keyframes bounce { 0%, 100% { transform: translateY(-25%); animation-timing-function: cubic-bezier(0.8,0,1,1); } 50% { transform: none; animation-timing-function: cubic-bezier(0,0,0.2,1); } }
+@keyframes spin {
+  from {
+    transform: rotate(0deg);
+  }
 
-.animate-spin { animation: spin 1s linear infinite; }
-.animate-ping { animation: ping 1s cubic-bezier(0, 0, 0.2, 1) infinite; }
-.animate-pulse { animation: pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite; }
-.animate-bounce { animation: bounce 1s infinite; }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes ping {
+
+  75%,
+  100% {
+    transform: scale(2);
+    opacity: 0;
+  }
+}
+
+@keyframes pulse {
+
+  0%,
+  100% {
+    opacity: 1;
+  }
+
+  50% {
+    opacity: .5;
+  }
+}
+
+@keyframes bounce {
+
+  0%,
+  100% {
+    transform: translateY(-25%);
+    animation-timing-function: cubic-bezier(0.8, 0, 1, 1);
+  }
+
+  50% {
+    transform: none;
+    animation-timing-function: cubic-bezier(0, 0, 0.2, 1);
+  }
+}
+
+.animate-spin {
+  animation: spin 1s linear infinite;
+}
+
+.animate-ping {
+  animation: ping 1s cubic-bezier(0, 0, 0.2, 1) infinite;
+}
+
+.animate-pulse {
+  animation: pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+}
+
+.animate-bounce {
+  animation: bounce 1s infinite;
+}
 
 /* Base & Component Classes */
 .tento-config-provider {
@@ -123,4 +175,60 @@
   background-color: var(--tento-bg-app);
   font-family: var(--tento-font-family);
   min-height: 100%;
+}
+
+/* 24-Column Responsive Grid (Row & Col) */
+.tento-row {
+  display: flex;
+  flex-wrap: wrap;
+  margin-inline: calc(var(--tento-row-gutter-x, 0px) / -2);
+  row-gap: var(--tento-row-gutter-y, 0px);
+}
+
+.tento-row.flex-nowrap {
+  flex-wrap: nowrap;
+}
+
+.tento-col {
+  box-sizing: border-box;
+  flex: 0 0 auto;
+  min-width: 0;
+  padding-inline: calc(var(--tento-row-gutter-x, 0px) / 2);
+  width: calc(100% * var(--tento-col-span, 24) / 24);
+  margin-inline-start: calc(100% * var(--tento-col-offset, 0) / 24);
+}
+
+@media (min-width: 576px) {
+  .tento-col {
+    width: calc(100% * var(--tento-col-sm, var(--tento-col-span, 24)) / 24);
+    margin-inline-start: calc(100% * var(--tento-col-offset-sm, var(--tento-col-offset, 0)) / 24);
+  }
+}
+
+@media (min-width: 768px) {
+  .tento-col {
+    width: calc(100% * var(--tento-col-md, var(--tento-col-sm, var(--tento-col-span, 24))) / 24);
+    margin-inline-start: calc(100% * var(--tento-col-offset-md, var(--tento-col-offset-sm, var(--tento-col-offset, 0))) / 24);
+  }
+}
+
+@media (min-width: 992px) {
+  .tento-col {
+    width: calc(100% * var(--tento-col-lg, var(--tento-col-md, var(--tento-col-sm, var(--tento-col-span, 24)))) / 24);
+    margin-inline-start: calc(100% * var(--tento-col-offset-lg, var(--tento-col-offset-md, var(--tento-col-offset-sm, var(--tento-col-offset, 0)))) / 24);
+  }
+}
+
+@media (min-width: 1200px) {
+  .tento-col {
+    width: calc(100% * var(--tento-col-xl, var(--tento-col-lg, var(--tento-col-md, var(--tento-col-sm, var(--tento-col-span, 24))))) / 24);
+    margin-inline-start: calc(100% * var(--tento-col-offset-xl, var(--tento-col-offset-lg, var(--tento-col-offset-md, var(--tento-col-offset-sm, var(--tento-col-offset, 0))))) / 24);
+  }
+}
+
+@media (min-width: 1600px) {
+  .tento-col {
+    width: calc(100% * var(--tento-col-xxl, var(--tento-col-xl, var(--tento-col-lg, var(--tento-col-md, var(--tento-col-sm, var(--tento-col-span, 24)))))) / 24);
+    margin-inline-start: calc(100% * var(--tento-col-offset-xxl, var(--tento-col-offset-xl, var(--tento-col-offset-lg, var(--tento-col-offset-md, var(--tento-col-offset-sm, var(--tento-col-offset, 0)))))) / 24);
+  }
 }

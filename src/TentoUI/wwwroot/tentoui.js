@@ -154,7 +154,7 @@ const tentoTour = {
       if (disposed || !dotnetHelper || !currentSelector) return;
       const r = this.getTargetRect(currentSelector);
       if (r) {
-        Promise.resolve(dotnetHelper.invokeMethodAsync('OnTargetMoved', r)).catch(() => {});
+        Promise.resolve(dotnetHelper.invokeMethodAsync('OnTargetMoved', r)).catch(() => { });
       }
     };
 
@@ -193,7 +193,7 @@ const tentoAudio = {
     let lastSecond = -1;
 
     const safeInvoke = (method, ...args) => {
-      Promise.resolve(dotnetHelper.invokeMethodAsync(method, ...args)).catch(() => {});
+      Promise.resolve(dotnetHelper.invokeMethodAsync(method, ...args)).catch(() => { });
     };
 
     const onTimeUpdate = () => {
@@ -375,14 +375,14 @@ const tentoMedia = {
     if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') {
       return {
         matches: false,
-        dispose() {}
+        dispose() { }
       };
     }
 
     const mq = window.matchMedia(`(max-width: ${Number(maxWidthPx)}px)`);
     const notify = (matches) => {
       if (dotNetRef && methodName) {
-        dotNetRef.invokeMethodAsync(methodName, !!matches).catch(() => {});
+        dotNetRef.invokeMethodAsync(methodName, !!matches).catch(() => { });
       }
     };
 
@@ -423,14 +423,14 @@ const tentoTheme = {
     if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') {
       return {
         matches: false,
-        dispose() {}
+        dispose() { }
       };
     }
 
     const mq = window.matchMedia('(prefers-color-scheme: dark)');
     const notify = (matches) => {
       if (dotNetRef && methodName) {
-        dotNetRef.invokeMethodAsync(methodName, !!matches).catch(() => {});
+        dotNetRef.invokeMethodAsync(methodName, !!matches).catch(() => { });
       }
     };
 

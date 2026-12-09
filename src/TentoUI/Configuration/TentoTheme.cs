@@ -329,7 +329,10 @@ public class TentoTheme
             }
             if (!string.IsNullOrWhiteSpace(primaryHover))
                 sb.Append($"--tento-primary-600: {primaryHover}; ");
-            var darkOnPrimary = ResolveOnPrimaryColor(Dark.OnPrimaryColor ?? OnPrimaryColor, primary);
+            var usesDistinctDarkPrimary = !string.IsNullOrWhiteSpace(Dark.PrimaryColor)
+                && !string.Equals(Dark.PrimaryColor, PrimaryColor, StringComparison.OrdinalIgnoreCase);
+            var explicitDarkOnPrimary = Dark.OnPrimaryColor ?? (usesDistinctDarkPrimary ? null : OnPrimaryColor);
+            var darkOnPrimary = ResolveOnPrimaryColor(explicitDarkOnPrimary, primary);
             sb.Append($"--tento-on-primary: {darkOnPrimary}; ");
             if (!string.IsNullOrWhiteSpace(success))
                 sb.Append($"--tento-success: {success}; ");

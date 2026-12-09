@@ -1,18 +1,19 @@
 @namespace TentoUI
+@using System.Globalization
 @inherits TentoComponentBase
 
 <CascadingValue Value="@_rowContext" IsFixed="true">
-    <div class="@ComputedClass" style="@Style" @attributes="AdditionalAttributes">
+    <div class="@ComputedClass" style="@ComputedStyle" @attributes="AdditionalAttributes">
         @ChildContent
     </div>
 </CascadingValue>
 
 @code {
-    /// <summary>Gets or sets the gutter for the Row.</summary>
+    /// <summary>Gets or sets the gutter spacing in pixels (an <see cref="int"/>, numeric string such as <c>"20"</c> or <c>"16,24"</c>, or <c>(int Horizontal, int Vertical)</c> tuple).</summary>
     [Parameter] public object? Gutter { get; set; }
-    /// <summary>Gets or sets the gutter x for the Row.</summary>
+    /// <summary>Gets or sets the horizontal gutter spacing in pixels.</summary>
     [Parameter] public int GutterX { get; set; }
-    /// <summary>Gets or sets the gutter y for the Row.</summary>
+    /// <summary>Gets or sets the vertical gutter spacing in pixels.</summary>
     [Parameter] public int GutterY { get; set; }
     /// <summary>Gets or sets the main-axis justification of items within the Row.</summary>
     [Parameter] public RowJustify Justify { get; set; } = RowJustify.Start;
@@ -27,22 +28,51 @@
 
     protected override void OnParametersSet()
     {
-        int h = GutterX;
-        int v = GutterY;
+        var (h, v) = ResolveGutters(Gutter, GutterX, GutterY);
+        _rowContext.HorizontalGutter = Math.Max(0, h);
+        _rowContext.VerticalGutter = Math.Max(0, v);
+    }
 
-        if (Gutter is int singleGutter)
+    private static (int Horizontal, int Vertical) ResolveGutters(object? gutter, int gutterX, int gutterY)
+    {
+        if (gutter is int single)
+            return (single, single);
+
+        if (gutter is ValueTuple<int, int> tuple)
+            return (tuple.Item1, tuple.Item2);
+
+        if (gutter is string str && !string.IsNullOrWhiteSpace(str))
         {
-            h = singleGutter;
-            v = singleGutter;
+            var parts = str.Split([',', ' '], StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
+            if (parts.Length == 1 && TryParsePixels(parts[0], out var singlePx))
+                return (singlePx, singlePx);
+
+            if (parts.Length >= 2 && TryParsePixels(parts[0], out var hx) && TryParsePixels(parts[1], out var vy))
+                return (hx, vy);
         }
-        else if (Gutter is ValueTuple<int, int> tuple)
+        else if (gutter is IConvertible convertible)
         {
-            h = tuple.Item1;
-            v = tuple.Item2;
+            try
+            {
+                var n = convertible.ToInt32(CultureInfo.InvariantCulture);
+                return (n, n);
+            }
+            catch
+            {
+                // Fall back to GutterX / GutterY
+            }
         }
 
-        _rowContext.HorizontalGutter = h;
-        _rowContext.VerticalGutter = v;
+        return (gutterX, gutterY);
+    }
+
+    private static bool TryParsePixels(string raw, out int pixels)
+    {
+        var cleaned = raw.Trim();
+        if (cleaned.EndsWith("px", StringComparison.OrdinalIgnoreCase))
+            cleaned = cleaned[..^2].Trim();
+
+        return int.TryParse(cleaned, NumberStyles.Integer, CultureInfo.InvariantCulture, out pixels);
     }
 
     private string ComputedClass
@@ -67,17 +97,26 @@
                 _ => "items-start"
             };
 
-            var marginX = _rowContext.HorizontalGutter > 0 ? $"-mx-{_rowContext.HorizontalGutter / 2}" : "";
-            var marginY = _rowContext.VerticalGutter > 0 ? $"-my-{_rowContext.VerticalGutter / 2}" : "";
-
             return new CssBuilder("tento-row flex")
                 .AddClass("flex-wrap", Wrap)
+                .AddClass("flex-nowrap", !Wrap)
                 .AddClass(justifyClass)
                 .AddClass(alignClass)
-                .AddClass(marginX)
-                .AddClass(marginY)
                 .AddClass(Class)
                 .Build();
+        }
+    }
+
+    private string? ComputedStyle
+    {
+        get
+        {
+            var builder = new StyleBuilder()
+                .AddStyle("--tento-row-gutter-x", $"{_rowContext.HorizontalGutter}px", _rowContext.HorizontalGutter > 0)
+                .AddStyle("--tento-row-gutter-y", $"{_rowContext.VerticalGutter}px", _rowContext.VerticalGutter > 0)
+                .AddStyle(Style);
+            var built = builder.Build();
+            return string.IsNullOrWhiteSpace(built) ? null : built;
         }
     }
 }

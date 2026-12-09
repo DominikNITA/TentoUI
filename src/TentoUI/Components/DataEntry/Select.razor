@@ -11,68 +11,58 @@
     }
 </CascadingValue>
 
-<div class="tento-select relative w-full"
-     @onkeydown="@HandleKeyDown"
-     style="@Style">
+<div class="tento-select relative w-full" @onkeydown="@HandleKeyDown" style="@Style">
     
     <!-- Trigger Button -->
-    <div id="@ElementId"
-         tabindex="@(IsDisabled ? -1 : 0)"
-         role="combobox"
-         aria-expanded="@(_isOpen ? "true" : "false")"
-         aria-haspopup="listbox"
-         aria-controls="@($"{ElementId}-listbox")"
-         aria-label="@Placeholder"
+    <div id="@ElementId" tabindex="@(IsDisabled ? -1 : 0)" role="combobox" aria-expanded="@(_isOpen ? "true" : "false")"
+         aria-haspopup="listbox" aria-controls="@($"{ElementId}-listbox")" aria-label="@Placeholder"
          aria-invalid="@(EffectiveStatus == ComponentStatus.Error ? "true" : "false")"
          aria-describedby="@(EffectiveStatus == ComponentStatus.Error ? $"{ElementId}-error" : null)"
-         class="@ComputeTriggerClass()"
-         data-variant="@ResolvedVariant.ToString().ToLowerInvariant()"
+         class="@ComputeTriggerClass()" data-variant="@ResolvedVariant.ToString().ToLowerInvariant()"
          @onclick="@ToggleOpen">
         
         <div class="flex-1 flex flex-wrap items-center gap-1 overflow-hidden">
-            @if (Mode == SelectMode.Multiple && SelectedEntries.Any())
-            {
-                @foreach (var entry in SelectedEntries)
+                @if (Mode == SelectMode.Multiple && SelectedEntries.Any())
                 {
-                    <span class="tento-tag bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 inline-flex items-center gap-1 px-2 py-0.5 rounded text-xs border border-slate-200 dark:border-slate-700">
-                        <span>@entry.Label</span>
-                        @if (!IsDisabled)
+                        @foreach (var entry in SelectedEntries)
                         {
-                            <button type="button"
-                                    aria-label="@($"Remove {entry.Label}")"
-                                    class="hover:text-red-500 p-0.5 ml-1"
-                                    @onclick:stopPropagation="true"
-                                    @onclick="@(() => RemoveValueAsync(entry.Value))">
-                                <Icon Name="@IconNames.X" Size="10" />
-                            </button>
+                            <span class="tento-tag bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 inline-flex items-center gap-1 px-2 py-0.5 rounded text-xs border border-slate-200 dark:border-slate-700">
+                                <span>@entry.Label</span>
+                                @if (!IsDisabled)
+                                {
+                                    <button type="button"
+                                            aria-label="@($"Remove {entry.Label}")"
+                                            class="hover:text-red-500 p-0.5 ml-1" @onclick:stopPropagation="true"
+                                            @onclick="@(() => RemoveValueAsync(entry.Value))">
+                                        <Icon Name="@IconNames.X" Size="10" />
+                                    </button>
+                                }
+                            </span>
                         }
-                    </span>
                 }
-            }
             else if (Mode == SelectMode.Single && SelectedEntry is { } selected)
-            {
-                <span class="truncate text-slate-900 dark:text-slate-100">
-                    @selected.Label
-                </span>
+                        {
+                        <span class="truncate text-slate-900 dark:text-slate-100">
+                            @selected.Label
+                        </span>
             }
             else
             {
-                <span class="text-slate-500 dark:text-slate-400 select-none truncate">@Placeholder</span>
+            <span class="text-slate-500 dark:text-slate-400 select-none truncate">@Placeholder</span>
             }
         </div>
 
         <div class="flex items-center gap-1 ml-2">
             @if (AllowClear && HasSelection && !IsDisabled)
             {
-                <button type="button"
-                        aria-label="Clear selection"
+                <button type="button" aria-label="Clear selection"
                         class="text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 cursor-pointer p-0.5"
-                        @onclick:stopPropagation="true"
-                        @onclick="@ClearSelection">
+                        @onclick:stopPropagation="true" @onclick="@ClearSelection">
                     &times;
                 </button>
             }
-            <Icon Name="@IconNames.ChevronDown" Size="14" Class="@($"text-slate-400 transition-transform {_arrowTransformClass}")" />
+            <Icon Name="@IconNames.ChevronDown" Size="14"
+                  Class="@($"text-slate-400 transition-transform {_arrowTransformClass}")" />
         </div>
     </div>
 
@@ -80,70 +70,64 @@
     @if (_isOpen)
     {
         <div class="fixed inset-0 z-40" @onclick="@Close"></div>
-        <div id="@($"{ElementId}-listbox")"
-             role="listbox"
+        <div id="@($"{ElementId}-listbox")" role="listbox"
              aria-multiselectable="@(Mode == SelectMode.Multiple ? "true" : "false")"
              class="absolute left-0 top-full mt-1 w-full z-50 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-md shadow-lg max-h-60 overflow-y-auto py-1 tento-animate-slide-down">
             
             @if (ShowSearch)
             {
                 <div class="p-2 border-b border-slate-100 dark:border-slate-800">
-                    <input type="text"
-                           aria-label="Search options"
+                    <input type="text" aria-label="Search options"
                            class="tento-select-search-input w-full px-2 py-1 text-xs border rounded border-slate-300 dark:border-slate-700 bg-transparent text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-1 focus:ring-primary-500"
-                           placeholder="Search..."
-                           @bind="_searchQuery"
-                           @bind:event="oninput"
-                           @onclick:stopPropagation="true" />
+                           placeholder="Search..." @bind="_searchQuery" @bind:event="oninput" @onclick:stopPropagation="true" />
                 </div>
             }
 
-            @if (!FilteredEntries.Any())
-            {
-                <div class="px-3 py-4 text-center text-xs text-slate-600 dark:text-slate-400 select-none">
-                    No options found
-                </div>
-            }
-            else
-            {
-                @for (int i = 0; i < FilteredEntries.Count; i++)
+                @if (!FilteredEntries.Any())
                 {
-                    var entry = FilteredEntries[i];
-                    var isSelected = IsValueSelected(entry.Value);
-                    var isHighlighted = i == _highlightIndex;
-                    var index = i;
-
-                    <div role="option"
-                         data-value="@entry.Value"
-                         aria-selected="@(isSelected ? "true" : "false")"
-                         aria-disabled="@(entry.Disabled ? "true" : null)"
-                         class="@ComputeOptionClass(isSelected, isHighlighted, entry.Disabled)"
-                         @onclick="@(() => SelectEntryAsync(entry))"
-                         @onmouseenter="@(() => _highlightIndex = index)">
-                        <span class="flex-1 truncate">
-                            @if (entry.CustomContent != null)
-                            {
-                                @entry.CustomContent
-                            }
-                            else if (OptionTemplate != null && entry.HasItem)
-                            {
-                                @OptionTemplate(entry.Item!)
-                            }
-                            else
-                            {
-                                @entry.Label
-                            }
-                        </span>
-                        @if (isSelected)
+                        <div class="px-3 py-4 text-center text-xs text-slate-600 dark:text-slate-400 select-none">
+                            No options found
+                        </div>
+                        }
+                        else
                         {
-                            <Icon Name="@IconNames.Check" Size="14" Class="text-primary-500 ml-2 shrink-0" />
+                            @for (int i = 0; i < FilteredEntries.Count; i++)
+                            {
+                                var entry = FilteredEntries[i];
+                                var isSelected = IsValueSelected(entry.Value);
+                                var isHighlighted = i == _highlightIndex;
+                                var index = i;
+
+                                <div role="option"
+                                     data-value="@entry.Value"
+                                     aria-selected="@(isSelected ? "true" : "false")"
+                                     aria-disabled="@(entry.Disabled ? "true" : null)"
+                                     class="@ComputeOptionClass(isSelected, isHighlighted, entry.Disabled)"
+                                     @onclick="@(() => SelectEntryAsync(entry))" @onmouseenter="@(() => _highlightIndex = index)">
+                                    <span class="flex-1 truncate">
+                                            @if (entry.CustomContent != null)
+                                            {
+                                                @entry.CustomContent
+                                            }
+                                            else if (OptionTemplate != null && entry.HasItem)
+                                            {
+                                                @OptionTemplate(entry.Item!)
+                                            }
+                                            else
+                                            {
+                                                @entry.Label
+                                            }
+                                    </span>
+                                    @if (isSelected)
+                                    {
+                                        <Icon Name="@IconNames.Check" Size="14" Class="text-primary-500 ml-2 shrink-0" />
+                                    }
+                                </div>
+                            }
                         }
                     </div>
                 }
-            }
         </div>
-    }
-</div>
 
 @code {
     /// <summary>Gets or sets the display or interaction mode of the Select.</summary>
@@ -171,7 +155,8 @@
     /// <summary>Gets or sets declarative <see cref="SelectOption{TValue}"/> child options rendered inside the Select.</summary>
     [Parameter, Since("1.0.15")] public RenderFragment? ChildContent { get; set; }
 
-    private sealed record SelectEntry(TValue Value, string Label, bool HasItem, TItem? Item, RenderFragment? CustomContent, bool Disabled);
+    private sealed record SelectEntry(TValue Value, string Label, bool HasItem, TItem? Item, RenderFragment?
+    CustomContent, bool Disabled);
 
     private readonly System.Collections.Generic.List<SelectOption<TValue>> _childOptions = new();
 
@@ -204,7 +189,8 @@
                 {
                     return (IEnumerable<TItem>)(object)splitted;
                 }
-                return splitted.Select(s => (TItem)Convert.ChangeType(s, typeof(TItem), System.Globalization.CultureInfo.InvariantCulture));
+                return splitted.Select(s => (TItem)Convert.ChangeType(s, typeof(TItem),
+    System.Globalization.CultureInfo.InvariantCulture));
             }
             return null;
         }
@@ -245,8 +231,10 @@
     private string _arrowTransformClass => _isOpen ? "transform rotate-180" : "";
     private bool HasSelection => Mode == SelectMode.Single ? SelectedEntry is not null : SelectedEntries.Count > 0;
 
-    private SelectEntry? SelectedEntry => AllEntries.FirstOrDefault(x => EqualityComparer<TValue>.Default.Equals(x.Value, CurrentValue));
-    private System.Collections.Generic.List<SelectEntry> SelectedEntries => AllEntries.Where(x => Values != null && Values.Contains(x.Value)).ToList();
+    private SelectEntry? SelectedEntry => AllEntries.FirstOrDefault(x =>
+    EqualityComparer<TValue>.Default.Equals(x.Value, CurrentValue));
+    private System.Collections.Generic.List<SelectEntry> SelectedEntries => AllEntries.Where(x => Values != null &&
+    Values.Contains(x.Value)).ToList();
 
     private System.Collections.Generic.List<SelectEntry> FilteredEntries
     {
@@ -259,7 +247,8 @@
     }
 
     private TValue GetValue(TItem item) => ValueProperty != null ? ValueProperty(item) : (TValue)(object)item!;
-    private string GetLabel(TItem item) => LabelProperty != null ? LabelProperty(item) : item?.ToString() ?? string.Empty;
+    private string GetLabel(TItem item) => LabelProperty != null ? LabelProperty(item) : item?.ToString() ??
+    string.Empty;
 
     private bool IsValueSelected(TValue val)
     {
@@ -342,23 +331,23 @@
                 else _highlightIndex = Math.Max(_highlightIndex - 1, 0);
                 break;
             case "Enter":
-                if (_isOpen && _highlightIndex >= 0 && _highlightIndex < FilteredEntries.Count)
-                {
-                    await SelectEntryAsync(FilteredEntries[_highlightIndex]);
-                }
-                else if (!_isOpen)
-                {
-                    _isOpen = true;
-                }
+                    if (_isOpen && _highlightIndex >= 0 && _highlightIndex < FilteredEntries.Count)
+                    {
+                        await SelectEntryAsync(FilteredEntries[_highlightIndex]);
+                    }
+                    else if (!_isOpen)
+                    {
+                        _isOpen = true;
+                    }
                 break;
             case "Escape":
                 _isOpen = false;
                 break;
             case "Backspace":
-                if (Mode == SelectMode.Multiple && string.IsNullOrEmpty(_searchQuery) && SelectedEntries.Any())
-                {
-                    await RemoveValueAsync(SelectedEntries.Last().Value);
-                }
+                    if (Mode == SelectMode.Multiple && string.IsNullOrEmpty(_searchQuery) && SelectedEntries.Any())
+                    {
+                        await RemoveValueAsync(SelectedEntries.Last().Value);
+                    }
                 break;
         }
     }
@@ -373,11 +362,13 @@
     private string ComputeTriggerClass() => new CssBuilder("tento-select-selector flex items-center justify-between w-full cursor-pointer min-h-[38px] px-3 py-1.5 text-sm transition-all focus-visible:outline-none")
         .AddClass(GetVariantClass(useFocusWithin: true))
         .AddClass("opacity-60 bg-slate-100 dark:bg-slate-800 cursor-not-allowed", IsDisabled)
-        .AddClass("ring-2 ring-primary-500/30 border-primary-500", _isOpen && ResolvedVariant != InputVariant.Borderless && ResolvedVariant != InputVariant.Underlined)
+        .AddClass("ring-2 ring-primary-500/30 border-primary-500", _isOpen && ResolvedVariant != InputVariant.Borderless &&
+    ResolvedVariant != InputVariant.Underlined)
         .AddClass(Class)
         .Build();
 
-    private string ComputeOptionClass(bool isSelected, bool isHighlighted, bool disabled = false) => new CssBuilder("flex items-center justify-between px-3 py-2 text-sm select-none transition-colors")
+    private string ComputeOptionClass(bool isSelected, bool isHighlighted, bool disabled = false) => new
+    CssBuilder("flex items-center justify-between px-3 py-2 text-sm select-none transition-colors")
         .AddClass("cursor-pointer", !disabled)
         .AddClass("opacity-40 cursor-not-allowed", disabled)
         .AddClass("bg-primary-50 text-primary-600 dark:bg-primary-950/40 dark:text-primary-400 font-medium", isSelected)

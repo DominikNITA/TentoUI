@@ -8,14 +8,15 @@
         <div class="flex items-center gap-2">
             <Icon Name="@IconNames.Filter" Size="15" Class="text-primary-500" />
             <span class="text-xs font-bold text-slate-800 dark:text-slate-100">@EffectiveTitle</span>
-            <div class="inline-flex rounded-md border border-slate-200 dark:border-slate-700 p-0.5 bg-slate-50 dark:bg-slate-800 text-[11px]">
+            <div
+                class="inline-flex rounded-md border border-slate-200 dark:border-slate-700 p-0.5 bg-slate-50 dark:bg-slate-800 text-[11px]">
                 <button type="button"
-                        class="px-2 py-0.5 rounded font-semibold transition-colors @(LogicalOperator == FilterLogicalOperator.And ? "bg-primary-600 text-white" : "text-slate-600 dark:text-slate-300")"
+                        class="px-2 py-0.5 rounded font-semibold transition-colors @(LogicalOperator == FilterLogicalOperator.And ? "bg-primary-600 text-[var(--tento-on-primary,#ffffff)]" : "text-slate-600 dark:text-slate-300")"
                         @onclick="@(() => SetLogicalOperatorAsync(FilterLogicalOperator.And))">
                     AND
                 </button>
                 <button type="button"
-                        class="px-2 py-0.5 rounded font-semibold transition-colors @(LogicalOperator == FilterLogicalOperator.Or ? "bg-primary-600 text-white" : "text-slate-600 dark:text-slate-300")"
+                        class="px-2 py-0.5 rounded font-semibold transition-colors @(LogicalOperator == FilterLogicalOperator.Or ? "bg-primary-600 text-[var(--tento-on-primary,#ffffff)]" : "text-slate-600 dark:text-slate-300")"
                         @onclick="@(() => SetLogicalOperatorAsync(FilterLogicalOperator.Or))">
                     OR
                 </button>
@@ -50,14 +51,14 @@
             {
                 var idx = i;
                 var rule = EffectiveRules[i];
-                <div class="tento-filter-rule-row flex flex-wrap items-center gap-2 p-2 rounded-lg bg-slate-50/70 dark:bg-slate-800/40 border border-slate-200/70 dark:border-slate-800">
+                <div
+                    class="tento-filter-rule-row flex flex-wrap items-center gap-2 p-2 rounded-lg bg-slate-50/70 dark:bg-slate-800/40 border border-slate-200/70 dark:border-slate-800">
                     <span class="text-[10px] font-mono font-bold uppercase text-slate-600 dark:text-slate-300 w-10 text-center">
                         @(idx == 0 ? "WHERE" : LogicalOperator.ToString().ToUpperInvariant())
                     </span>
 
                     @* Field Selector *@
-                    <select aria-label="Filter field"
-                            value="@rule.FieldKey"
+                    <select aria-label="Filter field" value="@rule.FieldKey"
                             class="px-2.5 py-1.5 text-xs rounded-md border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-800 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-primary-500"
                             @onchange="@(e => HandleFieldChangeAsync(rule, e.Value?.ToString()))">
                         @foreach (var field in EffectiveFields)
@@ -67,8 +68,7 @@
                     </select>
 
                     @* Operator Selector *@
-                    <select aria-label="Comparison operator"
-                            value="@rule.Operator"
+                    <select aria-label="Comparison operator" value="@rule.Operator"
                             class="px-2.5 py-1.5 text-xs rounded-md border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-800 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-primary-500"
                             @onchange="@(e => HandleOperatorChangeAsync(rule, e.Value?.ToString()))">
                         @foreach (var op in Enum.GetValues<FilterComparisonOperator>())
@@ -78,15 +78,11 @@
                     </select>
 
                     @* Value Input *@
-                    <input type="text"
-                           aria-label="Filter value"
-                           value="@rule.Value"
-                           placeholder="@EffectiveValuePlaceholder"
+                    <input type="text" aria-label="Filter value" value="@rule.Value" placeholder="@EffectiveValuePlaceholder"
                            class="flex-1 min-w-[140px] px-2.5 py-1.5 text-xs rounded-md border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-800 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-primary-500"
                            @oninput="@(e => HandleValueChangeAsync(rule, e.Value?.ToString()))" />
 
-                    <button type="button"
-                            aria-label="Remove condition"
+                    <button type="button" aria-label="Remove condition"
                             class="p-1.5 text-slate-400 hover:text-red-500 rounded transition-colors"
                             @onclick="@(() => RemoveRuleAsync(rule))">
                         <Icon Name="@IconNames.Trash2" Size="14" />

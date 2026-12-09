@@ -687,7 +687,7 @@ internal static class MarkupDemoDefaults
                 {
                     TagName = "Col",
                     Attributes = new() { ["Span"] = "8" },
-                    Children = [new MarkupNode { TagName = "div", Attributes = new() { ["Class"] = "bg-primary-500 text-white py-2 text-center rounded text-xs font-semibold" }, TextContent = "col-8" }]
+                    Children = [new MarkupNode { TagName = "div", Attributes = new() { ["Class"] = "bg-primary-600 text-white py-2 text-center rounded text-xs font-semibold" }, TextContent = "col-8" }]
                 });
                 node.Children.Add(new MarkupNode
                 {

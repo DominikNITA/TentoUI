@@ -22,6 +22,7 @@ public sealed class DocsAccessibilityAxeE2ETests(DocsE2EFixture fixture)
         [""],
         ["components/button"],
         ["components/typography"],
+        ["components/grid"],
         ["components/menu"],
         ["components/breadcrumb"],
         ["components/dropdown"],
@@ -34,9 +35,12 @@ public sealed class DocsAccessibilityAxeE2ETests(DocsE2EFixture fixture)
         ["components/checkbox"],
         ["components/textarea"],
         ["components/transfer"],
+        ["components/filter-builder"],
         ["components/stepper-form"],
         ["components/badge"],
         ["components/tag"],
+        ["components/calendar"],
+        ["components/chat"],
         ["components/table"],
         ["components/tree"],
         ["components/timeline"],
@@ -60,7 +64,7 @@ public sealed class DocsAccessibilityAxeE2ETests(DocsE2EFixture fixture)
         await versionButton.WaitForAsync(new LocatorWaitForOptions { Timeout = 10_000 });
         var label = (await versionButton.InnerTextAsync()).Trim();
 
-        label.Should().Contain("v1.0.15", "Docs VersionSelector must load and select the latest version from versions.json rather than staying stuck on an older fallback");
+        label.Should().Contain("v1.0.16", "Docs VersionSelector must load and select the latest version from versions.json rather than staying stuck on an older fallback");
         label.Should().NotContain("v1.0.11");
 
         session.AssertNoErrors();

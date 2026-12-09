@@ -5,8 +5,7 @@
 <CascadingValue Value="this" IsFixed="true">
     <div class="@ComputedContainerClass" style="@Style" @attributes="AdditionalAttributes">
         @* First Panel *@
-        <div class="tento-splitter-pane-first overflow-auto transition-all duration-75"
-             style="@FirstPaneStyle">
+        <div class="tento-splitter-pane-first overflow-auto transition-all duration-75" style="@FirstPaneStyle">
             @if (FirstPanel != null)
             {
                 @FirstPanel
@@ -22,14 +21,10 @@
 
         @* Accessible Resize Handle / Separator *@
         <div class="relative flex items-center justify-center">
-            <div role="separator"
-                 tabindex="@(Disabled ? -1 : 0)"
+            <div role="separator" tabindex="@(Disabled ? -1 : 0)"
                  aria-orientation="@(Orientation == SplitterOrientation.Horizontal ? "vertical" : "horizontal")"
-                 aria-valuenow="@((int)Math.Round(EffectiveSplit))"
-                 aria-valuemin="@((int)Math.Round(Min))"
-                 aria-valuemax="@((int)Math.Round(Max))"
-                 aria-label="Resize panels"
-                 class="@ComputedBarClass"
+                 aria-valuenow="@((int)Math.Round(EffectiveSplit))" aria-valuemin="@((int)Math.Round(Min))"
+                 aria-valuemax="@((int)Math.Round(Max))" aria-label="Resize panels" class="@ComputedBarClass"
                  @onkeydown="HandleKeyDownAsync">
                 <div class="@ComputedGripClass">
                     <span class="w-1 h-1 rounded-full bg-slate-400"></span>
@@ -39,8 +34,7 @@
             @if (Collapsible)
             {
                 <div class="absolute z-20 pointer-events-auto">
-                    <button type="button"
-                            aria-label="@(_isCollapsed ? "Expand panel" : "Collapse panel")"
+                    <button type="button" aria-label="@(_isCollapsed ? "Expand panel" : "Collapse panel")"
                             class="tento-splitter-collapse-btn p-0.5 rounded bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-600 text-slate-600 dark:text-slate-300 hover:text-primary-500 shadow-xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-500"
                             @onclick="ToggleCollapseAsync">
                         <Icon Name="@GetCollapseIcon()" Size="12" />
@@ -50,8 +44,7 @@
         </div>
 
         @* Second Panel *@
-        <div class="tento-splitter-pane-second flex-1 overflow-auto"
-             style="@SecondPaneStyle">
+        <div class="tento-splitter-pane-second flex-1 overflow-auto" style="@SecondPaneStyle">
             @if (SecondPanel != null)
             {
                 @SecondPanel

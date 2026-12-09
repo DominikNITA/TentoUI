@@ -168,15 +168,15 @@
         return new CssBuilder("min-h-[5.5rem] p-1.5 transition-colors cursor-pointer")
             .AddClass("bg-primary-50/40 dark:bg-primary-950/20 font-medium", isSelected)
             .AddClass("hover:bg-slate-50 dark:hover:bg-slate-800/60", !isSelected)
-            .AddClass("text-slate-800 dark:text-slate-200", isCurrentMonth)
-            .AddClass("text-slate-300 dark:text-slate-600 bg-slate-50/30 dark:bg-slate-800/20", !isCurrentMonth)
+            .AddClass("text-slate-900 dark:text-slate-100", isCurrentMonth)
+            .AddClass("text-slate-500 dark:text-slate-400 bg-slate-50/40 dark:bg-slate-800/30", !isCurrentMonth)
             .Build();
     }
 
     private static string ComputeDayNumberClass(bool isToday, bool isSelected)
     {
         return new CssBuilder("w-5 h-5 flex items-center justify-center rounded-full text-xs font-semibold")
-            .AddClass("bg-primary-600 text-white", isToday || isSelected)
+            .AddClass("bg-primary-600 text-[var(--tento-on-primary,#ffffff)]", isToday || isSelected)
             .Build();
     }
 }

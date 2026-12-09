@@ -650,10 +650,10 @@ public static class DesignTokensParser
                 switch (cleanKey)
                 {
                     case "primary": state.Primary = val; break;
-                    case "on-primary": state.OnPrimary = val; break;
+                    case "on-primary": case "onprimary": state.OnPrimary = val; break;
                     case "background": case "bg": state.Bg = val; break;
                     case "text": state.Text = val; break;
-                    case "text-muted": state.TextMuted = val; break;
+                    case "text-muted": case "textmuted": state.TextMuted = val; break;
                     case "accent": state.Accent = val; break;
                     case "success": state.Success = val; break;
                     case "warning": state.Warning = val; break;
@@ -762,6 +762,9 @@ public static class DesignTokensParser
         // Light tokens
         if (!string.IsNullOrEmpty(tokens.PrimaryColor))
             theme.PrimaryColor = tokens.PrimaryColor;
+
+        if (!string.IsNullOrEmpty(tokens.OnPrimaryColor))
+            theme.OnPrimaryColor = tokens.OnPrimaryColor;
 
         if (!string.IsNullOrEmpty(tokens.BackgroundColor))
         {
@@ -899,6 +902,8 @@ public static class DesignTokensParser
         sb.AppendLine(":root {");
         if (!string.IsNullOrEmpty(tokens.PrimaryColor))
             sb.AppendLine($"  --tento-primary-500: {tokens.PrimaryColor};");
+        if (!string.IsNullOrEmpty(tokens.OnPrimaryColor))
+            sb.AppendLine($"  --tento-on-primary: {tokens.OnPrimaryColor};");
         if (!string.IsNullOrEmpty(tokens.BackgroundColor))
             sb.AppendLine($"  --tento-bg-app: {tokens.BackgroundColor};");
         if (!string.IsNullOrEmpty(tokens.TextColor))

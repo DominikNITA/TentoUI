@@ -35,6 +35,9 @@ public class DarkThemeOptions
 
     /// <summary>Gets or sets the dark mode primary accent color.</summary>
     public string? PrimaryColor { get; set; }
+    /// <summary>Gets or sets the dark mode foreground color used on primary-colored fills.</summary>
+    [Since("1.0.15")]
+    public string? OnPrimaryColor { get; set; }
     /// <summary>Gets or sets the dark mode primary hover color.</summary>
     public string? PrimaryHoverColor { get; set; }
     /// <summary>Gets or sets the dark mode success semantic color.</summary>
@@ -82,6 +85,13 @@ public class TentoTheme
 
     /// <summary>Gets or sets the primary brand color.</summary>
     public string PrimaryColor { get => _primaryColor; set => _primaryColor = value; }
+
+    /// <summary>
+    /// Gets or sets the foreground color used on primary-colored fills (for example, primary buttons).
+    /// When omitted, automatically resolves to <c>#ffffff</c> or <c>#0f172a</c> for WCAG 2.1 AA contrast against <see cref="PrimaryColor"/>.
+    /// </summary>
+    [Since("1.0.15")]
+    public string? OnPrimaryColor { get; set; }
 
     /// <summary>Gets or sets the primary hover color, defaulting to a darkened shade of <see cref="PrimaryColor"/>.</summary>
     public string PrimaryHoverColor
@@ -199,6 +209,7 @@ public class TentoTheme
             SubtleBorderColor = Pick(SubtleBorderColor, DefaultBaseline.SubtleBorderColor, parent.SubtleBorderColor),
             TextInverseColor = Pick(TextInverseColor, DefaultBaseline.TextInverseColor, parent.TextInverseColor),
             PrimaryColor = Pick(PrimaryColor, DefaultBaseline.PrimaryColor, parent.PrimaryColor),
+            OnPrimaryColor = !string.IsNullOrWhiteSpace(OnPrimaryColor) ? OnPrimaryColor : parent.OnPrimaryColor,
             _primaryHoverColor = !string.IsNullOrWhiteSpace(_primaryHoverColor) ? _primaryHoverColor : parent._primaryHoverColor,
             SuccessColor = Pick(SuccessColor, DefaultBaseline.SuccessColor, parent.SuccessColor),
             WarningColor = Pick(WarningColor, DefaultBaseline.WarningColor, parent.WarningColor),
@@ -248,6 +259,7 @@ public class TentoTheme
                 ShadowMd = Dark.ShadowMd ?? parent.Dark.ShadowMd,
                 ShadowLg = Dark.ShadowLg ?? parent.Dark.ShadowLg,
                 PrimaryColor = Dark.PrimaryColor ?? parent.Dark.PrimaryColor,
+                OnPrimaryColor = Dark.OnPrimaryColor ?? parent.Dark.OnPrimaryColor,
                 PrimaryHoverColor = Dark.PrimaryHoverColor ?? parent.Dark.PrimaryHoverColor,
                 SuccessColor = Dark.SuccessColor ?? parent.Dark.SuccessColor,
                 WarningColor = Dark.WarningColor ?? parent.Dark.WarningColor,
@@ -317,6 +329,8 @@ public class TentoTheme
             }
             if (!string.IsNullOrWhiteSpace(primaryHover))
                 sb.Append($"--tento-primary-600: {primaryHover}; ");
+            var darkOnPrimary = ResolveOnPrimaryColor(Dark.OnPrimaryColor ?? OnPrimaryColor, primary);
+            sb.Append($"--tento-on-primary: {darkOnPrimary}; ");
             if (!string.IsNullOrWhiteSpace(success))
                 sb.Append($"--tento-success: {success}; ");
             if (!string.IsNullOrWhiteSpace(warning))
@@ -354,6 +368,8 @@ public class TentoTheme
             }
             if (!string.IsNullOrWhiteSpace(PrimaryHoverColor))
                 sb.Append($"--tento-primary-600: {PrimaryHoverColor}; ");
+            var lightOnPrimary = ResolveOnPrimaryColor(OnPrimaryColor, PrimaryColor);
+            sb.Append($"--tento-on-primary: {lightOnPrimary}; ");
             if (!string.IsNullOrWhiteSpace(SuccessColor))
                 sb.Append($"--tento-success: {SuccessColor}; ");
             if (!string.IsNullOrWhiteSpace(WarningColor))
@@ -412,6 +428,66 @@ public class TentoTheme
         }
 
         return sb.ToString().TrimEnd();
+    }
+
+    private static string ResolveOnPrimaryColor(string? explicitOnPrimary, string? primaryHex)
+    {
+        if (!string.IsNullOrWhiteSpace(explicitOnPrimary))
+            return explicitOnPrimary.Trim();
+
+        if (string.IsNullOrWhiteSpace(primaryHex))
+            return "#ffffff";
+
+        var trimmed = primaryHex.Trim();
+        if (!trimmed.StartsWith('#'))
+            return "#ffffff";
+
+        // Default purple uses #9333ea as --tento-primary-600 (5.41:1 with white); custom colors scale by 88% (color-mix with black)
+        var effectiveHex = string.Equals(trimmed, "#a855f7", StringComparison.OrdinalIgnoreCase)
+            ? "#9333ea"
+            : trimmed;
+        var scale = string.Equals(trimmed, "#a855f7", StringComparison.OrdinalIgnoreCase) ? 1.0 : 0.88;
+
+        if (!TryParseHexRgb(effectiveHex, out var r, out var g, out var b))
+            return "#ffffff";
+
+        var sr = (byte)Math.Clamp((int)Math.Round(r * scale), 0, 255);
+        var sg = (byte)Math.Clamp((int)Math.Round(g * scale), 0, 255);
+        var sb = (byte)Math.Clamp((int)Math.Round(b * scale), 0, 255);
+
+        var lum = ComputeRelativeLuminance(sr, sg, sb);
+        var whiteContrast = (1.0 + 0.05) / (lum + 0.05);
+        if (whiteContrast >= 4.5)
+            return "#ffffff";
+
+        var darkContrast = (lum + 0.05) / (0.011 + 0.05);
+        return darkContrast > whiteContrast ? "#0f172a" : "#ffffff";
+    }
+
+    private static bool TryParseHexRgb(string hex, out byte r, out byte g, out byte b)
+    {
+        r = g = b = 0;
+        var normalized = hex.Length == 4
+            ? $"#{hex[1]}{hex[1]}{hex[2]}{hex[2]}{hex[3]}{hex[3]}"
+            : hex;
+
+        if (normalized.Length < 7)
+            return false;
+
+        return byte.TryParse(normalized.AsSpan(1, 2), System.Globalization.NumberStyles.HexNumber, null, out r)
+            && byte.TryParse(normalized.AsSpan(3, 2), System.Globalization.NumberStyles.HexNumber, null, out g)
+            && byte.TryParse(normalized.AsSpan(5, 2), System.Globalization.NumberStyles.HexNumber, null, out b);
+    }
+
+    private static double ComputeRelativeLuminance(byte r, byte g, byte b)
+    {
+        static double Linearize(byte c)
+        {
+            var s = c / 255.0;
+            return s <= 0.03928 ? s / 12.92 : Math.Pow((s + 0.055) / 1.055, 2.4);
+        }
+
+        return 0.2126 * Linearize(r) + 0.7152 * Linearize(g) + 0.0722 * Linearize(b);
     }
 
     private static void AppendIfPresent(System.Text.StringBuilder sb, string cssVariable, string? value)

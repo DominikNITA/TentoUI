@@ -65,25 +65,25 @@ Authoritative guide for building, styling, extending, and theme-customizing Tent
 - `Divider`: Horizontal or Vertical, optional title text with `Orientation` (Left, Center, Right), dashed style.
 - `Flex`: Declarative flexbox container supporting `Vertical`, `Wrap` (`NoWrap`, `Wrap`, `WrapReverse`), `Justify`, `Align`, `Gap` (`None`, `Small`, `Middle`, `Large`), and custom `GapSize`.
 - `Splitter` & `SplitterPanel`: Resizable horizontal/vertical split panes with keyboard arrow adjustments, `Min`/`Max` bounds, and `Collapsible` toggle.
-- `Layout`, `Header`, `Sider`, `Content`, `Footer`: Flexbox responsive layout with collapsible sidebar, trigger, and breakpoint listener.
+- `Layout`, `Header`, `Sider`, `Content`, `Footer`: Flexbox responsive layout with collapsible sidebar, trigger, and `Breakpoint` (`Xs`–`Xxl`) responsive listener (`OnBreakpoint`, `CollapsedWidth="0"`).
 - `Row` & `Col`: 24-column grid system with `Gutter` (horizontal/vertical tuple), `Justify`, `Align`, and responsive span breakpoints (`Xs`, `Sm`, `Md`, `Lg`, `Xl`, `Xxl`).
 - `Space` & `SpaceCompact`: Horizontal/vertical spacing (`Space`) and joined border/radius-collapsed control groups (`SpaceCompact`).
 - `Masonry`: Responsive multi-column masonry layout container.
 - `TentoConfigProvider` & `TentoLocale`: Global theme/dark-mode/density/direction provider and cascading localization (`TentoLocale.EnUS`, `DeDE`, `FrFR`, `EsES`, `PlPL`, `FromCulture`, `TentoLocaleOptions.FromStringLocalizer`).
 
 ### 2. Navigation
-- `CommandPalette`: Spotlight-style global command menu (`Ctrl+K`) with grouped `CommandItem` entries, keyboard navigation, shortcut badges, and `OnSelect` callback.
+- `CommandPalette`: Spotlight-style global command menu that automatically registers `Ctrl+K` / `Cmd+K` when mounted (`EnableShortcut="true"`), with grouped `CommandItem` entries, keyboard navigation, shortcut badges, and `OnSelect` callback.
 - `ContextMenu`: Right-click (`@oncontextmenu` and `Shift+F10`) floating context menu supporting `DropdownMenuItem` items or custom `Overlay`.
 - `Menu`: Modes (`Horizontal`, `Vertical`, `Inline`), Themes (`Light`, `Dark`), `SelectedKey`, `OpenKeys`, collapsible sidebar integration.
-- `MenuItem`, `SubMenu`, `MenuGroup`, `MenuDivider`: Hierarchical navigation items with icon slots and selection callbacks.
-- `Breadcrumb` & `BreadcrumbItem`: Semantic navigation breadcrumbs with customizable separators and route links.
+- `MenuItem`, `SubMenu`, `MenuGroup`, `MenuDivider`: Hierarchical navigation items with collision-free `IconTemplate` slots (plus `Icon` alias), dark-theme `MenuGroup` contrast, and selection callbacks.
+- `Breadcrumb` & `BreadcrumbItem`: Semantic navigation breadcrumbs with customizable separators, `IconTemplate` slots, and route links.
 - `Tabs` & `TabPane`: Tab types (`Line`, `Card`), positions (`Top`, `Bottom`, `Left`, `Right`), dynamic tab items, closable tabs.
 - `Pagination`: Standalone pagination bar with `PageIndex`, `PageSize`, `TotalItems`, `ShowSizeChanger`, `PageSizeOptions`, `ShowQuickJumper`, `Simple` mode, and smart ellipsis windowing.
 - `Steps` & `Step`: Stepper indicator (`Horizontal`, `Vertical`), step statuses (`Wait`, `Process`, `Finish`, `Error`), custom icons, and clickable `OnChange` navigation.
 - `Dropdown`: Menu dropdown with `Click` or `Hover` triggers, placements (`BottomLeft`, `BottomRight`, `TopLeft`, etc.), `DropdownMenuItem` list, or custom `Overlay` fragment.
 - `Anchor` & `AnchorLink`: Scroll-spy table of contents navigation with active indicator line and smooth target scrolling.
 - `Affix`: Sticky pinned viewport container supporting `OffsetTop` and `OffsetBottom`.
-- `PageHeader`: Structured page header with title, subtitle, back button, breadcrumb, tags, and action slots.
+- `PageHeader`: Structured page header with title, subtitle, back button, `BreadcrumbTemplate` (collision-free alias for `Breadcrumb`), tags, and action slots.
 
 ### 3. Data Entry
 - `Form<TModel>`: Seamless integration with Blazor `EditContext`, `DataAnnotationsValidator`, layouts (`Vertical`, `Horizontal`, `Inline`), unified submission handling.
@@ -98,7 +98,7 @@ Authoritative guide for building, styling, extending, and theme-customizing Tent
 - `Transfer`: Dual-list shuttle selector for transferring items between Source and Target lists with item search and select all.
 - `TextArea`: Multi-line text input with `Rows`, `AutoResize`, and character counter.
 - `SearchInput`: Search button slot, `OnSearch` callback, enter-key trigger.
-- `Select<TItem, TValue>`: Single and multiple selection, search filtering, option templates, clear button, keyboard navigation.
+- `Select<TValue, TItem>`, `SimpleSelect<TValue>` & `SelectOption<TValue>`: Single and multiple selection with zero-boilerplate single-type binding (`<SimpleSelect DataSource="@list" @bind-Value="_val" />`) or declarative `<SelectOption>` children, search filtering, option templates, clear button, and keyboard navigation.
 - `Checkbox` & `CheckboxGroup<TValue>`: Checkbox state, indeterminate support, group option arrays or template children.
 - `Radio<TValue>` & `RadioGroup<TValue>`: Radio buttons and segmented button toggle groups (`RadioOptionType.Button`).
 - `Switch`: High-contrast toggle switch with loading spinner and checked/unchecked labels.
@@ -109,7 +109,7 @@ Authoritative guide for building, styling, extending, and theme-customizing Tent
 - `TimeRangePicker`: Dual-column start and end time range selector with configurable `MinuteStep` and quick business-hours shortcut.
 - `Mentions`: Input or multi-line textarea with `@` / `#` trigger suggestion popups (`MentionOption` or `OptionsString`).
 - `OTPInput` / `InputOTP`: Segmented one-time verification code input with configurable `Length`, `Mask`, `ShowSeparator`, paste handling, and `OnComplete` callback.
-- `FilterBuilder`: Multi-condition query filter builder with `AND`/`OR` operators and `ToTableFilters()` integration for `Table<TItem>`.
+- `FilterBuilder`: Multi-condition query filter builder with `AND`/`OR` operators, rich `OnApplyRules` (`FilterApplyEventArgs` with full `Rules`, `LogicalOperator`, and `FlatFilters`), and `ToTableFilters()` integration.
 - `MarkdownEditor`: Rich Markdown authoring input with formatting toolbar, `Write`/`Preview`/`Split` modes, and word/character counters.
 - `CronBuilder`: Visual 5-field cron schedule expression builder (`Minutes`, `Hourly`, `Daily`, `Weekly`, `Monthly`, `Custom`) with human-readable schedule summary.
 - `SignaturePad`: Vector SVG digital signature capture pad supporting mouse/touch/pen strokes, `Undo`, `Clear`, and SVG data-URI export.

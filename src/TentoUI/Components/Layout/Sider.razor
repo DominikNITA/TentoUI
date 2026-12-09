@@ -1,10 +1,15 @@
 @namespace TentoUI
+@using Microsoft.Extensions.DependencyInjection
+@using Microsoft.Extensions.Logging
 @inherits TentoComponentBase
+@inject IJSRuntime JSRuntime
 @implements IDisposable
+@implements IAsyncDisposable
 
 <aside class="@ComputedClass"
        style="@ComputedStyle"
        data-collapsed="@(Collapsed ? "true" : "false")"
+       data-breakpoint="@(Breakpoint != Breakpoint.None ? Breakpoint.ToString().ToLowerInvariant() : null)"
        @attributes="AdditionalAttributes">
     <div class="flex-1 overflow-y-auto overflow-x-hidden min-h-0">
         @ChildContent
@@ -40,6 +45,7 @@
 </aside>
 
 @code {
+    [Inject] private IServiceProvider? ServiceProvider { get; set; }
     [CascadingParameter] private LayoutContext? LayoutContext { get; set; }
 
     /// <summary>Gets or sets whether the Sider is currently collapsed.</summary>
@@ -48,6 +54,10 @@
     [Parameter] public EventCallback<bool> CollapsedChanged { get; set; }
     /// <summary>Gets or sets whether the Sider can be collapsed by the user.</summary>
     [Parameter] public bool Collapsible { get; set; }
+    /// <summary>Gets or sets the responsive viewport breakpoint below which the Sider automatically collapses.</summary>
+    [Parameter, Since("1.0.15")] public Breakpoint Breakpoint { get; set; } = Breakpoint.None;
+    /// <summary>Gets or sets the callback invoked when the viewport crosses the configured <see cref="Breakpoint"/> threshold.</summary>
+    [Parameter, Since("1.0.15")] public EventCallback<bool> OnBreakpoint { get; set; }
     /// <summary>Gets or sets the width of the Sider.</summary>
     [Parameter] public object Width { get; set; } = 200;
     /// <summary>Gets or sets the collapsed width for the Sider.</summary>
@@ -59,10 +69,76 @@
     /// <summary>Gets or sets the child content rendered inside the Sider.</summary>
     [Parameter] public RenderFragment? ChildContent { get; set; }
 
+    private TentoJsModule? _jsModule;
+    private DotNetObjectReference<Sider>? _dotNetRef;
+    private IJSObjectReference? _mediaHandle;
+    private bool _unregistered;
+    private bool _disposed;
+
+    private TentoJsModule EnsureJsModule() =>
+        _jsModule ??= new TentoJsModule(
+            JSRuntime,
+            logger: ServiceProvider?.GetService<ILoggerFactory>()?.CreateLogger<Sider>());
+
     protected override void OnInitialized()
     {
         LayoutContext?.RegisterSider();
     }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        await base.OnAfterRenderAsync(firstRender);
+
+        if (firstRender && Breakpoint != Breakpoint.None && !_disposed)
+        {
+            var maxWidthPx = GetBreakpointPixels(Breakpoint);
+            if (maxWidthPx > 0)
+            {
+                _dotNetRef = DotNetObjectReference.Create(this);
+                _mediaHandle = await EnsureJsModule().InvokeAsync<IJSObjectReference>(
+                    "tentoMedia.observeMaxWidth",
+                    maxWidthPx,
+                    _dotNetRef,
+                    nameof(HandleBreakpointChangedAsync));
+            }
+        }
+    }
+
+    /// <summary>
+    /// Invoked from JS interop when the viewport crosses the configured <see cref="Breakpoint"/>.
+    /// </summary>
+    [JSInvokable]
+    public async Task HandleBreakpointChangedAsync(bool broken)
+    {
+        if (_disposed) return;
+
+        if (OnBreakpoint.HasDelegate)
+        {
+            await OnBreakpoint.InvokeAsync(broken);
+        }
+
+        if (Collapsed != broken)
+        {
+            Collapsed = broken;
+            if (CollapsedChanged.HasDelegate)
+            {
+                await CollapsedChanged.InvokeAsync(broken);
+            }
+        }
+
+        await InvokeAsync(StateHasChanged);
+    }
+
+    private static int GetBreakpointPixels(Breakpoint bp) => bp switch
+    {
+        Breakpoint.Xs => 480,
+        Breakpoint.Sm => 576,
+        Breakpoint.Md => 768,
+        Breakpoint.Lg => 992,
+        Breakpoint.Xl => 1200,
+        Breakpoint.Xxl => 1600,
+        _ => 0
+    };
 
     private int NumericWidth => int.TryParse(Width?.ToString()?.Replace("px", ""), out var w) ? w : 200;
     private int NumericCollapsedWidth => int.TryParse(CollapsedWidth?.ToString()?.Replace("px", ""), out var cw) ? cw : 80;
@@ -81,12 +157,14 @@
     {
         get
         {
+            var isZeroCollapsed = Collapsed && NumericCollapsedWidth == 0;
             var themeClass = Theme == SiderTheme.Dark
                 ? "bg-slate-900 text-white border-r border-slate-800"
                 : "bg-white text-slate-900 border-r border-slate-200 dark:bg-slate-900 dark:text-slate-100 dark:border-slate-800";
 
             return new CssBuilder("tento-sider transition-all shrink-0 relative flex flex-col")
                 .AddClass(themeClass)
+                .AddClass("overflow-hidden border-r-0", isZeroCollapsed)
                 .AddClass(Class)
                 .Build();
         }
@@ -99,6 +177,54 @@
 
     public void Dispose()
     {
-        LayoutContext?.UnregisterSider();
+        _disposed = true;
+        if (!_unregistered)
+        {
+            _unregistered = true;
+            LayoutContext?.UnregisterSider();
+        }
+        _dotNetRef?.Dispose();
+        _dotNetRef = null;
+    }
+
+    public async ValueTask DisposeAsync()
+    {
+        _disposed = true;
+        if (!_unregistered)
+        {
+            _unregistered = true;
+            LayoutContext?.UnregisterSider();
+        }
+
+        if (_mediaHandle is not null)
+        {
+            var handle = _mediaHandle;
+            _mediaHandle = null;
+            try
+            {
+                await handle.InvokeVoidAsync("dispose");
+            }
+            catch (Exception ex) when (TentoJsModule.IsExpectedTeardownException(ex) || ex is JSException)
+            {
+                // Safe teardown
+            }
+
+            try
+            {
+                await handle.DisposeAsync();
+            }
+            catch (Exception ex) when (TentoJsModule.IsExpectedTeardownException(ex) || ex is JSException)
+            {
+                // Safe teardown
+            }
+        }
+
+        _dotNetRef?.Dispose();
+        _dotNetRef = null;
+
+        if (_jsModule is not null)
+        {
+            await _jsModule.DisposeAsync();
+        }
     }
 }

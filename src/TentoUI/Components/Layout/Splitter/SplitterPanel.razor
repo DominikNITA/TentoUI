@@ -1,10 +1,14 @@
 @namespace TentoUI
 @inherits TentoComponentBase
+@implements IDisposable
 @attribute [Since("1.0.0")]
 
-<div class="@ComputedClass" style="@Style" @attributes="AdditionalAttributes">
-    @ChildContent
-</div>
+@if (ParentSplitter is null)
+{
+    <div class="@ComputedClass" style="@Style" @attributes="AdditionalAttributes">
+        @ChildContent
+    </div>
+}
 
 @code {
     [CascadingParameter] private Splitter? ParentSplitter { get; set; }
@@ -34,7 +38,12 @@
         ParentSplitter?.RegisterPanel(this);
     }
 
-    private string ComputedClass => new CssBuilder("tento-splitter-panel h-full w-full overflow-auto")
+    public void Dispose()
+    {
+        ParentSplitter?.UnregisterPanel(this);
+    }
+
+    internal string ComputedClass => new CssBuilder("tento-splitter-panel h-full w-full overflow-auto")
         .AddClass(Class)
         .Build();
 }

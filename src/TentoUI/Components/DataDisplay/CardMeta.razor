@@ -2,10 +2,10 @@
 @inherits TentoComponentBase
 
 <div class="@ComputedClass" style="@Style" @attributes="AdditionalAttributes">
-    @if (Avatar != null)
+    @if (EffectiveAvatar != null)
     {
         <div class="tento-card-meta-avatar shrink-0">
-            @Avatar
+            @EffectiveAvatar
         </div>
     }
 
@@ -48,6 +48,11 @@
 @code {
     /// <summary>Gets or sets the avatar or icon content rendered at the start of the card meta block.</summary>
     [Parameter] public RenderFragment? Avatar { get; set; }
+
+    /// <summary>Gets or sets the avatar or icon content rendered at the start of the card meta block (collision-free alias for <see cref="Avatar"/>).</summary>
+    [Parameter, Since("1.0.15")] public RenderFragment? AvatarTemplate { get; set; }
+
+    private RenderFragment? EffectiveAvatar => AvatarTemplate ?? Avatar;
 
     /// <summary>Gets or sets the title text.</summary>
     [Parameter] public string? Title { get; set; }

@@ -16,9 +16,9 @@
     @if (!string.IsNullOrEmpty(Href))
     {
         <a href="@(Disabled ? null : Href)" class="flex items-center gap-2 w-full h-full text-inherit">
-            @if (Icon != null)
+            @if (EffectiveIcon != null)
             {
-                <span class="inline-flex items-center">@Icon</span>
+                <span class="inline-flex items-center">@EffectiveIcon</span>
             }
             @if (!(MenuContext?.Collapsed ?? false) || MenuContext?.Mode == MenuMode.Horizontal)
             {
@@ -38,9 +38,9 @@
     else
     {
         <div class="flex items-center gap-2 w-full">
-            @if (Icon != null)
+            @if (EffectiveIcon != null)
             {
-                <span class="inline-flex items-center">@Icon</span>
+                <span class="inline-flex items-center">@EffectiveIcon</span>
             }
             @if (!(MenuContext?.Collapsed ?? false) || MenuContext?.Mode == MenuMode.Horizontal)
             {
@@ -72,6 +72,10 @@
     [Parameter] public bool Disabled { get; set; }
     /// <summary>Gets or sets the icon rendered within the MenuItem.</summary>
     [Parameter] public RenderFragment? Icon { get; set; }
+    /// <summary>Gets or sets the icon rendered within the MenuItem (collision-free alias for <see cref="Icon"/>).</summary>
+    [Parameter, Since("1.0.15")] public RenderFragment? IconTemplate { get; set; }
+
+    private RenderFragment? EffectiveIcon => IconTemplate ?? Icon;
     /// <summary>Gets or sets the child content rendered inside the MenuItem.</summary>
     [Parameter] public RenderFragment? ChildContent { get; set; }
     /// <summary>Gets or sets the event callback invoked on click in the MenuItem.</summary>

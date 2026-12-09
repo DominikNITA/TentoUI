@@ -2,6 +2,14 @@
 @typeparam TValue
 @typeparam TItem
 @inherits TentoInputBase<TValue>
+@implements ISelectOptionHost<TValue>
+
+<CascadingValue Value="@((ISelectOptionHost<TValue>)this)" IsFixed="true">
+    @if (ChildContent != null)
+    {
+        @ChildContent
+    }
+</CascadingValue>
 
 <div class="tento-select relative w-full"
      @onkeydown="@HandleKeyDown"
@@ -22,29 +30,29 @@
          @onclick="@ToggleOpen">
         
         <div class="flex-1 flex flex-wrap items-center gap-1 overflow-hidden">
-            @if (Mode == SelectMode.Multiple && SelectedItems.Any())
+            @if (Mode == SelectMode.Multiple && SelectedEntries.Any())
             {
-                @foreach (var item in SelectedItems)
+                @foreach (var entry in SelectedEntries)
                 {
                     <span class="tento-tag bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 inline-flex items-center gap-1 px-2 py-0.5 rounded text-xs border border-slate-200 dark:border-slate-700">
-                        <span>@GetLabel(item)</span>
+                        <span>@entry.Label</span>
                         @if (!IsDisabled)
                         {
                             <button type="button"
-                                    aria-label="@($"Remove {GetLabel(item)}")"
+                                    aria-label="@($"Remove {entry.Label}")"
                                     class="hover:text-red-500 p-0.5 ml-1"
                                     @onclick:stopPropagation="true"
-                                    @onclick="@(() => RemoveItem(item))">
+                                    @onclick="@(() => RemoveValueAsync(entry.Value))">
                                 <Icon Name="@IconNames.X" Size="10" />
                             </button>
                         }
                     </span>
                 }
             }
-            else if (Mode == SelectMode.Single && HasSelectedItem)
+            else if (Mode == SelectMode.Single && SelectedEntry is { } selected)
             {
                 <span class="truncate text-slate-900 dark:text-slate-100">
-                    @GetLabel(SelectedItem)
+                    @selected.Label
                 </span>
             }
             else
@@ -90,35 +98,40 @@
                 </div>
             }
 
-            @if (!FilteredItems.Any())
+            @if (!FilteredEntries.Any())
             {
-                <div class="px-3 py-4 text-center text-xs text-slate-400 select-none">
+                <div class="px-3 py-4 text-center text-xs text-slate-600 dark:text-slate-400 select-none">
                     No options found
                 </div>
             }
             else
             {
-                @for (int i = 0; i < FilteredItems.Count; i++)
+                @for (int i = 0; i < FilteredEntries.Count; i++)
                 {
-                    var item = FilteredItems[i];
-                    var isSelected = IsItemSelected(item);
+                    var entry = FilteredEntries[i];
+                    var isSelected = IsValueSelected(entry.Value);
                     var isHighlighted = i == _highlightIndex;
                     var index = i;
 
                     <div role="option"
-                         data-value="@GetValue(item)"
+                         data-value="@entry.Value"
                          aria-selected="@(isSelected ? "true" : "false")"
-                         class="@ComputeOptionClass(isSelected, isHighlighted)"
-                         @onclick="@(() => SelectItem(item))"
+                         aria-disabled="@(entry.Disabled ? "true" : null)"
+                         class="@ComputeOptionClass(isSelected, isHighlighted, entry.Disabled)"
+                         @onclick="@(() => SelectEntryAsync(entry))"
                          @onmouseenter="@(() => _highlightIndex = index)">
                         <span class="flex-1 truncate">
-                            @if (OptionTemplate != null)
+                            @if (entry.CustomContent != null)
                             {
-                                @OptionTemplate(item)
+                                @entry.CustomContent
+                            }
+                            else if (OptionTemplate != null && entry.HasItem)
+                            {
+                                @OptionTemplate(entry.Item!)
                             }
                             else
                             {
-                                @GetLabel(item)
+                                @entry.Label
                             }
                         </span>
                         @if (isSelected)
@@ -155,6 +168,29 @@
     [Parameter] public IEnumerable<TValue>? Values { get; set; }
     /// <summary>Gets or sets the callback invoked when <see cref="Values"/> changes.</summary>
     [Parameter] public EventCallback<IEnumerable<TValue>> ValuesChanged { get; set; }
+    /// <summary>Gets or sets declarative <see cref="SelectOption{TValue}"/> child options rendered inside the Select.</summary>
+    [Parameter, Since("1.0.15")] public RenderFragment? ChildContent { get; set; }
+
+    private sealed record SelectEntry(TValue Value, string Label, bool HasItem, TItem? Item, RenderFragment? CustomContent, bool Disabled);
+
+    private readonly System.Collections.Generic.List<SelectOption<TValue>> _childOptions = new();
+
+    void ISelectOptionHost<TValue>.RegisterOption(SelectOption<TValue> option)
+    {
+        if (!_childOptions.Contains(option))
+        {
+            _childOptions.Add(option);
+            StateHasChanged();
+        }
+    }
+
+    void ISelectOptionHost<TValue>.UnregisterOption(SelectOption<TValue> option)
+    {
+        if (_childOptions.Remove(option))
+        {
+            StateHasChanged();
+        }
+    }
 
     private IEnumerable<TItem>? EffectiveDataSource
     {
@@ -178,29 +214,55 @@
     private string _searchQuery = string.Empty;
     private int _highlightIndex = -1;
 
-    private string _arrowTransformClass => _isOpen ? "transform rotate-180" : "";
-    private bool HasSelection => Mode == SelectMode.Single ? HasSelectedItem : SelectedItems.Count > 0;
-
-    private bool HasSelectedItem => EffectiveDataSource != null && EffectiveDataSource.Any(x => EqualityComparer<TValue>.Default.Equals(GetValue(x), CurrentValue));
-    private TItem SelectedItem => EffectiveDataSource != null ? EffectiveDataSource.FirstOrDefault(x => EqualityComparer<TValue>.Default.Equals(GetValue(x), CurrentValue))! : default!;
-    private System.Collections.Generic.List<TItem> SelectedItems => EffectiveDataSource?.Where(x => Values != null && Values.Contains(GetValue(x))).ToList() ?? new System.Collections.Generic.List<TItem>();
-
-    private System.Collections.Generic.List<TItem> FilteredItems
+    private System.Collections.Generic.List<SelectEntry> AllEntries
     {
         get
         {
-            if (EffectiveDataSource == null) return new System.Collections.Generic.List<TItem>();
-            if (string.IsNullOrWhiteSpace(_searchQuery)) return EffectiveDataSource.ToList();
-            return EffectiveDataSource.Where(x => GetLabel(x).Contains(_searchQuery, StringComparison.OrdinalIgnoreCase)).ToList();
+            if (EffectiveDataSource != null)
+            {
+                return EffectiveDataSource
+                    .Select(item => new SelectEntry(GetValue(item), GetLabel(item), true, item, null, false))
+                    .ToList();
+            }
+
+            if (_childOptions.Count > 0)
+            {
+                return _childOptions
+                    .Select(opt => new SelectEntry(
+                        opt.Value,
+                        !string.IsNullOrEmpty(opt.Label) ? opt.Label : (opt.Value?.ToString() ?? string.Empty),
+                        false,
+                        default,
+                        opt.ChildContent,
+                        opt.Disabled))
+                    .ToList();
+            }
+
+            return new System.Collections.Generic.List<SelectEntry>();
+        }
+    }
+
+    private string _arrowTransformClass => _isOpen ? "transform rotate-180" : "";
+    private bool HasSelection => Mode == SelectMode.Single ? SelectedEntry is not null : SelectedEntries.Count > 0;
+
+    private SelectEntry? SelectedEntry => AllEntries.FirstOrDefault(x => EqualityComparer<TValue>.Default.Equals(x.Value, CurrentValue));
+    private System.Collections.Generic.List<SelectEntry> SelectedEntries => AllEntries.Where(x => Values != null && Values.Contains(x.Value)).ToList();
+
+    private System.Collections.Generic.List<SelectEntry> FilteredEntries
+    {
+        get
+        {
+            var entries = AllEntries;
+            if (string.IsNullOrWhiteSpace(_searchQuery)) return entries;
+            return entries.Where(x => x.Label.Contains(_searchQuery, StringComparison.OrdinalIgnoreCase)).ToList();
         }
     }
 
     private TValue GetValue(TItem item) => ValueProperty != null ? ValueProperty(item) : (TValue)(object)item!;
     private string GetLabel(TItem item) => LabelProperty != null ? LabelProperty(item) : item?.ToString() ?? string.Empty;
 
-    private bool IsItemSelected(TItem item)
+    private bool IsValueSelected(TValue val)
     {
-        var val = GetValue(item);
         if (Mode == SelectMode.Single)
             return EqualityComparer<TValue>.Default.Equals(val, CurrentValue);
         return Values != null && Values.Contains(val);
@@ -219,9 +281,10 @@
 
     private void Close() => _isOpen = false;
 
-    private async Task SelectItem(TItem item)
+    private async Task SelectEntryAsync(SelectEntry entry)
     {
-        var val = GetValue(item);
+        if (entry.Disabled) return;
+        var val = entry.Value;
         if (Mode == SelectMode.Single)
         {
             CurrentValue = val;
@@ -241,9 +304,8 @@
         }
     }
 
-    private async Task RemoveItem(TItem item)
+    private async Task RemoveValueAsync(TValue val)
     {
-        var val = GetValue(item);
         var list = (Values?.ToList() ?? new System.Collections.Generic.List<TValue>());
         list.Remove(val);
         Values = list;
@@ -273,16 +335,16 @@
         {
             case "ArrowDown":
                 if (!_isOpen) _isOpen = true;
-                else _highlightIndex = Math.Min(_highlightIndex + 1, FilteredItems.Count - 1);
+                else _highlightIndex = Math.Min(_highlightIndex + 1, FilteredEntries.Count - 1);
                 break;
             case "ArrowUp":
                 if (!_isOpen) _isOpen = true;
                 else _highlightIndex = Math.Max(_highlightIndex - 1, 0);
                 break;
             case "Enter":
-                if (_isOpen && _highlightIndex >= 0 && _highlightIndex < FilteredItems.Count)
+                if (_isOpen && _highlightIndex >= 0 && _highlightIndex < FilteredEntries.Count)
                 {
-                    await SelectItem(FilteredItems[_highlightIndex]);
+                    await SelectEntryAsync(FilteredEntries[_highlightIndex]);
                 }
                 else if (!_isOpen)
                 {
@@ -293,9 +355,9 @@
                 _isOpen = false;
                 break;
             case "Backspace":
-                if (Mode == SelectMode.Multiple && string.IsNullOrEmpty(_searchQuery) && SelectedItems.Any())
+                if (Mode == SelectMode.Multiple && string.IsNullOrEmpty(_searchQuery) && SelectedEntries.Any())
                 {
-                    await RemoveItem(SelectedItems.Last());
+                    await RemoveValueAsync(SelectedEntries.Last().Value);
                 }
                 break;
         }
@@ -315,9 +377,11 @@
         .AddClass(Class)
         .Build();
 
-    private string ComputeOptionClass(bool isSelected, bool isHighlighted) => new CssBuilder("flex items-center justify-between px-3 py-2 text-sm cursor-pointer select-none transition-colors")
+    private string ComputeOptionClass(bool isSelected, bool isHighlighted, bool disabled = false) => new CssBuilder("flex items-center justify-between px-3 py-2 text-sm select-none transition-colors")
+        .AddClass("cursor-pointer", !disabled)
+        .AddClass("opacity-40 cursor-not-allowed", disabled)
         .AddClass("bg-primary-50 text-primary-600 dark:bg-primary-950/40 dark:text-primary-400 font-medium", isSelected)
-        .AddClass("bg-slate-100 dark:bg-slate-800", isHighlighted && !isSelected)
+        .AddClass("bg-slate-100 dark:bg-slate-800", isHighlighted && !isSelected && !disabled)
         .AddClass("text-slate-700 dark:text-slate-200", !isSelected)
         .Build();
 }

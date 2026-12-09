@@ -19,7 +19,7 @@ public enum IconSpinSpeed
 /// <summary>
 /// Canonical string constants for built-in Lucide icon identifiers.
 /// </summary>
-public static class IconNames
+public static partial class IconNames
 {
     /// <summary>Lucide "check" icon identifier.</summary>
     public const string Check = "check";

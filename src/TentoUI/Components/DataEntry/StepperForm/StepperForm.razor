@@ -379,8 +379,8 @@
 
     private string GetStepBadgeClass(bool isCurrent, bool isCompleted) =>
         new CssBuilder("w-7 h-7 rounded-full flex items-center justify-center text-xs font-bold shrink-0 transition-all")
-            .AddClass("bg-primary-600 text-white shadow-xs ring-4 ring-primary-100 dark:ring-primary-950", isCurrent)
-            .AddClass("bg-primary-600 text-white", isCompleted && !isCurrent)
+            .AddClass("bg-primary-600 text-[var(--tento-on-primary,#ffffff)] shadow-xs ring-4 ring-primary-100 dark:ring-primary-950", isCurrent)
+            .AddClass("bg-primary-600 text-[var(--tento-on-primary,#ffffff)]", isCompleted && !isCurrent)
             .AddClass("bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-700", !isCurrent && !isCompleted)
             .Build();
 

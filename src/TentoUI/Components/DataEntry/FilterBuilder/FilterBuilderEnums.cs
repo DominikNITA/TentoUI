@@ -55,3 +55,15 @@ public class FilterRule
     /// <summary>Gets or sets the comparison value.</summary>
     public string Value { get; set; } = string.Empty;
 }
+
+/// <summary>
+/// Rich payload emitted by <see cref="FilterBuilder.OnApplyRules"/> preserving full rules, comparison operators, and logical grouping.
+/// </summary>
+/// <param name="Rules">Snapshot of the active filter rules including field keys, comparison operators, and values.</param>
+/// <param name="LogicalOperator">Whether rules are combined using <see cref="FilterLogicalOperator.And"/> or <see cref="FilterLogicalOperator.Or"/>.</param>
+/// <param name="FlatFilters">Flat field-to-value dictionary equivalent to <see cref="FilterBuilder.ToTableFilters"/>.</param>
+[Since("1.0.15")]
+public record FilterApplyEventArgs(
+    IReadOnlyList<FilterRule> Rules,
+    FilterLogicalOperator LogicalOperator,
+    IReadOnlyDictionary<string, string> FlatFilters);

@@ -2,10 +2,10 @@
 @inherits TentoComponentBase
 
 <div class="@ComputeClass()" style="@Style" @attributes="AdditionalAttributes">
-    @if (Breadcrumb != null)
+    @if (EffectiveBreadcrumb != null)
     {
         <div class="tento-page-header-breadcrumb mb-3">
-            @Breadcrumb
+            @EffectiveBreadcrumb
         </div>
     }
 
@@ -103,6 +103,11 @@
 
     /// <summary>Gets or sets optional breadcrumb navigation content rendered above the heading.</summary>
     [Parameter] public RenderFragment? Breadcrumb { get; set; }
+
+    /// <summary>Gets or sets optional breadcrumb navigation content rendered above the heading (collision-free alias for <see cref="Breadcrumb"/>).</summary>
+    [Parameter, Since("1.0.15")] public RenderFragment? BreadcrumbTemplate { get; set; }
+
+    private RenderFragment? EffectiveBreadcrumb => BreadcrumbTemplate ?? Breadcrumb;
 
     /// <summary>Gets or sets a custom icon rendered inside the back button.</summary>
     [Parameter] public RenderFragment? BackIcon { get; set; }

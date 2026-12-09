@@ -1,16 +1,42 @@
 using System.Collections.Concurrent;
-using System.Reflection;
+using System.Collections.Frozen;
+using System.IO.Compression;
+using System.Text;
 
 namespace TentoUI;
 
 /// <summary>
-/// Lazy-loaded registry of Lucide SVG icon path definitions, extensible custom icon packs, and name resolution helpers.
+/// Two-tier lazy-loaded registry of Lucide SVG icon path definitions: a fast inline core set for built-in component chrome
+/// backed by a lazily decompressed embedded full Lucide catalog (~2,500+ icons), plus custom icon &amp; pack registration.
 /// </summary>
 public static class LucideIcons
 {
+    private const string FullPackResourceName = "TentoUI.Icons.lucide-all.tsv.gz";
+
     private sealed record VariantIndex(
-        Dictionary<string, string> Variants,
-        Dictionary<string, string> CanonicalNames);
+        FrozenDictionary<string, string> Variants,
+        FrozenDictionary<string, string> CanonicalNames);
+
+    private sealed record FullIconPack(
+        FrozenDictionary<string, string> Paths,
+        FrozenDictionary<string, string> NormalizedToCanonical);
+
+    private static readonly FrozenDictionary<string, string> s_legacyAliases =
+        new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
+        {
+            ["pluscircle"] = "circle-plus",
+            ["minuscircle"] = "circle-minus",
+            ["pausecircle"] = "circle-pause",
+            ["playcircle"] = "circle-play",
+            ["stopcircle"] = "circle-stop",
+            ["edit3"] = "pen-line",
+            ["unlock"] = "lock-open",
+            ["barchart"] = "chart-no-axes-column",
+            ["barchart2"] = "chart-column",
+            ["barchart3"] = "chart-column-increasing",
+            ["linechart"] = "chart-line",
+            ["piechart"] = "chart-pie"
+        }.ToFrozenDictionary(StringComparer.OrdinalIgnoreCase);
 
     private static readonly Lazy<IReadOnlyDictionary<string, string>> s_svgPaths =
         new(BuildSvgPaths, LazyThreadSafetyMode.ExecutionAndPublication);
@@ -18,16 +44,45 @@ public static class LucideIcons
     private static readonly Lazy<VariantIndex> s_variantIndex =
         new(BuildVariantIndex, LazyThreadSafetyMode.ExecutionAndPublication);
 
+    private static readonly Lazy<FullIconPack> s_fullPack =
+        new(LoadFullEmbeddedPack, LazyThreadSafetyMode.ExecutionAndPublication);
+
     private static readonly ConcurrentDictionary<string, string> s_customIcons =
         new(StringComparer.OrdinalIgnoreCase);
 
     private static readonly ConcurrentQueue<Lazy<IReadOnlyDictionary<string, string>>> s_lazyPacks = new();
 
     /// <summary>
-    /// Gets whether the built-in Lucide icon dictionary has been materialized.
+    /// Gets whether the built-in core Lucide icon dictionary has been materialized.
     /// </summary>
     [Since("1.0.11")]
     public static bool IsBuiltInPackLoaded => s_svgPaths.IsValueCreated;
+
+    /// <summary>
+    /// Gets whether the full embedded Lucide icon pack (~2,500+ icons) has been lazily decompressed.
+    /// Remains <c>false</c> until an icon outside the core inline set is requested.
+    /// </summary>
+    [Since("1.0.15")]
+    public static bool IsFullPackLoaded => s_fullPack.IsValueCreated;
+
+    /// <summary>
+    /// Returns all canonical kebab-case icon names available across both the core inline set and the full embedded Lucide pack.
+    /// Calling this method materializes the full embedded icon pack on first invocation.
+    /// </summary>
+    [Since("1.0.15")]
+    public static IReadOnlyCollection<string> GetAllIconNames()
+    {
+        var names = new HashSet<string>(s_svgPaths.Value.Keys, StringComparer.OrdinalIgnoreCase);
+        foreach (var key in s_fullPack.Value.Paths.Keys)
+        {
+            names.Add(key);
+        }
+        foreach (var key in s_customIcons.Keys)
+        {
+            names.Add(key);
+        }
+        return names;
+    }
 
     /// <summary>
     /// Registers a single custom SVG icon by name (inner SVG elements without outer <c>&lt;svg&gt;</c> wrapper).
@@ -246,40 +301,49 @@ public static class LucideIcons
         var variants = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
         var canonicalNames = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
 
-        // 1. Seed base paths
         foreach (var (k, v) in s_svgPaths.Value)
         {
             variants[k] = v;
-            variants[k.Replace("-", "")] = v;
             canonicalNames[k] = k;
-            canonicalNames[k.Replace("-", "")] = k;
+
+            var compact = k.Replace("-", "", StringComparison.Ordinal);
+            variants.TryAdd(compact, v);
+            canonicalNames.TryAdd(compact, k);
         }
 
-        // 2. Discover and register all fields from IconNames (PascalCase, prefixed, etc.)
-        var fields = typeof(IconNames)
-            .GetFields(BindingFlags.Public | BindingFlags.Static | BindingFlags.FlattenHierarchy)
-            .Where(f => f.IsLiteral && !f.IsInitOnly && f.FieldType == typeof(string));
+        return new VariantIndex(
+            variants.ToFrozenDictionary(StringComparer.OrdinalIgnoreCase),
+            canonicalNames.ToFrozenDictionary(StringComparer.OrdinalIgnoreCase));
+    }
 
-        foreach (var field in fields)
+    private static FullIconPack LoadFullEmbeddedPack()
+    {
+        var paths = new Dictionary<string, string>(2600, StringComparer.OrdinalIgnoreCase);
+        var normalizedToCanonical = new Dictionary<string, string>(2600, StringComparer.OrdinalIgnoreCase);
+
+        using var stream = typeof(LucideIcons).Assembly.GetManifestResourceStream(FullPackResourceName);
+        if (stream is not null)
         {
-            var fieldName = field.Name;
-            var constValue = (string)field.GetRawConstantValue()!;
+            using var gzip = new GZipStream(stream, CompressionMode.Decompress);
+            using var reader = new StreamReader(gzip, Encoding.UTF8);
 
-            if (s_svgPaths.Value.TryGetValue(constValue, out var svg))
+            string? line;
+            while ((line = reader.ReadLine()) is not null)
             {
-                variants[fieldName] = svg;
-                variants[$"IconNames.{fieldName}"] = svg;
-                variants[$"@IconNames.{fieldName}"] = svg;
-                variants[fieldName.ToLowerInvariant()] = svg;
+                var tab = line.IndexOf('\t');
+                if (tab <= 0 || tab >= line.Length - 1)
+                    continue;
 
-                canonicalNames[fieldName] = constValue;
-                canonicalNames[$"IconNames.{fieldName}"] = constValue;
-                canonicalNames[$"@IconNames.{fieldName}"] = constValue;
-                canonicalNames[fieldName.ToLowerInvariant()] = constValue;
+                var name = line[..tab];
+                var svg = line[(tab + 1)..];
+                paths[name] = svg;
+                normalizedToCanonical.TryAdd(name.Replace("-", "", StringComparison.Ordinal), name);
             }
         }
 
-        return new VariantIndex(variants, canonicalNames);
+        return new FullIconPack(
+            paths.ToFrozenDictionary(StringComparer.OrdinalIgnoreCase),
+            normalizedToCanonical.ToFrozenDictionary(StringComparer.OrdinalIgnoreCase));
     }
 
     private static string NormalizeIconKey(string rawName)
@@ -312,8 +376,18 @@ public static class LucideIcons
         if (index.CanonicalNames.TryGetValue(clean, out var canonical))
             return canonical;
 
-        var noHyphens = clean.Replace("-", "").Replace("_", "");
+        var noHyphens = clean.Replace("-", "", StringComparison.Ordinal).Replace("_", "", StringComparison.Ordinal);
         if (index.CanonicalNames.TryGetValue(noHyphens, out canonical))
+            return canonical;
+
+        if (s_legacyAliases.TryGetValue(noHyphens, out var aliased))
+            return aliased;
+
+        var fullPack = s_fullPack.Value;
+        if (fullPack.Paths.ContainsKey(clean))
+            return clean.ToLowerInvariant();
+
+        if (fullPack.NormalizedToCanonical.TryGetValue(noHyphens, out canonical))
             return canonical;
 
         return clean.ToLowerInvariant();
@@ -321,7 +395,8 @@ public static class LucideIcons
 
     /// <summary>
     /// Returns the SVG inner elements for the given icon name.
-    /// Resilient to prefixed, PascalCase, kebab-case, or un-hyphenated names, and lazily loads built-in and custom icon packs on demand.
+    /// Resilient to prefixed, PascalCase, kebab-case, or un-hyphenated names, checking the fast inline core set first
+    /// and lazily decompressing the full embedded Lucide pack (~2,500+ icons) only on demand.
     /// </summary>
     /// <param name="iconName">The icon name or identifier to look up.</param>
     /// <returns>The inner SVG markup for the icon, or a fallback circle if not found.</returns>
@@ -342,8 +417,20 @@ public static class LucideIcons
         if (index.Variants.TryGetValue(clean, out path))
             return path;
 
-        var normalized = clean.Replace("-", "").Replace("_", "");
+        var normalized = clean.Replace("-", "", StringComparison.Ordinal).Replace("_", "", StringComparison.Ordinal);
         if (index.Variants.TryGetValue(normalized, out path))
+            return path;
+
+        var fullPack = s_fullPack.Value;
+        if (fullPack.Paths.TryGetValue(clean, out path))
+            return path;
+
+        if (s_legacyAliases.TryGetValue(normalized, out var aliased) &&
+            fullPack.Paths.TryGetValue(aliased, out path))
+            return path;
+
+        if (fullPack.NormalizedToCanonical.TryGetValue(normalized, out var canonical) &&
+            fullPack.Paths.TryGetValue(canonical, out path))
             return path;
 
         foreach (var lazyPack in s_lazyPacks)

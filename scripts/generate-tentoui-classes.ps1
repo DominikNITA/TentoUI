@@ -14,7 +14,11 @@ $out = Join-Path $src 'tailwind/tentoui.classes.txt'
 New-Item -ItemType Directory -Force (Split-Path $out) | Out-Null
 
 $files = Get-ChildItem $src -Recurse -Include *.razor, *.cs |
-    Where-Object { $_.FullName -notmatch '[\\/](bin|obj)[\\/]' }
+    Where-Object {
+        $_.FullName -notmatch '[\\/](bin|obj)[\\/]' -and
+        $_.Name -notlike 'IconNames*.cs' -and
+        $_.Name -ne 'LucideIcons.cs'
+    }
 
 # Single-pass lexer for comments and string literals (PS 5.1+ compatible).
 # Comments are matched first so /* or // inside string literals are preserved,

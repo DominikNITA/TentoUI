@@ -4,10 +4,10 @@
 <li class="inline-flex items-center gap-2 @Class" style="@Style" @attributes="AdditionalAttributes">
     @if (!string.IsNullOrEmpty(Href) && !IsLast)
     {
-        <a href="@Href" class="text-slate-500 hover:text-primary-600 transition-colors inline-flex items-center gap-1.5" @onclick="OnClick">
-            @if (Icon != null)
+        <a href="@Href" class="text-slate-600 dark:text-slate-300 hover:text-primary-600 dark:hover:text-primary-400 transition-colors inline-flex items-center gap-1.5" @onclick="OnClick">
+            @if (EffectiveIcon != null)
             {
-                <span class="inline-flex items-center">@Icon</span>
+                <span class="inline-flex items-center">@EffectiveIcon</span>
             }
             @ChildContent
         </a>
@@ -15,9 +15,9 @@
     else
     {
         <span aria-current="page" class="text-slate-900 dark:text-slate-100 font-medium inline-flex items-center gap-1.5">
-            @if (Icon != null)
+            @if (EffectiveIcon != null)
             {
-                <span class="inline-flex items-center">@Icon</span>
+                <span class="inline-flex items-center">@EffectiveIcon</span>
             }
             @ChildContent
         </span>
@@ -47,6 +47,10 @@
     [Parameter] public bool IsLast { get; set; }
     /// <summary>Gets or sets the icon rendered within the BreadcrumbItem.</summary>
     [Parameter] public RenderFragment? Icon { get; set; }
+    /// <summary>Gets or sets the icon rendered within the BreadcrumbItem (collision-free alias for <see cref="Icon"/>).</summary>
+    [Parameter, Since("1.0.15")] public RenderFragment? IconTemplate { get; set; }
+
+    private RenderFragment? EffectiveIcon => IconTemplate ?? Icon;
     /// <summary>Gets or sets the event callback invoked on click in the BreadcrumbItem.</summary>
     [Parameter] public EventCallback<MouseEventArgs> OnClick { get; set; }
     /// <summary>Gets or sets the child content rendered inside the BreadcrumbItem.</summary>

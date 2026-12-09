@@ -151,6 +151,11 @@
     /// </summary>
     [Parameter] public EventCallback<IReadOnlyDictionary<string, string>> OnApply { get; set; }
 
+    /// <summary>
+    /// Rich callback invoked when filters are applied or cleared, preserving comparison operators, duplicate fields, and logical operator.
+    /// </summary>
+    [Parameter, Since("1.0.15")] public EventCallback<FilterApplyEventArgs> OnApplyRules { get; set; }
+
     private string EffectiveTitle => Title ?? ConfigContext?.Locale?.FilterBuilder.Title ?? "Query Filter Builder";
     private string EffectiveAddRuleText => ConfigContext?.Locale?.FilterBuilder.AddRuleText ?? "Add Condition";
     private string EffectiveClearAllText => ConfigContext?.Locale?.FilterBuilder.ClearAllText ?? "Clear All";
@@ -204,10 +209,7 @@
     {
         EffectiveRules.Clear();
         await NotifyRulesChangedAsync();
-        if (OnApply.HasDelegate)
-        {
-            await OnApply.InvokeAsync(ToTableFilters());
-        }
+        await InvokeApplyCallbacksAsync();
     }
 
     private async Task HandleFieldChangeAsync(FilterRule rule, string? fieldKey)
@@ -241,9 +243,23 @@
 
     private async Task ApplyAsync()
     {
+        await InvokeApplyCallbacksAsync();
+    }
+
+    private async Task InvokeApplyCallbacksAsync()
+    {
+        var flat = ToTableFilters();
         if (OnApply.HasDelegate)
         {
-            await OnApply.InvokeAsync(ToTableFilters());
+            await OnApply.InvokeAsync(flat);
+        }
+
+        if (OnApplyRules.HasDelegate)
+        {
+            var snapshot = EffectiveRules
+                .Select(r => new FilterRule { Id = r.Id, FieldKey = r.FieldKey, Operator = r.Operator, Value = r.Value })
+                .ToList();
+            await OnApplyRules.InvokeAsync(new FilterApplyEventArgs(snapshot, LogicalOperator, flat));
         }
     }
 

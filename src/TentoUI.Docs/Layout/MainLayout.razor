@@ -167,6 +167,7 @@
 
         @* Global Command Palette *@
         <CommandPalette @bind-Open="_commandPaletteOpen"
+                        EnableShortcut="false"
                         Placeholder="Jump to any component, guide, or showcase..."
                         Items="@CommandItems"
                         OnSelect="HandleCommandSelect" />

@@ -162,6 +162,11 @@
     /// </summary>
     [Parameter] public bool MaskClosable { get; set; } = true;
 
+    /// <summary>
+    /// Registers the global <c>Ctrl+K</c> / <c>Cmd+K</c> keyboard shortcut to toggle this command palette when mounted.
+    /// </summary>
+    [Parameter, Since("1.0.15")] public bool EnableShortcut { get; set; } = true;
+
     private string EffectivePlaceholder => Placeholder ?? ConfigContext?.Locale?.CommandPalette.Placeholder ?? "Type a command or search...";
     private string EffectiveEmptyText => EmptyText ?? ConfigContext?.Locale?.CommandPalette.EmptyText ?? "No matching commands found.";
     private string EffectiveNavigateHint => ConfigContext?.Locale?.CommandPalette.NavigateHint ?? "Navigate";
@@ -189,6 +194,9 @@
 
     [Inject] private IServiceProvider? ServiceProvider { get; set; }
     private TentoJsModule? _jsModule;
+    private DotNetObjectReference<CommandPalette>? _dotNetRef;
+    private IJSObjectReference? _shortcutHandle;
+    private bool _disposed;
 
     private TentoJsModule EnsureJsModule() =>
         _jsModule ??= new TentoJsModule(
@@ -198,6 +206,16 @@
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
         await base.OnAfterRenderAsync(firstRender);
+
+        if (firstRender && EnableShortcut && !_disposed)
+        {
+            _dotNetRef = DotNetObjectReference.Create(this);
+            _shortcutHandle = await EnsureJsModule().InvokeAsync<IJSObjectReference>(
+                "tentoCommandPalette.registerCallback",
+                _dotNetRef,
+                nameof(ToggleFromShortcutAsync));
+        }
+
         if (_shouldFocusInput)
         {
             _shouldFocusInput = false;
@@ -212,6 +230,32 @@
 
             await EnsureJsModule().InvokeVoidAsync("tentoCommandPalette.focusInput", ".tento-command-palette-input");
         }
+    }
+
+    /// <summary>
+    /// Invoked from JS interop when the global <c>Ctrl+K</c> / <c>Cmd+K</c> shortcut is pressed.
+    /// </summary>
+    [JSInvokable]
+    public async Task ToggleFromShortcutAsync()
+    {
+        if (_disposed) return;
+
+        var nextOpen = !Open;
+        Open = nextOpen;
+        _previousOpen = nextOpen;
+        if (nextOpen)
+        {
+            _shouldFocusInput = true;
+            _searchQuery = string.Empty;
+            _highlightedIndex = 0;
+        }
+
+        if (OpenChanged.HasDelegate)
+        {
+            await OpenChanged.InvokeAsync(nextOpen);
+        }
+
+        await InvokeAsync(StateHasChanged);
     }
 
     private IReadOnlyList<CommandItem> FilteredItems
@@ -303,6 +347,34 @@
 
     public async ValueTask DisposeAsync()
     {
+        _disposed = true;
+
+        if (_shortcutHandle is not null)
+        {
+            var handle = _shortcutHandle;
+            _shortcutHandle = null;
+            try
+            {
+                await handle.InvokeVoidAsync("dispose");
+            }
+            catch (Exception ex) when (TentoJsModule.IsExpectedTeardownException(ex) || ex is JSException)
+            {
+                // Safe disposal during circuit teardown
+            }
+
+            try
+            {
+                await handle.DisposeAsync();
+            }
+            catch (Exception ex) when (TentoJsModule.IsExpectedTeardownException(ex) || ex is JSException)
+            {
+                // Safe disposal during circuit teardown
+            }
+        }
+
+        _dotNetRef?.Dispose();
+        _dotNetRef = null;
+
         if (_jsModule is not null)
         {
             await _jsModule.DisposeAsync();

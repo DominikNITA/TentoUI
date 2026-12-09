@@ -6,10 +6,10 @@
     {
         <img src="@AvatarUrl" alt="Avatar" class="h-10 w-10 rounded-full shrink-0 object-cover" />
     }
-    else if (Avatar != null)
+    else if (EffectiveAvatar != null)
     {
         <div class="shrink-0">
-            @Avatar
+            @EffectiveAvatar
         </div>
     }
 
@@ -49,6 +49,10 @@
     [Parameter] public string? AvatarUrl { get; set; }
     /// <summary>Gets or sets the custom render template for avatar in the ListItemMeta.</summary>
     [Parameter] public RenderFragment? Avatar { get; set; }
+    /// <summary>Gets or sets the custom render template for avatar in the ListItemMeta (collision-free alias for <see cref="Avatar"/>).</summary>
+    [Parameter, Since("1.0.15")] public RenderFragment? AvatarTemplate { get; set; }
+
+    private RenderFragment? EffectiveAvatar => AvatarTemplate ?? Avatar;
     /// <summary>Gets or sets the title text displayed by the ListItemMeta.</summary>
     [Parameter] public string? Title { get; set; }
     /// <summary>Gets or sets a custom template for rendering the ListItemMeta title.</summary>

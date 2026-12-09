@@ -153,7 +153,7 @@
     {
         var dim = ResolvedSize(Size) == ComponentSize.Small ? "w-6 h-6 text-xs" : "w-8 h-8 text-sm";
         return new CssBuilder($"{dim} rounded-full inline-flex items-center justify-center font-semibold shrink-0 transition-colors border")
-            .AddClass("bg-primary-600 border-primary-600 text-white", status == StepStatus.Process)
+            .AddClass("bg-primary-600 border-primary-600 text-[var(--tento-on-primary,#ffffff)]", status == StepStatus.Process)
             .AddClass("bg-primary-50 border-primary-500 text-primary-600 dark:bg-primary-950/40 dark:text-primary-400", status == StepStatus.Finish)
             .AddClass("bg-red-50 border-red-500 text-red-600 dark:bg-red-950/40 dark:text-red-400", status == StepStatus.Error)
             .AddClass("bg-slate-100 border-slate-300 text-slate-600 dark:bg-slate-800 dark:border-slate-700 dark:text-slate-300", status == StepStatus.Wait)

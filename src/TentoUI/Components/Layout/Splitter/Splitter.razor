@@ -13,7 +13,10 @@
             }
             else if (_panels.Count > 0)
             {
-                @_panels[0].ChildContent
+                var first = _panels[0];
+                <div class="@first.ComputedClass" style="@first.Style" @attributes="first.AdditionalAttributes">
+                    @first.ChildContent
+                </div>
             }
         </div>
 
@@ -55,7 +58,10 @@
             }
             else if (_panels.Count > 1)
             {
-                @_panels[1].ChildContent
+                var second = _panels[1];
+                <div class="@second.ComputedClass" style="@second.Style" @attributes="second.AdditionalAttributes">
+                    @second.ChildContent
+                </div>
             }
         </div>
 
@@ -134,6 +140,14 @@
         if (!_panels.Contains(panel))
         {
             _panels.Add(panel);
+            StateHasChanged();
+        }
+    }
+
+    internal void UnregisterPanel(SplitterPanel panel)
+    {
+        if (_panels.Remove(panel))
+        {
             StateHasChanged();
         }
     }

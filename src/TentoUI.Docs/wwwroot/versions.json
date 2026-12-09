@@ -1,9 +1,19 @@
 [
   {
-    "version": "1.0.14",
-    "label": "v1.0.14",
+    "version": "1.0.15",
+    "label": "v1.0.15",
     "path": "/",
     "isLatest": true,
+    "isPreview": false,
+    "isLegacy": false,
+    "releaseDate": "December 2026",
+    "notes": "Full 2,506+ Lucide v1.89.0 icon pack (two-tier inline core + lazy ~101 KB GZip embedded pack & full IconNames IntelliSense), SplitterPanel double-render fix, CommandPalette automatic Ctrl+K global shortcut registration, MenuGroup dark-sidebar & BreadcrumbItem dark contrast fixes, responsive Sider Breakpoint listener, OnPrimaryColor & automatic WCAG --tento-on-primary contrast, collision-free *Template slot aliases, zero-boilerplate SimpleSelect<TValue> + SelectOption<TValue>, and rich FilterBuilder.OnApplyRules"
+  },
+  {
+    "version": "1.0.14",
+    "label": "v1.0.14",
+    "path": "/v1.0.14/",
+    "isLatest": false,
     "isPreview": false,
     "isLegacy": false,
     "releaseDate": "December 2026",

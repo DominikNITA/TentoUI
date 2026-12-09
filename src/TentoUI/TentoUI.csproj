@@ -14,7 +14,7 @@
     
     <!-- Package Metadata -->
     <PackageId>TentoUI</PackageId>
-    <Version>1.0.14</Version>
+    <Version>1.0.15</Version>
     <Authors>Tento Team</Authors>
     <Description>Modern Blazor UI Component Library styled with Tailwind CSS for .NET 10, focused on clean design, themes, accessibility, and extendability.</Description>
     <PackageTags>blazor;tailwind;components;ui;theming;accessibility;extendability;net10</PackageTags>
@@ -35,6 +35,10 @@
     <PackageReference Include="Microsoft.Extensions.Localization.Abstractions" Version="10.0.0" />
     <PackageReference Include="QRCoder" Version="1.8.1" />
     <PackageReference Include="YamlDotNet" Version="18.1.0" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <EmbeddedResource Include="Components\General\Icons\lucide-all.tsv.gz" LogicalName="TentoUI.Icons.lucide-all.tsv.gz" />
   </ItemGroup>
 
   <!-- Tailwind integration assets: theme bridge + class manifest, synced into consumers by build/TentoUI.targets -->

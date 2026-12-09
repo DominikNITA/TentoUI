@@ -12,9 +12,9 @@
             class="@ComputedTitleClass"
             @onclick="ToggleOpen">
         <div class="flex items-center gap-2">
-            @if (Icon != null)
+            @if (EffectiveIcon != null)
             {
-                <span class="inline-flex items-center">@Icon</span>
+                <span class="inline-flex items-center">@EffectiveIcon</span>
             }
             <span>
                 @if (TitleTemplate != null)
@@ -51,6 +51,10 @@
     [Parameter] public RenderFragment? TitleTemplate { get; set; }
     /// <summary>Gets or sets the icon rendered within the SubMenu.</summary>
     [Parameter] public RenderFragment? Icon { get; set; }
+    /// <summary>Gets or sets the icon rendered within the SubMenu (collision-free alias for <see cref="Icon"/>).</summary>
+    [Parameter, Since("1.0.15")] public RenderFragment? IconTemplate { get; set; }
+
+    private RenderFragment? EffectiveIcon => IconTemplate ?? Icon;
     /// <summary>Gets or sets the child content rendered inside the SubMenu.</summary>
     [Parameter] public RenderFragment? ChildContent { get; set; }
 

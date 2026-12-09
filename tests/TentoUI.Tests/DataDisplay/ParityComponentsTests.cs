@@ -37,7 +37,7 @@ public class ParityComponentsTests : BunitContext
 
         cut.Find(".tento-badge-ribbon").TextContent.Trim().Should().Be("New");
         cut.Find(".tento-badge-ribbon").ClassList.Should().Contain("tento-badge-ribbon-placement-end");
-        cut.Find(".tento-badge-ribbon").ClassList.Should().Contain("bg-primary-500");
+        cut.Find(".tento-badge-ribbon").ClassList.Should().Contain("bg-primary-600");
     }
 
     [Fact]
@@ -51,7 +51,7 @@ public class ParityComponentsTests : BunitContext
 
         var ribbon = cut.Find(".tento-badge-ribbon");
         ribbon.ClassList.Should().Contain("tento-badge-ribbon-placement-start");
-        ribbon.ClassList.Should().Contain("bg-emerald-500");
+        ribbon.ClassList.Should().Contain("bg-emerald-700");
     }
 
     [Fact]

@@ -30,7 +30,7 @@
     @if (ShowCount && MaxLength.HasValue)
     {
         <div class="flex justify-end mt-1">
-            <span class="tento-textarea-count text-xs text-slate-400">@(CurrentValue?.Length ?? 0) / @MaxLength</span>
+            <span class="tento-textarea-count text-xs text-slate-600 dark:text-slate-400">@(CurrentValue?.Length ?? 0) / @MaxLength</span>
         </div>
     }
 </div>
@@ -71,7 +71,7 @@
 
     private string ComputeTextAreaClass()
     {
-        return new CssBuilder("tento-textarea w-full text-slate-900 dark:text-slate-100 placeholder:text-slate-400 p-3 text-sm focus:outline-none transition-all")
+        return new CssBuilder("tento-textarea w-full text-slate-900 dark:text-slate-100 placeholder:text-slate-500 dark:placeholder:text-slate-400 p-3 text-sm focus:outline-none transition-all")
             .AddClass("pr-8", AllowClear)
             .AddClass(GetVariantClass())
             .AddClass("opacity-60 bg-slate-100 dark:bg-slate-800 cursor-not-allowed", IsDisabled)

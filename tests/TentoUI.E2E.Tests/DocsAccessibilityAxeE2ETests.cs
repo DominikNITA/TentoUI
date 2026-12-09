@@ -21,17 +21,48 @@ public sealed class DocsAccessibilityAxeE2ETests(DocsE2EFixture fixture)
     [
         [""],
         ["components/button"],
+        ["components/typography"],
         ["components/menu"],
+        ["components/dropdown"],
+        ["components/steps"],
         ["components/tabs"],
+        ["components/autocomplete"],
+        ["components/date-picker"],
         ["components/select"],
         ["components/checkbox"],
+        ["components/textarea"],
+        ["components/transfer"],
+        ["components/stepper-form"],
+        ["components/badge"],
+        ["components/tag"],
         ["components/table"],
         ["components/tree"],
+        ["components/timeline"],
+        ["components/kanban"],
         ["components/code-block"],
         ["components/audio-player"],
         ["components/voiceform"],
         ["components/modal"]
     ];
+
+    [Fact]
+    public async Task DocsHome_VersionSelector_DisplaysLatestVersionFromManifest()
+    {
+        await using var session = await fixture.CreatePageContextAsync();
+        var page = session.Page;
+
+        await page.GotoAsync(fixture.BaseUrl + "/", new PageGotoOptions { WaitUntil = WaitUntilState.DOMContentLoaded });
+        await page.Locator("[data-tento-ready='true']").WaitForAsync(new LocatorWaitForOptions { Timeout = 30_000 });
+
+        var versionButton = page.Locator("button[aria-haspopup='true']").First;
+        await versionButton.WaitForAsync(new LocatorWaitForOptions { Timeout = 10_000 });
+        var label = (await versionButton.InnerTextAsync()).Trim();
+
+        label.Should().Contain("v1.0.14", "Docs VersionSelector must load and select the latest version from versions.json rather than staying stuck on an older fallback");
+        label.Should().NotContain("v1.0.11");
+
+        session.AssertNoErrors();
+    }
 
     [Theory]
     [MemberData(nameof(AuditedRoutes))]
@@ -52,8 +83,8 @@ public sealed class DocsAccessibilityAxeE2ETests(DocsE2EFixture fixture)
         var lightFailures = FormatBlockingViolations(lightResults, $"{route} [Light]");
         lightFailures.Should().BeEmpty($"route '{route}' in Light mode must have zero Critical/Serious WCAG 2.1 AA violations");
 
-        // 2. Toggle Dark mode via Theme provider container or toggle button if present
-        var darkToggle = page.Locator("button[aria-label*='dark' i], button[aria-label*='theme' i], button[title*='dark' i]").First;
+        // 2. Toggle Dark mode via the real MainLayout color mode toggle button
+        var darkToggle = page.Locator("button[aria-label='Toggle color mode'], button[aria-label*='dark' i], button[aria-label*='theme' i], button[title*='dark' i]").First;
         if (await darkToggle.CountAsync() > 0 && await darkToggle.IsVisibleAsync())
         {
             await darkToggle.ClickAsync();

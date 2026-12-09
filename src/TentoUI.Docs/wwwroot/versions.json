@@ -1,9 +1,19 @@
 [
   {
-    "version": "1.0.13",
-    "label": "v1.0.13",
+    "version": "1.0.14",
+    "label": "v1.0.14",
     "path": "/",
     "isLatest": true,
+    "isPreview": false,
+    "isLegacy": false,
+    "releaseDate": "December 2026",
+    "notes": "Final WCAG 2.1 AA ARIA (Dropdown, AutoComplete, DatePicker) & light/dark contrast polish (Typography, Link, Badge, CheckableTag, MenuGroup, Steps, TextArea, Transfer, AvatarUpload, StepperForm, Timeline, KanbanBoard), DesignTokens.ToTentoTheme() & Google Stitch prose color parsing, complete PlPL Pagination/Table/Carousel localization, llms.txt generator & skill fixes, and Docs VersionService manifest sync fix"
+  },
+  {
+    "version": "1.0.13",
+    "label": "v1.0.13",
+    "path": "/v1.0.13/",
+    "isLatest": false,
     "isPreview": false,
     "isLegacy": false,
     "releaseDate": "December 2026",

@@ -53,21 +53,21 @@
     {
         if (string.IsNullOrWhiteSpace(Color))
         {
-            return "bg-primary-500 text-white";
+            return "bg-primary-600 text-white";
         }
 
         return Color.Trim().ToLowerInvariant() switch
         {
-            "primary" => "bg-primary-500 text-white",
-            "success" or "green" => "bg-emerald-500 text-white",
-            "warning" or "gold" => "bg-amber-500 text-white",
-            "error" or "red" => "bg-rose-500 text-white",
-            "info" or "blue" => "bg-sky-500 text-white",
-            "purple" => "bg-purple-500 text-white",
-            "cyan" => "bg-cyan-500 text-white",
-            "magenta" or "pink" => "bg-fuchsia-500 text-white",
-            "orange" or "volcano" => "bg-orange-500 text-white",
-            _ => "bg-primary-500 text-white"
+            "primary" => "bg-primary-600 text-white",
+            "success" or "green" => "bg-emerald-700 text-white",
+            "warning" or "gold" => "bg-amber-700 text-white",
+            "error" or "red" => "bg-rose-600 text-white",
+            "info" or "blue" => "bg-sky-700 text-white",
+            "purple" => "bg-purple-600 text-white",
+            "cyan" => "bg-cyan-700 text-white",
+            "magenta" or "pink" => "bg-fuchsia-700 text-white",
+            "orange" or "volcano" => "bg-orange-700 text-white",
+            _ => "bg-primary-600 text-white"
         };
     }
 

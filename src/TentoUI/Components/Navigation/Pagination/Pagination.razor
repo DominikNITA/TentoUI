@@ -6,7 +6,7 @@
     <div class="@ComputedWrapperClass" style="@Style" @attributes="AdditionalAttributes">
         @if (ShowTotal)
         {
-            <span class="tento-pagination-total text-xs text-slate-500 dark:text-slate-400">
+            <span class="tento-pagination-total text-xs text-slate-600 dark:text-slate-400">
                 @if (TotalTemplate != null)
                 {
                     @TotalTemplate(new PaginationRangeContext(StartItem, EndItem, TotalItems))
@@ -22,7 +22,7 @@
             <nav class="tento-pagination flex items-center space-x-1" aria-label="Pagination">
                 <button type="button"
                         class="@ComputeNavBtnClass()"
-                        aria-label="Previous page"
+                        aria-label="@EffectivePreviousPageText"
                         disabled="@(Disabled || EffectivePageIndex <= 1)"
                         @onclick="@(() => ChangePage(EffectivePageIndex - 1))">
                     &lt;
@@ -60,7 +60,7 @@
 
                 <button type="button"
                         class="@ComputeNavBtnClass()"
-                        aria-label="Next page"
+                        aria-label="@EffectiveNextPageText"
                         disabled="@(Disabled || EffectivePageIndex >= TotalPages)"
                         @onclick="@(() => ChangePage(EffectivePageIndex + 1))">
                     &gt;
@@ -83,12 +83,12 @@
 
             @if (ShowQuickJumper)
             {
-                <div class="tento-pagination-jumper inline-flex items-center gap-1 text-xs text-slate-500 dark:text-slate-400">
+                <div class="tento-pagination-jumper inline-flex items-center gap-1 text-xs text-slate-600 dark:text-slate-400">
                     <span>@EffectiveJumpToText</span>
                     <input type="number"
                            min="1"
                            max="@TotalPages"
-                           aria-label="Jump to page"
+                           aria-label="@EffectiveJumpToAriaLabel"
                            disabled="@Disabled"
                            value="@_jumperInput"
                            class="w-14 px-2 py-1 text-xs border rounded border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-300 focus:outline-none focus:border-primary-500"
@@ -141,6 +141,9 @@
 
     private string EffectiveItemsPerPageText => ConfigContext?.Locale?.Pagination.ItemsPerPageText ?? "/ page";
     private string EffectiveJumpToText => ConfigContext?.Locale?.Pagination.JumpToText ?? "Go to";
+    private string EffectiveJumpToAriaLabel => ConfigContext?.Locale?.Pagination.JumpToText ?? "Jump to page";
+    private string EffectivePreviousPageText => ConfigContext?.Locale?.Pagination.PreviousPageText ?? "Previous page";
+    private string EffectiveNextPageText => ConfigContext?.Locale?.Pagination.NextPageText ?? "Next page";
     private string EffectiveTotalText =>
         ConfigContext?.Locale?.Pagination.TotalText is { } totalFmt
             ? (totalFmt.Contains("{0}", StringComparison.Ordinal) ? string.Format(totalFmt, TotalItems) : totalFmt)

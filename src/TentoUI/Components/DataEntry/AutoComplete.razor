@@ -12,6 +12,7 @@
                placeholder="@Placeholder"
                class="@ComputedInputClass"
                data-variant="@ResolvedVariant.ToString().ToLowerInvariant()"
+               role="combobox"
                aria-autocomplete="list"
                aria-expanded="@(_isOpen ? "true" : "false")"
                @oninput="HandleInput"
@@ -78,7 +79,7 @@
         }
         else if (!string.IsNullOrEmpty(CurrentValue) && !string.IsNullOrEmpty(NotFoundContent))
         {
-            <div class="tento-autocomplete-dropdown absolute z-50 mt-1 w-full rounded-md bg-white dark:bg-slate-800 py-3 text-xs shadow-lg ring-1 ring-black/5 dark:ring-white/10 tento-animate-slide-down text-center text-slate-400">
+            <div class="tento-autocomplete-dropdown absolute z-50 mt-1 w-full rounded-md bg-white dark:bg-slate-800 py-3 text-xs shadow-lg ring-1 ring-black/5 dark:ring-white/10 tento-animate-slide-down text-center text-slate-600 dark:text-slate-400">
                 @NotFoundContent
             </div>
         }

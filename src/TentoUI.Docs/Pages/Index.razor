@@ -85,7 +85,7 @@
                     </div>
                 </div>
                 <div class="pt-3 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between">
-                    <span class="text-xs text-slate-500">Rating (@_rating/5):</span>
+                    <span class="text-xs text-slate-600 dark:text-slate-400">Rating (@_rating/5):</span>
                     <Rate @bind-Value="_rating" />
                 </div>
             </div>
@@ -104,14 +104,14 @@
                 </div>
                 <div class="pt-3 border-t border-slate-100 dark:border-slate-800 space-y-2">
                     <div class="flex items-center justify-between text-xs">
-                        <span class="text-slate-500">Enable Turbo Engine:</span>
+                        <span class="text-slate-600 dark:text-slate-400">Enable Turbo Engine:</span>
                         <Switch @bind-Value="_switchChecked">
                             <CheckedChildren>ON</CheckedChildren>
                             <UnCheckedChildren>OFF</UnCheckedChildren>
                         </Switch>
                     </div>
                     <div class="flex items-center justify-between text-xs pt-1">
-                        <span class="text-slate-500">Selected View:</span>
+                        <span class="text-slate-600 dark:text-slate-400">Selected View:</span>
                         <Tag Color="TagColor.Primary">@_activePill</Tag>
                     </div>
                 </div>

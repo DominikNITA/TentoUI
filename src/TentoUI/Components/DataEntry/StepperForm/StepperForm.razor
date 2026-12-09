@@ -19,7 +19,7 @@
             <div class="grid grid-cols-1 md:grid-cols-12 gap-8 items-start">
                 @* Left Vertical Stepper Navigation *@
                 <div class="md:col-span-4 lg:col-span-3 space-y-4 pr-4 border-b md:border-b-0 md:border-r border-slate-200/80 dark:border-slate-800 pb-6 md:pb-0">
-                    <div class="text-xs font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500 mb-4">
+                    <div class="text-xs font-bold uppercase tracking-wider text-slate-600 dark:text-slate-400 mb-4">
                         Form Progress
                     </div>
                     <div class="space-y-4">
@@ -49,12 +49,12 @@
                                     }
                                 </div>
                                 <div class="flex-1 min-w-0">
-                                    <div class="text-xs font-bold truncate @(isCurrent ? "text-primary-700 dark:text-primary-300" : isCompleted ? "text-slate-800 dark:text-slate-200" : "text-slate-400 dark:text-slate-500")">
+                                    <div class="text-xs font-bold truncate @(isCurrent ? "text-primary-700 dark:text-primary-300" : isCompleted ? "text-slate-800 dark:text-slate-200" : "text-slate-600 dark:text-slate-400")">
                                         @step.Title
                                     </div>
                                     @if (!string.IsNullOrEmpty(step.SubTitle))
                                     {
-                                        <div class="text-[11px] text-slate-400 dark:text-slate-500 truncate">
+                                        <div class="text-[11px] text-slate-600 dark:text-slate-400 truncate">
                                             @step.SubTitle
                                         </div>
                                     }
@@ -74,7 +74,7 @@
                                 <h3 class="text-base font-bold text-slate-900 dark:text-white">@step.Title</h3>
                                 @if (!string.IsNullOrEmpty(step.Description))
                                 {
-                                    <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">@step.Description</p>
+                                    <p class="text-xs text-slate-600 dark:text-slate-400 mt-1">@step.Description</p>
                                 }
                             </div>
                             <div class="animate-in fade-in duration-150">
@@ -124,12 +124,12 @@
                                     }
                                 </div>
                                 <div class="hidden sm:block">
-                                    <div class="text-xs font-semibold @(isCurrent ? "text-primary-600 dark:text-primary-400" : isCompleted ? "text-slate-900 dark:text-white" : "text-slate-400 dark:text-slate-500")">
+                                    <div class="text-xs font-semibold @(isCurrent ? "text-primary-600 dark:text-primary-400" : isCompleted ? "text-slate-900 dark:text-white" : "text-slate-600 dark:text-slate-400")">
                                         @step.Title
                                     </div>
                                     @if (!string.IsNullOrEmpty(step.SubTitle))
                                     {
-                                        <div class="text-[11px] text-slate-400 dark:text-slate-500">
+                                        <div class="text-[11px] text-slate-600 dark:text-slate-400">
                                             @step.SubTitle
                                         </div>
                                     }
@@ -379,9 +379,9 @@
 
     private string GetStepBadgeClass(bool isCurrent, bool isCompleted) =>
         new CssBuilder("w-7 h-7 rounded-full flex items-center justify-center text-xs font-bold shrink-0 transition-all")
-            .AddClass("bg-primary-500 text-white shadow-xs ring-4 ring-primary-100 dark:ring-primary-950", isCurrent)
+            .AddClass("bg-primary-600 text-white shadow-xs ring-4 ring-primary-100 dark:ring-primary-950", isCurrent)
             .AddClass("bg-primary-600 text-white", isCompleted && !isCurrent)
-            .AddClass("bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400 border border-slate-200 dark:border-slate-700", !isCurrent && !isCompleted)
+            .AddClass("bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-700", !isCurrent && !isCompleted)
             .Build();
 
     private string HeaderClass => IsCompactDensity

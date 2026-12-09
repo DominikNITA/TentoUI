@@ -26,7 +26,7 @@
                   @bind-SelectedKey="_selectedKey"
                   OnSelect="@(key => MessageService.Info($"Selected node: {key}"))" />
             <div class="text-xs text-slate-600 dark:text-slate-400 font-mono pt-2 border-t border-slate-100 dark:border-slate-800">
-                Active Selection: <strong class="text-primary-600 font-semibold">@(_selectedKey ?? "None")</strong>
+                Active Selection: <strong class="text-primary-600 dark:text-primary-400 font-semibold">@(_selectedKey ?? "None")</strong>
             </div>
         </div>
     </DemoCard>
@@ -39,8 +39,8 @@
             <Tree Data="@_roleTreeData"
                   Checkable="true"
                   @bind-CheckedKeys="_checkedKeys" />
-            <div class="text-xs text-slate-500 pt-2 border-t border-slate-100 dark:border-slate-800">
-                Checked permissions: <strong class="text-primary-600 font-mono">@_checkedKeys.Count</strong> item(s) selected
+            <div class="text-xs text-slate-600 dark:text-slate-400 pt-2 border-t border-slate-100 dark:border-slate-800">
+                Checked permissions: <strong class="text-primary-600 dark:text-primary-400 font-mono">@_checkedKeys.Count</strong> item(s) selected
                 <div class="text-[11px] text-slate-600 dark:text-slate-400 font-mono mt-1 truncate">@string.Join(", ", _checkedKeys)</div>
             </div>
         </div>

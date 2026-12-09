@@ -51,12 +51,12 @@
                         <span class="@ComputeTitleClass(resolvedStatus)">@step.Title</span>
                         @if (!string.IsNullOrEmpty(step.SubTitle))
                         {
-                            <span class="text-xs text-slate-400 dark:text-slate-500">@step.SubTitle</span>
+                            <span class="text-xs text-slate-600 dark:text-slate-400">@step.SubTitle</span>
                         }
                     </div>
                     @if (!string.IsNullOrEmpty(step.Description))
                     {
-                        <p class="mt-0.5 text-xs text-slate-500 dark:text-slate-400">@step.Description</p>
+                        <p class="mt-0.5 text-xs text-slate-600 dark:text-slate-400">@step.Description</p>
                     }
                 </div>
             </div>
@@ -153,10 +153,10 @@
     {
         var dim = ResolvedSize(Size) == ComponentSize.Small ? "w-6 h-6 text-xs" : "w-8 h-8 text-sm";
         return new CssBuilder($"{dim} rounded-full inline-flex items-center justify-center font-semibold shrink-0 transition-colors border")
-            .AddClass("bg-primary-500 border-primary-500 text-white", status == StepStatus.Process)
+            .AddClass("bg-primary-600 border-primary-600 text-white", status == StepStatus.Process)
             .AddClass("bg-primary-50 border-primary-500 text-primary-600 dark:bg-primary-950/40 dark:text-primary-400", status == StepStatus.Finish)
             .AddClass("bg-red-50 border-red-500 text-red-600 dark:bg-red-950/40 dark:text-red-400", status == StepStatus.Error)
-            .AddClass("bg-slate-100 border-slate-300 text-slate-500 dark:bg-slate-800 dark:border-slate-700 dark:text-slate-400", status == StepStatus.Wait)
+            .AddClass("bg-slate-100 border-slate-300 text-slate-600 dark:bg-slate-800 dark:border-slate-700 dark:text-slate-300", status == StepStatus.Wait)
             .Build();
     }
 
@@ -167,7 +167,7 @@
             .AddClass("text-slate-900 dark:text-white font-semibold", status == StepStatus.Process)
             .AddClass("text-slate-700 dark:text-slate-200", status == StepStatus.Finish)
             .AddClass("text-red-600 dark:text-red-400", status == StepStatus.Error)
-            .AddClass("text-slate-400 dark:text-slate-500", status == StepStatus.Wait)
+            .AddClass("text-slate-600 dark:text-slate-400", status == StepStatus.Wait)
             .Build();
     }
 }

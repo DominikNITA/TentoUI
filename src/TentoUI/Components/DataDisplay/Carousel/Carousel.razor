@@ -27,13 +27,13 @@
         {
             <button type="button"
                     class="tento-carousel-prev absolute left-2 top-1/2 -translate-y-1/2 w-8 h-8 rounded-full bg-black/40 hover:bg-black/60 text-white flex items-center justify-center transition-opacity"
-                    aria-label="Previous slide"
+                    aria-label="@EffectivePreviousSlideText"
                     @onclick="PrevAsync">
                 <Icon Name="@IconNames.ChevronLeft" Size="16" />
             </button>
             <button type="button"
                     class="tento-carousel-next absolute right-2 top-1/2 -translate-y-1/2 w-8 h-8 rounded-full bg-black/40 hover:bg-black/60 text-white flex items-center justify-center transition-opacity"
-                    aria-label="Next slide"
+                    aria-label="@EffectiveNextSlideText"
                     @onclick="NextAsync">
                 <Icon Name="@IconNames.ChevronRight" Size="16" />
             </button>
@@ -84,6 +84,8 @@
     private bool _isHovered;
 
     private int EffectiveIndex => _panels.Count == 0 ? 0 : Math.Clamp(CurrentIndex, 0, _panels.Count - 1);
+    private string EffectivePreviousSlideText => ConfigContext?.Locale?.Carousel.PreviousSlideText ?? "Previous slide";
+    private string EffectiveNextSlideText => ConfigContext?.Locale?.Carousel.NextSlideText ?? "Next slide";
 
     internal void RegisterPanel(CarouselPanel panel)
     {

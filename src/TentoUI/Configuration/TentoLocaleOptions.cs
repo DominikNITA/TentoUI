@@ -97,6 +97,10 @@ public class TentoLocaleOptions
     [Since("1.0.13")]
     public QRCodeLocale QRCode { get; set; } = new();
 
+    /// <summary>Gets or sets localized strings for <c>Carousel</c> components.</summary>
+    [Since("1.0.14")]
+    public CarouselLocale Carousel { get; set; } = new();
+
     /// <summary>Gets or sets custom application-specific localization strings.</summary>
     public Dictionary<string, string> CustomStrings { get; set; } = new(StringComparer.OrdinalIgnoreCase);
 
@@ -174,6 +178,7 @@ public class TentoLocaleOptions
             ChatBubble = ChatBubble.MergeOnto(parent.ChatBubble),
             DiffViewer = DiffViewer.MergeOnto(parent.DiffViewer),
             QRCode = QRCode.MergeOnto(parent.QRCode),
+            Carousel = Carousel.MergeOnto(parent.Carousel),
             CustomStrings = mergedCustom
         };
     }
@@ -209,12 +214,20 @@ public class PaginationLocale
     public string? TotalText { get; set; }
     /// <summary>Gets or sets the label preceding the quick-jumper input (e.g., <c>"Go to"</c>).</summary>
     public string? JumpToText { get; set; }
+    /// <summary>Gets or sets the accessible label for the previous page button.</summary>
+    [Since("1.0.14")]
+    public string? PreviousPageText { get; set; }
+    /// <summary>Gets or sets the accessible label for the next page button.</summary>
+    [Since("1.0.14")]
+    public string? NextPageText { get; set; }
 
     internal PaginationLocale MergeOnto(PaginationLocale parent) => new()
     {
         ItemsPerPageText = ItemsPerPageText ?? parent.ItemsPerPageText,
         TotalText = TotalText ?? parent.TotalText,
-        JumpToText = JumpToText ?? parent.JumpToText
+        JumpToText = JumpToText ?? parent.JumpToText,
+        PreviousPageText = PreviousPageText ?? parent.PreviousPageText,
+        NextPageText = NextPageText ?? parent.NextPageText
     };
 }
 
@@ -770,5 +783,21 @@ public class QRCodeLocale
         LoadingText = LoadingText ?? parent.LoadingText,
         ExpiredText = ExpiredText ?? parent.ExpiredText,
         RefreshText = RefreshText ?? parent.RefreshText
+    };
+}
+
+/// <summary>Localized strings for <c>Carousel</c> components.</summary>
+[Since("1.0.14")]
+public class CarouselLocale
+{
+    /// <summary>Gets or sets the accessible label for the previous slide button.</summary>
+    public string? PreviousSlideText { get; set; }
+    /// <summary>Gets or sets the accessible label for the next slide button.</summary>
+    public string? NextSlideText { get; set; }
+
+    internal CarouselLocale MergeOnto(CarouselLocale parent) => new()
+    {
+        PreviousSlideText = PreviousSlideText ?? parent.PreviousSlideText,
+        NextSlideText = NextSlideText ?? parent.NextSlideText
     };
 }

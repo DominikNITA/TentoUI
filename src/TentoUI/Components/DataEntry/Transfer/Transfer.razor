@@ -119,7 +119,7 @@
                            @onchange="@(e => ToggleSelectAll(enabledItems, checkedSet, (bool)(e.Value ?? false)))" />
                     <span class="font-semibold text-slate-700 dark:text-slate-200">@title</span>
                 </label>
-                <span class="text-[11px] text-slate-400">@checkedSet.Count/@items.Count</span>
+                <span class="text-[11px] text-slate-600 dark:text-slate-400">@checkedSet.Count/@items.Count</span>
             </div>
 
             @* Search *@
@@ -131,7 +131,7 @@
                            disabled="@Disabled"
                            value="@search"
                            placeholder="@EffectiveSearchPlaceholder"
-                           class="w-full px-2 py-1 text-xs rounded border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-100 placeholder-slate-400 focus:outline-none focus:border-primary-500"
+                           class="w-full px-2 py-1 text-xs rounded border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-100 placeholder-slate-500 dark:placeholder-slate-400 focus:outline-none focus:border-primary-500"
                            @oninput="@(e => setSearch(e.Value?.ToString() ?? string.Empty))" />
                 </div>
             }

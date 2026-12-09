@@ -396,6 +396,8 @@
     private string EffectiveEmptyText => EmptyText ?? ConfigContext?.Locale?.Table.EmptyText ?? "No data available";
     private string EffectiveSelectAllText => ConfigContext?.Locale?.Table.SelectAllText ?? "Select all rows";
     private string EffectiveItemsPerPageText => ConfigContext?.Locale?.Pagination.ItemsPerPageText ?? "/ page";
+    private string EffectivePreviousPageText => ConfigContext?.Locale?.Pagination.PreviousPageText ?? "Previous page";
+    private string EffectiveNextPageText => ConfigContext?.Locale?.Pagination.NextPageText ?? "Next page";
     private string EffectiveJumpToText => ConfigContext?.Locale?.Pagination.JumpToText ?? "Go to";
     private string EffectiveTotalText =>
         ConfigContext?.Locale?.Pagination.TotalText is { } totalFmt
@@ -412,7 +414,7 @@
             <nav class="tento-pagination flex items-center space-x-1" aria-label="Pagination">
                 <button type="button"
                         class="px-2 py-1 text-xs border rounded border-slate-300 dark:border-slate-700 disabled:opacity-40"
-                        aria-label="Previous page"
+                        aria-label="@EffectivePreviousPageText"
                         disabled="@(PageIndex <= 1)"
                         @onclick="@(() => ChangePage(PageIndex - 1))">
                     &lt;
@@ -433,7 +435,7 @@
 
                 <button type="button"
                         class="px-2 py-1 text-xs border rounded border-slate-300 dark:border-slate-700 disabled:opacity-40"
-                        aria-label="Next page"
+                        aria-label="@EffectiveNextPageText"
                         disabled="@(PageIndex >= TotalPages)"
                         @onclick="@(() => ChangePage(PageIndex + 1))">
                     &gt;

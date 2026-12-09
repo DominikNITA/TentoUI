@@ -34,11 +34,11 @@
         {
             var typeClass = Type switch
             {
-                TypographyType.Secondary => "text-slate-500 hover:text-slate-600",
-                TypographyType.Success => "text-emerald-500 hover:text-emerald-600",
-                TypographyType.Warning => "text-amber-500 hover:text-amber-600",
-                TypographyType.Danger => "text-red-500 hover:text-red-600",
-                _ => "text-primary-600 hover:text-primary-700 hover:underline"
+                TypographyType.Secondary => "text-slate-600 hover:text-slate-700 dark:text-slate-400 dark:hover:text-slate-300",
+                TypographyType.Success => "text-emerald-700 hover:text-emerald-800 dark:text-emerald-400 dark:hover:text-emerald-300",
+                TypographyType.Warning => "text-amber-700 hover:text-amber-800 dark:text-amber-400 dark:hover:text-amber-300",
+                TypographyType.Danger => "text-red-600 hover:text-red-700 dark:text-red-400 dark:hover:text-red-300",
+                _ => "text-primary-600 hover:text-primary-700 dark:text-primary-400 dark:hover:text-primary-300 hover:underline"
             };
 
             return new CssBuilder("tento-typography-link cursor-pointer transition-colors")

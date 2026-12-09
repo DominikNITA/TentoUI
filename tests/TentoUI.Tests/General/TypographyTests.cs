@@ -22,10 +22,10 @@ public class TypographyTests : BunitContext
     }
 
     [Theory]
-    [InlineData(TypographyType.Secondary, "text-slate-500")]
-    [InlineData(TypographyType.Success, "text-emerald-500")]
-    [InlineData(TypographyType.Warning, "text-amber-500")]
-    [InlineData(TypographyType.Danger, "text-red-500")]
+    [InlineData(TypographyType.Secondary, "text-slate-600")]
+    [InlineData(TypographyType.Success, "text-emerald-700")]
+    [InlineData(TypographyType.Warning, "text-amber-700")]
+    [InlineData(TypographyType.Danger, "text-red-600")]
     public void Title_Types_ApplyColorClasses(TypographyType type, string expectedClass)
     {
         var cut = Render<Title>(parameters => parameters

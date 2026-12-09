@@ -16,7 +16,10 @@ public class VersionService
 {
     private List<DocVersion> _versions =
     [
-        new("1.0.11", "v1.0.11", "/", IsLatest: true, ReleaseDate: "November 2026", Notes: "StepperForm Ghost mode & TentoLocale/Compact density support, Modal/Drawer unmount & focus-trap hardening, nested ModalHost z-index stacking, global pointer cursor fix, and lazy-loaded LucideIcons pack"),
+        new("1.0.14", "v1.0.14", "/", IsLatest: true, ReleaseDate: "December 2026", Notes: "Final WCAG 2.1 AA ARIA & contrast polish, DesignTokensParser Stitch prose support & DesignTokens.ToTentoTheme(), complete PlPL localization, skills & llms.txt fixes, and Docs VersionService manifest sync fix"),
+        new("1.0.13", "v1.0.13", "/v1.0.13/", ReleaseDate: "December 2026", Notes: "Full WCAG 2.1 AA remediation & Playwright axe-core CI gate, dark-mode token & contrast fixes, IModalService.ShowAsync<TComponent> dialog hosting, hardened DesignTokensParser, complete TentoLocale presets & IStringLocalizer bridge, 100% XML documentation coverage, and cleaned tentoui.js"),
+        new("1.0.12", "v1.0.12", "/v1.0.12/", ReleaseDate: "December 2026", Notes: "Dark-theme modal surface fix, Polish localization, DateOnly support and SelectTime for DatePicker, and Sparkline API cleanup"),
+        new("1.0.11", "v1.0.11", "/v1.0.11/", ReleaseDate: "November 2026", Notes: "StepperForm Ghost mode & TentoLocale/Compact density support, Modal/Drawer unmount & focus-trap hardening, nested ModalHost z-index stacking, global pointer cursor fix, and lazy-loaded LucideIcons pack"),
         new("1.0.10", "v1.0.10", "/v1.0.10/", ReleaseDate: "November 2026", Notes: "JS interop ES module hardening, Table/MarkupRenderer decomposition, YamlDotNet DesignTokensParser, ThemeMode/DensityMode/ComponentTokens, InputVariant, TentoLocale, SpaceCompact, Masonry, StatisticCountdown, CardMeta, BadgeRibbon, CheckableTag, PageHeader, and Playwright E2E CI gate"),
         new("1.0.9", "v1.0.9", "/v1.0.9/", ReleaseDate: "November 2026", Notes: "Default Purple brand theme, tentoui-design-system AI skill, clean design and component extendability refocus"),
         new("1.0.8", "v1.0.8", "/v1.0.8/", ReleaseDate: "November 2026", Notes: "Modal focus trap & Escape direct JSInterop, full WCAG 2.1 AA docs contrast remediation, BadgeStatus tokens, Rate half-stars, Statistic affixes"),
@@ -78,18 +81,25 @@ public class VersionService
 
     public void DetectVersionFromUri(string uri)
     {
-        if (string.IsNullOrWhiteSpace(uri)) return;
+        if (string.IsNullOrWhiteSpace(uri))
+        {
+            CurrentVersion = _versions.FirstOrDefault(v => v.IsLatest) ?? _versions[0];
+            return;
+        }
 
         foreach (var v in _versions)
         {
             var trimmedPath = v.Path.Trim('/');
             if (!string.IsNullOrEmpty(trimmedPath) &&
-                uri.Contains($"/{trimmedPath}/", StringComparison.OrdinalIgnoreCase))
+                (uri.Contains($"/{trimmedPath}/", StringComparison.OrdinalIgnoreCase) ||
+                 uri.EndsWith($"/{trimmedPath}", StringComparison.OrdinalIgnoreCase)))
             {
                 CurrentVersion = v;
                 return;
             }
         }
+
+        CurrentVersion = _versions.FirstOrDefault(v => v.IsLatest) ?? _versions[0];
     }
 
     public void SetVersion(DocVersion version)
@@ -116,15 +126,11 @@ public class VersionService
         var cleanRel = (currentRelativePath ?? string.Empty).TrimStart('/');
 
         // Strip any existing version prefix from relative path if present
-        string[] knownPrefixes = ["v1.0/", "v1.1/", "v0.9/", "next/", "preview/", "latest/"];
-        foreach (var prefix in knownPrefixes)
-        {
-            if (cleanRel.StartsWith(prefix, StringComparison.OrdinalIgnoreCase))
-            {
-                cleanRel = cleanRel[prefix.Length..];
-                break;
-            }
-        }
+        cleanRel = System.Text.RegularExpressions.Regex.Replace(
+            cleanRel,
+            @"^(v\d+\.\d+(?:\.\d+)?|next|preview|latest)/",
+            string.Empty,
+            System.Text.RegularExpressions.RegexOptions.IgnoreCase);
 
         var basePath = string.IsNullOrWhiteSpace(targetVersion.Path)
             ? "/"

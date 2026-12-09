@@ -8,8 +8,6 @@
      @attributes="AdditionalAttributes">
     
     <div class="tento-dropdown-trigger inline-flex items-center"
-         aria-haspopup="menu"
-         aria-expanded="@(IsOpen ? "true" : "false")"
          @onclick="HandleTriggerClickAsync">
         @if (ChildContent != null)
         {
@@ -17,7 +15,10 @@
         }
         else if (!string.IsNullOrEmpty(Text))
         {
-            <Button Disabled="@Disabled" Size="@Size">
+            <Button Disabled="@Disabled"
+                    Size="@Size"
+                    aria-haspopup="menu"
+                    aria-expanded="@(IsOpen ? "true" : "false")">
                 <span class="inline-flex items-center gap-1">
                     <span>@Text</span>
                     <Icon Name="@IconNames.ChevronDown" Size="14" />
@@ -57,7 +58,7 @@
                         </span>
                         @if (!string.IsNullOrEmpty(item.Shortcut))
                         {
-                            <span class="text-[11px] font-mono text-slate-400 dark:text-slate-500 ml-4">@item.Shortcut</span>
+                            <span class="text-[11px] font-mono text-slate-600 dark:text-slate-400 ml-4">@item.Shortcut</span>
                         }
                     </button>
                 }

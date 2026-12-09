@@ -120,9 +120,10 @@ Authoritative guide for building, styling, extending, and theme-customizing Tent
 
 ### 4. Data Display
 - `Card`, `CardGrid` & `CardMeta`: Structured container with title, extra action slot, cover image, metadata block, and card grid layouts.
-- `Badge`, `BadgeRibbon`, `Tag` & `CheckableTag`: Numeric/dot status badges, corner ribbons, colored tags, and toggleable checkable tags.
-- `Statistic` & `StatisticCountdown`: Formatted KPI metrics and live countdown timers.
-- `Segmented` & `SegmentedItem`: Segmented option control with declarative item children.
+- `Badge` & `BadgeRibbon`: Numeric count badges with overflow ceiling (`OverflowCount="99"`), status indicator dots (`Success`, `Processing`, `Default`, `Error`, `Warning`), and corner ribbons.
+- `Tag` & `CheckableTag`: Color variants (`TagColor.Default`, `Success`, `Warning`, `Error`, `Info`, or custom hex), closable tags with `OnClose`, and toggleable checkable tags.
+- `Statistic` & `StatisticCountdown`: Formatted KPI metrics (`Title`, `Value`, `Precision`, `Prefix`, `Suffix`) and live countdown timers.
+- `Segmented` & `SegmentedItem`: Pill segmented option control with icons, disabled items, block full-width layout, and declarative item children.
 - `AudioPlayer` & `Voiceform`: Accessible audio player and interactive voice-note waveform scrubber.
 - `Table<TItem>` & `DataGridVirtual<TItem>`: Customizable data table with manual column definitions (`TableColumn<TItem>`, `Column<TItem>`, `PropertyColumn<TItem, TProp>`, `TemplateColumn<TItem>`), virtualized scrolling (`Virtualize="true"`, `ItemSize`, `ScrollHeight`), sticky columns (`Fixed="ColumnFixed.Left"` / `Right`), resizable headers (`Resizable="true"`), sorting, filtering, pagination, expandable rows, and row selection.
 - `CodeBlock`: Syntax-highlighted code block with line numbers, line range highlighting (`HighlightLines="2,4-6"`), collapsible body, and embedded `CopyButton`.
@@ -131,27 +132,23 @@ Authoritative guide for building, styling, extending, and theme-customizing Tent
 - `ChatBubble`: AI/Copilot conversation message bubble (`Placement`, `Author`, `Avatar`, `Typing`, `Streaming`, collapsible `ReasoningSteps`, and copy/feedback actions).
 - `KanbanBoard<TItem>`: Multi-column Kanban workflow board with drag-and-drop, accessible card movement buttons, WIP limits (`MaxItems`), and custom `CardTemplate`.
 - `Sparkline`: Pure-SVG inline trend chart (`Line`, `Area`, `Bar`) with automatic semantic trend coloring (`Up`, `Down`, `Neutral`).
-- `Segmented`: Pill segmented control with smooth selection state, icons, disabled items, and block full-width layout.
 - `Carousel` & `CarouselPanel`: Banner slideshow with autoplay, autoplay speed, dot navigation positions, and next/prev arrows.
 - `Image` & `ImagePreviewGroup`: Image viewer with hover preview mask, full-screen preview modal supporting Zoom/Rotate, and multi-image lightbox gallery navigation.
 - `Tree` & `TreeNode`: Hierarchical collapsible tree view with checkable nodes, folder/file icons, and real-time search filtering.
 - `Calendar`: Full-month calendar grid view with month/year navigation, weekday headers, and custom `DateCellTemplate`.
 - `QRCode`: SVG QR code display with size, color, background, and loading/expired status states with refresh callback.
 - `Watermark`: Security watermark overlay pattern wrapping content with custom text, rotation, font, and spacing gaps.
-- `Tag`: Color variants (default, success, warning, error, info, custom hex), closable tags with `OnClose` callback.
-- `Badge`: Numeric count badges, overflow ceiling (`OverflowCount="99"`), status indicator dots (`Success`, `Processing`, `Default`, `Error`, `Warning`).
 - `Avatar` & `AvatarGroup`: User avatars supporting image `Src` (with automatic fallback), `Icon`, or `Text` initials in `Circle` or `Square` shapes.
 - `Collapse` & `CollapsePanel`: Accordion and multi-panel disclosure containers with custom headers and `Extra` slots.
 - `Descriptions` & `DescriptionsItem`: Multi-column key/value detail grids with `Bordered` table layout and column `Span` control.
-- `Statistic`: KPI metric display with `Title`, `Value`, `Precision` formatting, `Prefix`, and `Suffix`.
 - `Timeline` & `TimelineItem`: Vertical chronological event feed with semantic dot colors and custom `Dot` templates.
 - `Popover`: Floating rich content card triggered by `Click` or `Hover`.
 - `Empty`: Empty state placeholder with customizable icon/image, description, and footer action slot.
-- `List<TItem>`, `ListItem`, `ListItemMeta`: Item feeds with avatars, titles, descriptions, action slots, and pagination.
+- `ListView<TItem>`, `ListItem`, `ListItemMeta`: Item feeds with avatars, titles, descriptions, action slots, and pagination.
 
 ### 5. Feedback
 - `Modal`: Accessible dialog, focus trap, escape key dismiss, backdrop click toggle, header, footer, `ConfirmLoading`.
-- `IModalService`: Programmatic confirm dialogs: `modalService.ConfirmAsync(new ModalConfirmOptions { Title = "...", Content = "..." })`.
+- `IModalService`: Programmatic confirm dialogs (`modalService.ConfirmAsync(new ModalConfirmOptions { Title = "...", Content = "..." })`) and dynamic component dialog hosting (`modalService.ShowAsync<TComponent>(options, parameters)` or `modalService.ShowAsync<TComponent, TResult>(options, parameters)` with cascading `TentoModalReference`).
 - `Drawer`: Slide-over panel from `Right`, `Left`, `Top`, or `Bottom` with mask backdrop, header, body, and footer slots.
 - `Alert`: Alert banners (`Success`, `Info`, `Warning`, `Error`), description, icon, closable with `OnClose`.
 - `IMessageService`: Floating toast feedback: `messageService.Success("Saved successfully")`, `messageService.Error("Failed")`.

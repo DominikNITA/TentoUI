@@ -155,10 +155,10 @@
         {
             var typeClass = Type switch
             {
-                TypographyType.Secondary => "text-slate-500",
-                TypographyType.Success => "text-emerald-500",
-                TypographyType.Warning => "text-amber-500",
-                TypographyType.Danger => "text-red-500",
+                TypographyType.Secondary => "text-slate-600 dark:text-slate-400",
+                TypographyType.Success => "text-emerald-700 dark:text-emerald-400",
+                TypographyType.Warning => "text-amber-700 dark:text-amber-400",
+                TypographyType.Danger => "text-red-600 dark:text-red-400",
                 _ => "text-slate-900 dark:text-slate-100"
             };
 
@@ -202,7 +202,7 @@
             current = b =>
             {
                 b.OpenElement(0, "mark");
-                b.AddAttribute(1, "class", "bg-yellow-200");
+                b.AddAttribute(1, "class", "bg-yellow-200 dark:bg-yellow-300 text-slate-900");
                 b.AddContent(2, prev);
                 b.CloseElement();
             };
@@ -214,7 +214,7 @@
             current = b =>
             {
                 b.OpenElement(0, "code");
-                b.AddAttribute(1, "class", "bg-slate-100 rounded px-1 text-sm font-mono");
+                b.AddAttribute(1, "class", "bg-slate-100 dark:bg-slate-800 rounded px-1 text-sm font-mono");
                 b.AddContent(2, prev);
                 b.CloseElement();
             };

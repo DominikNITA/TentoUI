@@ -31,7 +31,13 @@ public record DesignTokens(
     string? DarkErrorColor = null,
     string? BorderRadius = null,
     string? FontFamily = null,
-    Dictionary<string, string>? AdditionalTokens = null);
+    Dictionary<string, string>? AdditionalTokens = null)
+{
+    /// <summary>
+    /// Converts these design tokens into a fully configured <see cref="TentoTheme"/> instance.
+    /// </summary>
+    public TentoTheme ToTentoTheme() => DesignTokensParser.ToTentoTheme(this);
+}
 
 /// <summary>
 /// Utility for parsing Design.md markdown specifications into TentoUI configurations and themes.
@@ -299,7 +305,7 @@ public static class DesignTokensParser
         @"^\s*[-*+]\s+(?:\*\*|__)?([^:*\r\n]+?)(?:\*\*|__)?\s*[:\-–—]\s*(.+?)\s*$",
         RegexOptions.Compiled);
     private static readonly Regex InlineParenHexRegex = new(
-        @"^\s*[-*+]?\s*(?:\*\*|__)?([A-Za-z][A-Za-z0-9\s/_-]{1,40}?)(?:\*\*|__)?\s*\(\s*(#[0-9A-Fa-f]{3,8})\s*\)",
+        @"^\s*[-*+]?\s*(?:\*\*|__)?([A-Za-z][A-Za-z0-9\s/_-]{1,40}?)(?:\*\*|__)?\s*\(\s*`?(#[0-9A-Fa-f]{3,8})`?\s*\)",
         RegexOptions.Compiled);
     private static readonly Regex HexColorRegex = new(@"#[0-9A-Fa-f]{3,8}\b", RegexOptions.Compiled);
     private static readonly Regex CssLengthRegex = new(@"\b\d+(?:\.\d+)?(?:px|rem|em|%)\b", RegexOptions.Compiled);
@@ -353,14 +359,30 @@ public static class DesignTokensParser
             }
 
             if (string.IsNullOrWhiteSpace(label) || string.IsNullOrWhiteSpace(rawValue))
+            {
+                if (TryApplyProseColorLine(line, inDarkSection, state))
+                {
+                    matchedAny = true;
+                }
                 continue;
+            }
 
             var normalizedLabel = NormalizeMarkdownLabel(label);
             var cleanedValue = CleanMarkdownValue(rawValue, normalizedLabel);
             if (string.IsNullOrWhiteSpace(cleanedValue))
+            {
+                if (TryApplyProseColorLine(line, inDarkSection, state))
+                {
+                    matchedAny = true;
+                }
                 continue;
+            }
 
             if (ApplyMarkdownToken(normalizedLabel, cleanedValue, inDarkSection, state))
+            {
+                matchedAny = true;
+            }
+            else if (TryApplyProseColorLine(line, inDarkSection, state))
             {
                 matchedAny = true;
             }
@@ -463,6 +485,118 @@ public static class DesignTokensParser
                 default: return false;
             }
         }
+    }
+
+    private static bool TryApplyProseColorLine(string line, bool inDarkSection, ParseState state)
+    {
+        var hexMatch = HexColorRegex.Match(line);
+        if (!hexMatch.Success)
+            return false;
+
+        var hex = hexMatch.Value;
+        var beforeHex = line[..hexMatch.Index].ToLowerInvariant();
+        var afterHex = line[(hexMatch.Index + hexMatch.Length)..].ToLowerInvariant();
+
+        // Prefer role description after the hex code (e.g. "- **Deep Ocean Blue** (`#1e3a8a`) - Primary brand accent"),
+        // then fall back to text before the hex code if no role keywords appear after it.
+        if (TryMatchProseRole(afterHex, hex, inDarkSection || Regex.IsMatch(afterHex, @"\bdark\b"), state))
+            return true;
+
+        return TryMatchProseRole(beforeHex, hex, inDarkSection || Regex.IsMatch(beforeHex, @"\bdark\b"), state);
+    }
+
+    private static void SetIfEmpty(ref string target, string value)
+    {
+        if (string.IsNullOrEmpty(target))
+            target = value;
+    }
+
+    private static bool TryMatchProseRole(string roleText, string hex, bool isDark, ParseState state)
+    {
+        if (string.IsNullOrWhiteSpace(roleText))
+            return false;
+
+        if (!isDark && Regex.IsMatch(roleText, @"\bon[\s-]*primary\b"))
+        {
+            SetIfEmpty(ref state.OnPrimary, hex);
+            return true;
+        }
+
+        if (Regex.IsMatch(roleText, @"\b(muted|secondary\s+text|subtle\s+text|caption\s+text)\b"))
+        {
+            if (isDark) SetIfEmpty(ref state.DarkTextMuted, hex);
+            else SetIfEmpty(ref state.TextMuted, hex);
+            return true;
+        }
+
+        if (Regex.IsMatch(roleText, @"\b(text|foreground|on[\s-]*surface|body\s+copy)\b"))
+        {
+            if (isDark) SetIfEmpty(ref state.DarkText, hex);
+            else SetIfEmpty(ref state.Text, hex);
+            return true;
+        }
+
+        if (Regex.IsMatch(roleText, @"\b(surface|card|elevated)\b"))
+        {
+            if (isDark)
+            {
+                SetIfEmpty(ref state.DarkSurface, hex);
+                return true;
+            }
+
+            if (Regex.IsMatch(roleText, @"\b(background|canvas|page|app)\b"))
+            {
+                SetIfEmpty(ref state.Bg, hex);
+                return true;
+            }
+
+            state.Additional.TryAdd("surface", hex);
+            return true;
+        }
+
+        if (Regex.IsMatch(roleText, @"\b(background|canvas|backdrop|app[\s-]*bg|page[\s-]*bg|bg)\b"))
+        {
+            if (isDark) SetIfEmpty(ref state.DarkBg, hex);
+            else SetIfEmpty(ref state.Bg, hex);
+            return true;
+        }
+
+        if (Regex.IsMatch(roleText, @"\b(success|positive)\b"))
+        {
+            if (isDark) SetIfEmpty(ref state.DarkSuccess, hex);
+            else SetIfEmpty(ref state.Success, hex);
+            return true;
+        }
+
+        if (Regex.IsMatch(roleText, @"\b(warning|caution)\b"))
+        {
+            if (isDark) SetIfEmpty(ref state.DarkWarning, hex);
+            else SetIfEmpty(ref state.Warning, hex);
+            return true;
+        }
+
+        if (Regex.IsMatch(roleText, @"\b(error|danger|destructive)\b"))
+        {
+            if (isDark) SetIfEmpty(ref state.DarkError, hex);
+            else SetIfEmpty(ref state.Error, hex);
+            return true;
+        }
+
+        if (Regex.IsMatch(roleText, @"\b(primary|brand)\b"))
+        {
+            if (isDark) SetIfEmpty(ref state.DarkPrimary, hex);
+            else SetIfEmpty(ref state.Primary, hex);
+            return true;
+        }
+
+        if (Regex.IsMatch(roleText, @"\b(accent|secondary|info)\b"))
+        {
+            if (isDark) SetIfEmpty(ref state.DarkAccent, hex);
+            else SetIfEmpty(ref state.Accent, hex);
+            return true;
+        }
+
+        return false;
     }
 
     private static string NormalizeKey(YamlNode node) =>

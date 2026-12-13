@@ -5,6 +5,8 @@
     @* Search Filter *@
     <div class="p-3 border-b border-slate-100 dark:border-slate-800">
         <div class="relative">
+            <input type="text"
+                   value="@_searchTerm"
                    placeholder="Search 95+ component guides..."
                    class="w-full pl-8 pr-3 py-1.5 text-xs rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-800 dark:text-slate-100 placeholder-slate-400 focus:outline-none focus:border-primary-500"
                    @oninput="@(e => _searchTerm = e.Value?.ToString() ?? string.Empty)" />
